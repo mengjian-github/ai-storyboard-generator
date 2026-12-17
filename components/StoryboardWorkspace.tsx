@@ -114,7 +114,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   const ready = mode === "maker" ? true : source.trim().length > 0;
 
   return (
-    <div data-capability={toolId} data-operation={toolId} data-state={state} data-tool-id={toolId}>
+    <div data-capability={toolId} data-operation="tool-spec" data-state={state} data-tool-id={toolId}>
     <ToolFrame id="workspace" state={state} className="sb-tool" error={error || undefined}>
       <div className="sb-inputs">
         {mode === "maker" ? (
