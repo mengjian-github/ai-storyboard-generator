@@ -21,6 +21,6 @@ export function MeasurementChoice() {
   }, []);
   return <div>
     <p>Optional analytics for this tab: visits, tool activity and offer clicks. No script text.</p>
-    {blocked ? <p>Analytics off by browser preference.</p> : <button className="quiet" type="button" onClick={() => choose(!enabled)}>{enabled ? "Turn off analytics" : "Allow analytics"}</button>}
+    {blocked ? <p>Analytics off by browser preference.</p> : <button className="quiet" style={{ color: "#fff", backgroundColor: "#123846", borderColor: "currentColor" }} type="button" onClick={() => choose(!enabled)}>{enabled ? "Turn off analytics" : "Allow analytics"}</button>}
   </div>;
 }
