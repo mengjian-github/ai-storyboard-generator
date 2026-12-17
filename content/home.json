@@ -1,0 +1,194 @@
+{
+  "title": "AI Storyboard Generator — Free Script to Storyboard",
+  "description": "Use AI Storyboard Generator to plan your shoot: turn a script into editable panels, preview their timing, and download a storyboard and shot list free.",
+  "h1": "AI Storyboard Generator",
+  "heroText": "AI Storyboard Generator turns your script into numbered, editable shot cards so you can work out what to film before you get to set.",
+  "ctas": [
+    {
+      "label": "Create shot cards",
+      "href": "/#workspace",
+      "primary": true
+    },
+    {
+      "label": "Try a sample",
+      "href": "/#workspace",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "from-script",
+      "title": "Read the first pass",
+      "body": "Start with a draft you can check against the script. The heading and dialogue examples below use [Fountain screenplay conventions](https://fountain.io/syntax/).",
+      "steps": [
+        {
+          "title": "Mark the location change",
+          "body": "Scene headings such as INT. WORKSHOP - NIGHT and EXT. ALLEY - NIGHT give the parser a clear break between locations. Keep the heading on its own line, apart from the action that follows."
+        },
+        {
+          "title": "Separate speech from action",
+          "body": "Put the character name on a line above the dialogue. If you're working from a treatment instead, use separate paragraphs for distinct beats; plain paragraphs become editable action rather than disappearing from the breakdown."
+        },
+        {
+          "title": "Check where each shot came from",
+          "body": "Use the source lines to spot a reply assigned to the wrong speaker or an action that belongs outside rather than inside. The [script breakdown workflow](/script-to-storyboard/) works through an attribution check in detail."
+        }
+      ]
+    },
+    {
+      "id": "choose-coverage",
+      "title": "Decide what to film",
+      "body": "A change of paragraph isn't necessarily a cut. Read each card as a proposal for what the camera needs to show, then decide how much of the scene belongs in that view.",
+      "items": [
+        {
+          "title": "Give the scene a geography",
+          "body": "If someone crosses a workshop to reach the back door, a wide frame can place the bench and door in relation to each other before you spend a shot on what the person finds."
+        },
+        {
+          "title": "Show the evidence",
+          "body": "If a letter changes what the audience knows, decide whether the envelope alone tells the story or the words must be legible. That choice tells the crew whether the insert needs readable prop text."
+        },
+        {
+          "title": "Choose a point of view",
+          "body": "An eye-level camera angle might keep a conversation neutral. A view from behind a half-open door can imply that someone is watching; note whose view it is so the setup has a purpose."
+        },
+        {
+          "title": "Keep an alternate in mind",
+          "body": "If a location can't accommodate the wide shot, work out which details could establish it instead. A glimpse of the door sign followed by a view across the bench may be enough."
+        }
+      ]
+    },
+    {
+      "id": "compose-frames",
+      "title": "Block the frame",
+      "body": "A rough panel is useful when it settles a specific question about staging. Choose the simplest mark that makes that decision clear to the person who will film it.",
+      "items": [
+        {
+          "title": "Place the actors",
+          "body": "Use the poseable characters to show who turns away and who stays put. In a two-person frame, leave enough room between them to make a step toward the other person visible."
+        },
+        {
+          "title": "Show what matters",
+          "body": "Use composition presets to establish framing, then sketch an arrow if the frame alone doesn't communicate the movement. Keep an arrow clear of a face or a prop the crew needs to recognize."
+        },
+        {
+          "title": "Use the real location",
+          "body": "A local photo of the workshop can answer whether the bench blocks the view of the exit. Use the [storyboard maker](/storyboard-maker/) if you already have your reference images and want to build from an empty board."
+        },
+        {
+          "title": "Watch the eyeline",
+          "body": "Put neighboring panels side by side in your review. If both speakers appear to look in the same direction, check whether a change in viewpoint makes the conversation read as intended."
+        }
+      ]
+    },
+    {
+      "id": "edit-preview-export",
+      "title": "Check the cut",
+      "body": "The board and timing preview follow the same shot order. Use an animatic, a timed playback of your still frames, to see where a cut lands before filming anything.",
+      "steps": [
+        {
+          "title": "Test an earlier reveal",
+          "body": "Move the letter insert ahead of the reaction using drag or keyboard reorder. See whether knowing what the letter says makes the reaction easier to read, or gives away the moment too soon."
+        },
+        {
+          "title": "Make time for the line",
+          "body": "Read the dialogue aloud during playback. Allow for the speaker looking up before a reply or for the reader to find a key word in an insert; the printed length isn't the whole beat."
+        },
+        {
+          "title": "Review the transition",
+          "body": "Play the last workshop shot into the first alley shot. If the cut feels abrupt, decide whether that's intentional before changing duration. Undo a trial edit if you prefer the earlier version."
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "title": "Send the right file",
+      "body": "Decide whether the recipient needs to read the sequence, discuss its pictures or work with its rows. The exports are free and carry no watermark.",
+      "items": [
+        {
+          "title": "PDF for the read-through",
+          "body": "Use the multi-page PDF export for a board that can go into a production packet. Check a page break near a scene change so the reader can locate the next panel by number."
+        },
+        {
+          "title": "PNG for a visual discussion",
+          "body": "Use the PNG export when the images need to sit beside a treatment in a deck. Give reviewers a specific question, such as whether the reveal reads before the cut to the alley."
+        },
+        {
+          "title": "CSV for production planning",
+          "body": "Open the shot list CSV export in a spreadsheet to group setups without altering the board. The [CSV format reference](https://www.rfc-editor.org/rfc/rfc4180) explains why fields such as dialogue can contain commas without splitting into extra columns."
+        },
+        {
+          "title": "Name the revision",
+          "body": "Give files from the same review the same revision label. If production sorts its copy by location, ask it to keep the shot numbers so a note still points back to the intended panel."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Keep an editable copy",
+      "body": "Local autosave keeps work in your browser, not in an online account. Save a project JSON before clearing site data, changing devices or handing the edit to someone else.",
+      "items": [
+        {
+          "title": "Return to the same draft",
+          "body": "Open the workspace in the browser profile where you worked, or import the project file to resume on another device. A presentation file is for review; it isn't the editable project."
+        },
+        {
+          "title": "Prepare for a location scout",
+          "body": "Load the workspace and its assets before going offline. If the crew needs the board while you're away, give them the exported files before you leave rather than relying on access to your browser."
+        },
+        {
+          "title": "Check how storage works",
+          "body": "AI Storyboard Generator is an independent site run by its owner. See the [privacy policy](/privacy/) for the difference between browser storage and cloud requests, and the [terms of use](/terms/) before sharing material."
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "Plans for illustrated frames",
+      "body": "A stronger cloud model makes illustrated frames on paid plans only. There are no free cloud AI shot images, trials or credits. [Compare plans](/pricing/).",
+      "items": [
+        {
+          "title": "Creator",
+          "body": "$12 a month, 150 cloud AI shot images a month. $1 for your first month - new customers only, then $12/mo, cancel anytime"
+        },
+        {
+          "title": "Creator (yearly)",
+          "body": "$120 a year, 150 cloud AI shot images a month."
+        },
+        {
+          "title": "Studio",
+          "body": "$29 a month, 500 cloud AI shot images a month."
+        },
+        {
+          "title": "Studio (yearly)",
+          "body": "$290 a year, 500 cloud AI shot images a month."
+        },
+        {
+          "title": "Before a cloud request",
+          "body": "Each cloud AI shot image sends only your separately written illustration prompt to the site's server, with your consent. Your script, shot fields and project files aren't attached."
+        },
+        {
+          "title": "When your allowance is used",
+          "body": "This month's AI shot image allowance is used. Check your reset date, choose a larger plan if available, or keep editing and exporting in the free workspace."
+        }
+      ]
+    },
+    {
+      "id": "return-to-workspace",
+      "title": "Plan your first scene",
+      "body": "[Create shot cards now](#workspace)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AI Storyboard Generator",
+        "url": "https://aistoryboardgenerator.net/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser"
+      }
+    ]
+  }
+}

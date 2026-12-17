@@ -1,0 +1,221 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { get, set, del } from "idb-keyval";
+import { ToolFrame, Field, PrimaryAction, Dropzone } from "@/components/Layout";
+import { parseScript, blankShot, makeProject, isProject, totalSeconds, formatTime, SAMPLE_LANTERN, SAMPLE_SCRIPT, type Project, type Shot, type Camera, type Movement, type Pose } from "@/lib/storyboard";
+import { artSvg } from "@/lib/shot-art";
+import { exportPng, exportPdf, exportCsv, exportJson, downloadBlob } from "@/lib/storyboard-export";
+import type { UiStrings } from "@/lib/ui-strings";
+
+type Mode = "home" | "script" | "maker";
+type State = "idle" | "working" | "success" | "error";
+const CAMERAS: Camera[] = ["wide", "medium", "close"];
+const MOVEMENTS: Movement[] = ["static", "pan", "track"];
+const POSES: Pose[] = ["stand", "reach", "run", "sit"];
+
+export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStrings; toolId: string }) {
+  const [source, setSource] = useState("");
+  const [action, setAction] = useState("");
+  const [project, setProject] = useState<Project | null>(null);
+  const [selected, setSelected] = useState(0);
+  const [state, setState] = useState<State>("idle");
+  const [progress, setProgress] = useState(0);
+  const [stage, setStage] = useState("");
+  const [error, setError] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [drawing, setDrawing] = useState(false);
+  const [status, setStatus] = useState("");
+  const [defDuration, setDefDuration] = useState(3);
+  const [defCamera, setDefCamera] = useState<Camera>("medium");
+  const [restored, setRestored] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const projRef = useRef<HTMLInputElement>(null);
+  const imgRef = useRef<HTMLInputElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sourceRef = useRef<HTMLTextAreaElement>(null);
+  const key = `sb:${mode}`;
+  const total = project ? totalSeconds(project.shots) : 0;
+
+  useEffect(() => { let live = true; get<Project>(key).then(p => { if (live && p && isProject(p)) { setProject(p); setState("success"); setRestored(true); } }).catch(() => {}); return () => { live = false; }; }, [key]);
+  useEffect(() => { if (!project) return; const id = setTimeout(() => { set(key, project).catch(() => {}); }, 400); return () => clearTimeout(id); }, [project, key]);
+  useEffect(() => {
+    if (!playing || !project) return;
+    const id = setInterval(() => setElapsed(e => { const n = e + 0.1; if (n >= total) { setPlaying(false); return total; } return n; }), 100);
+    return () => clearInterval(id);
+  }, [playing, total, project]);
+  const currentIdx = useMemo(() => {
+    if (!project) return 0; let acc = 0;
+    for (let i = 0; i < project.shots.length; i++) { acc += project.shots[i].duration; if (elapsed < acc) return i; }
+    return project.shots.length - 1;
+  }, [project, elapsed]);
+  useEffect(() => { setSelected(currentIdx); }, [currentIdx, elapsed]);
+
+  const fail = (msg: string) => { setError(msg); setState("error"); };
+  const [tunedDuration,setTunedDuration]=useState(false), [tunedCamera,setTunedCamera]=useState(false), [over,setOver]=useState(false);
+  const generate = useCallback(async (text: string) => {
+    if (!text.trim()) { fail(t.needScript); sourceRef.current?.focus(); return; }
+    setError(""); setState("working"); setProgress(10); setStage(t.workingStage); setPlaying(false); setElapsed(0);
+    await new Promise(r => requestAnimationFrame(() => r(null)));
+    setProgress(45); setStage(t.working);
+    const shots = parseScript(text, mode === "script" ? "script" : "board").map(s => ({...s, ...(tunedDuration ? {duration:defDuration} : {}), ...(tunedCamera ? {camera:defCamera} : {})}));
+    await new Promise(r => requestAnimationFrame(() => r(null)));
+    setProgress(80); setStage(t.drawing);
+    const p = makeProject(mode === "script" ? "script" : "board", shots, text.split("\n")[0]?.slice(0, 60) || t.projectTitle);
+    setProject(p); setSelected(0); setProgress(100); setState("success"); setRestored(false);
+  }, [t, defDuration, defCamera, mode,tunedDuration,tunedCamera]);
+  const addShot = useCallback(() => {
+    const s = {...blankShot(action.trim()), duration:defDuration, camera:defCamera};
+    setProject(p => { const base = p ?? makeProject("maker", [], t.projectTitle); const shots = [...base.shots, { ...s, title: `Shot ${base.shots.length + 1}` }]; return { ...base, shots, updatedAt: new Date().toISOString() }; });
+    setSelected(project ? project.shots.length : 0); setAction(""); setState("success"); setError(""); setRestored(false);
+  }, [action, project, t, defDuration, defCamera]);
+  const runPrimary = () => { if (mode === "maker") addShot(); else generate(source); };
+  const trySample = () => {
+    if (mode === "maker") { const p = makeProject("maker", [blankShot("A door opens."), blankShot("A figure steps inside."), blankShot("The room is empty.")], t.projectTitle); p.shots.forEach((s, i) => s.title = `Shot ${i + 1}`); setProject(p); setSelected(0); setState("success"); setRestored(false); }
+    else { const text = mode === "script" ? SAMPLE_SCRIPT : SAMPLE_LANTERN; setSource(text); generate(text); }
+  };
+  const onFile = async (f: File | undefined) => {
+    if (!f) return; if (f.size > 5 * 1024 * 1024) { fail(t.fileTooBig); return; }
+    const text = await f.text(); setSource(text); sourceRef.current?.focus();
+  };
+  const importProject = async (f: File | undefined) => {
+    if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) { fail(t.invalidProject); return; } setProject(p); setSelected(0); setState("success"); setError(""); setRestored(false); } catch { fail(t.invalidProject); }
+  };
+  const updateShot = (i: number, patch: Partial<Shot>) => setProject(p => p ? { ...p, shots: p.shots.map((s, k) => k === i ? { ...s, ...patch } : s), updatedAt: new Date().toISOString() } : p);
+  const move = (i: number, dir: -1 | 1) => setProject(p => { if (!p) return p; const j = i + dir; if (j < 0 || j >= p.shots.length) return p; const shots = [...p.shots]; [shots[i], shots[j]] = [shots[j], shots[i]]; return { ...p, shots, updatedAt: new Date().toISOString() }; });
+  const remove = (i: number) => setProject(p => { if (!p) return p; const shots = p.shots.filter((_, k) => k !== i); setSelected(Math.max(0, Math.min(i, shots.length - 1))); return { ...p, shots, updatedAt: new Date().toISOString() }; });
+  const duplicate = (i: number) => setProject(p => { if (!p) return p; const shots = [...p.shots]; shots.splice(i + 1, 0, { ...p.shots[i], id: `shot-${Date.now()}` }); return { ...p, shots, updatedAt: new Date().toISOString() }; });
+  const clearAll = async () => { setProject(null); setState("idle"); setPlaying(false); setElapsed(0); await del(key).catch(() => {}); };
+  const doExport = async (kind: "png" | "pdf" | "csv" | "json") => {
+    if (!project || !project.shots.length) { fail(t.noShots); return; }
+    try {
+      setStatus(t.exporting);
+      const blob = kind === "png" ? await exportPng(project) : kind === "pdf" ? await exportPdf(project) : kind === "csv" ? exportCsv(project) : exportJson(project);
+      const ext = kind === "json" ? "json" : kind; downloadBlob(blob, `${(project.title || "storyboard").replace(/[^\w-]+/g, "-").toLowerCase()}.${ext}`);
+      setStatus(t.exported); setTimeout(() => setStatus(""), 2500);
+    } catch { fail(t.exportError); }
+  };
+  const onImage = async (f: File | undefined) => {
+    if (!f || !project) return; if (f.size > 5 * 1024 * 1024) { fail(t.fileTooBig); return; }
+    const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("read")); r.readAsDataURL(f); });
+    updateShot(selected, { image: url });
+  };
+  const startDraw = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const c = canvasRef.current; if (!c) return; c.setPointerCapture(e.pointerId); const ctx = c.getContext("2d")!; const rect = c.getBoundingClientRect();
+    ctx.strokeStyle = "#172c35"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo((e.clientX - rect.left) * (c.width / rect.width), (e.clientY - rect.top) * (c.height / rect.height));
+  };
+  const moveDraw = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!drawing || e.buttons !== 1) return; const c = canvasRef.current; if (!c) return; const ctx = c.getContext("2d")!; const rect = c.getBoundingClientRect();
+    ctx.lineTo((e.clientX - rect.left) * (c.width / rect.width), (e.clientY - rect.top) * (c.height / rect.height)); ctx.stroke();
+  };
+  const endDraw = () => { const c = canvasRef.current; if (c && project) updateShot(selected, { sketch: c.toDataURL("image/png") }); };
+  const shot = project?.shots[selected];
+  const primaryLabel = state === "working" ? t.working : mode === "maker" ? t.addShot : !source.trim() ? t.needScript : t.createShots;
+  const ready = mode === "maker" ? true : source.trim().length > 0;
+
+  return (
+    <div data-capability={toolId} data-operation={toolId} data-state={state} data-tool-id={toolId}>
+    <ToolFrame id="workspace" state={state} className="sb-tool" error={error || undefined}>
+      <div className="sb-inputs">
+        {mode === "maker" ? (
+          <Field label={t.actionLabel}>
+            <input data-tool-input="action" value={action} onChange={e => setAction(e.target.value)} placeholder={t.actionPlaceholder} aria-label={t.actionLabel} />
+          </Field>
+        ) : (
+          <Field label={mode === "script" ? t.sceneLabel : t.sourceLabel}>
+            <textarea ref={sourceRef} data-tool-input="source" value={source} onChange={e => setSource(e.target.value)} rows={8} placeholder={t.sourcePlaceholder} aria-label={mode === "script" ? t.sceneLabel : t.sourceLabel} />
+          </Field>
+        )}
+        <div className="sb-input-actions">
+          <PrimaryAction onClick={runPrimary} aria-disabled={!ready && mode !== "maker"} data-tool-run data-tool-primary data-jtbd-action={mode}>{primaryLabel}</PrimaryAction>
+          <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>
+        </div>
+        <details className="sb-more">
+          <summary>{t.moreOptions}</summary>
+          <div className="sb-more-grid">
+            <Field label={t.defaultDuration}><input type="number" min={1} max={30} value={defDuration} onChange={e => {setTunedDuration(true);setDefDuration(Math.max(1, Math.min(30, Number(e.target.value) || 3)))}} /></Field>
+            <Field label={t.defaultCamera}><select value={defCamera} onChange={e => {setTunedCamera(true);setDefCamera(e.target.value as Camera)}}>{CAMERAS.map(c => <option key={c} value={c}>{t[c]}</option>)}</select></Field>
+          </div>
+          <button type="button" className="quiet" onClick={() => projRef.current?.click()}>{t.importProject}</button>
+          <input ref={projRef} type="file" accept="application/json,.json" hidden onChange={e => importProject(e.target.files?.[0])} aria-label={t.importProject} />
+        {mode !== "maker" && (
+          <div className={over ? "import-zone over" : "import-zone"} onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={()=>setOver(false)} onDrop={e=>{e.preventDefault();setOver(false);onFile(e.dataTransfer.files[0])}}>
+            <button type="button" onClick={()=>fileRef.current?.click()}>{t.dropScript}</button>
+            <input hidden type="file" accept=".txt,.fountain,.md,text/plain" onChange={e=>onFile(e.target.files?.[0])} ref={fileRef} aria-label={t.dropScript}/>
+          </div>
+        )}
+        </details>
+        <p className="sb-privacy">{t.privacyNote}</p>
+      </div>
+      {state === "working" && (
+        <div className="sb-working" role="status" aria-live="polite">
+          <p>{stage}</p>
+          <div role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t.working}><span style={{ width: `${progress}%` }} /></div>
+        </div>
+      )}
+      {project && project.shots.length > 0 && state !== "working" && (
+        <div className="sb-result" data-tool-output>
+          <div className="sb-playbar">
+            <button type="button" className={playing ? "playing" : ""} onClick={() => { if (elapsed >= total) setElapsed(0); setPlaying(p => !p); }} aria-label={playing ? t.pause : t.play} aria-pressed={playing}>{playing ? t.pause : t.play}</button>
+            <input type="range" min={0} max={Math.max(1, total)} step={0.1} value={elapsed} onChange={e => { setElapsed(Number(e.target.value)); setPlaying(false); }} aria-label={t.seek} aria-valuetext={formatTime(elapsed)} />
+            <output>{formatTime(elapsed)} / {formatTime(total)}</output>
+            <span className="sb-count">{project.shots.length} {t.shots}</span>
+            {restored && <span className="sb-restored">{t.restored}</span>}
+          </div>
+          <div className="sb-grid" role="group" aria-label={t.resultTitle}>
+            {project.shots.map((s, i) => (
+              <button type="button"  key={s.id} data-shot data-shot-index={i} aria-current={i === currentIdx} className={"sb-card" + (i === selected ? " selected" : "")} onClick={() => { setSelected(i); setElapsed(project.shots.slice(0, i).reduce((a, x) => a + x.duration, 0)); }}>
+                <span className="sb-art">{s.image ? <img src={s.image} alt=""/> : <img alt="" src={"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSvg(s,320,200))}/>}
+                  {s.sketch && <img className="sb-sketch" src={s.sketch} alt="" />}</span>
+                <span className="sb-card-meta"><strong>{t.shot} {i + 1}</strong><span>{s.duration}s · {t[s.camera]}</span></span>
+                <span className="sb-card-text">{s.scene && <strong>{s.scene}<br/></strong>}{s.action}</span>
+                {s.dialogue && <span className="sb-card-dialogue">{s.speaker ? `${s.speaker}: ` : ""}{s.dialogue}</span>}
+              </button>
+            ))}
+          </div>
+          {shot && (
+            <div className="sb-editor" role="group" aria-label={t.editShot}>
+              <div className="sb-editor-head">
+                <h3>{t.shot} {selected + 1}</h3>
+                <div className="sb-editor-actions">
+                  <button type="button" onClick={() => move(selected, -1)} disabled={selected === 0} aria-label={t.moveUp}>{t.moveUp}</button>
+                  <button type="button" onClick={() => move(selected, 1)} disabled={selected === project.shots.length - 1} aria-label={t.moveDown}>{t.moveDown}</button>
+                  <button type="button" onClick={() => duplicate(selected)}>{t.duplicate}</button>
+                  <button type="button" onClick={() => remove(selected)}>{t.delete}</button>
+                </div>
+              </div>
+              <div className="sb-editor-grid">
+                <Field label={t.title}><input value={shot.title} onChange={e => updateShot(selected, { title: e.target.value })} /></Field>
+                <Field label={t.actionLabel}><textarea rows={2} value={shot.action} onChange={e => updateShot(selected, { action: e.target.value })} /></Field>
+                <Field label={t.speaker}><input value={shot.speaker} onChange={e => updateShot(selected, { speaker: e.target.value })} /></Field>
+                <Field label={t.dialogue}><input value={shot.dialogue} onChange={e => updateShot(selected, { dialogue: e.target.value })} /></Field>
+                <Field label={t.camera}><select value={shot.camera} onChange={e => updateShot(selected, { camera: e.target.value as Camera })}>{CAMERAS.map(c => <option key={c} value={c}>{t[c]}</option>)}</select></Field>
+                <Field label={t.movement}><select value={shot.movement} onChange={e => updateShot(selected, { movement: e.target.value as Movement })}>{MOVEMENTS.map(m => <option key={m} value={m}>{t[m]}</option>)}</select></Field>
+                <Field label={t.duration}><input type="number" min={1} max={60} value={shot.duration} onChange={e => updateShot(selected, { duration: Math.max(1, Math.min(60, Number(e.target.value) || 1)) })} /></Field>
+                <Field label={t.pose}><select value={shot.pose} onChange={e => updateShot(selected, { pose: e.target.value as Pose })}>{POSES.map(p => <option key={p} value={p}>{t[p]}</option>)}</select></Field>
+                {shot.source && <Field label={t.source}><textarea rows={2} readOnly value={shot.source} /></Field>}
+              </div>
+              <div className="sb-art-tools">
+                <button type="button" onClick={() => imgRef.current?.click()}>{t.uploadImage}</button>
+                <input ref={imgRef} type="file" accept="image/*" hidden onChange={e => onImage(e.target.files?.[0])} aria-label={t.uploadImage} />
+                <button type="button" aria-pressed={drawing} onClick={() => setDrawing(d => !d)}>{drawing ? t.stopDraw : t.draw}</button>
+                {shot.sketch && <button type="button" onClick={() => updateShot(selected, { sketch: undefined })}>{t.clearSketch}</button>}
+                {shot.image && <button type="button" onClick={() => updateShot(selected, { image: undefined })}>{t.removeImage}</button>}
+              </div>
+              {drawing && <canvas ref={canvasRef} width={480} height={300} className="sb-draw" onPointerDown={startDraw} onPointerMove={moveDraw} onPointerUp={endDraw} aria-label={t.draw} />}
+            </div>
+          )}
+          <div className="sb-exports">
+            <button type="button" className="ss-primary" data-export="pdf" onClick={() => doExport("pdf")}>{t.exportPdf}</button>
+            <button type="button" data-export="png" onClick={() => doExport("png")}>{t.exportPng}</button>
+            <button type="button" data-export="csv" onClick={() => doExport("csv")}>{t.exportCsv}</button>
+            <button type="button" data-export="json" onClick={() => doExport("json")}>{t.exportProject}</button>
+            <button type="button" className="quiet" onClick={clearAll}>{t.startOver}</button>
+            {status && <span role="status" aria-live="polite">{status}</span>}
+          </div>
+        </div>
+      )}
+    </ToolFrame>
+    </div>
+  );
+}

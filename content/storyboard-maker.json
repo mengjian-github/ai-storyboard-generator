@@ -1,0 +1,140 @@
+{
+  "title": "Storyboard Maker | AI Storyboard Generator",
+  "description": "Use a free storyboard maker to block scenes from blank cards, sketches, and local images. Review the sequence before handing it off for production.",
+  "h1": "Storyboard Maker",
+  "heroText": "Use this storyboard maker to build a sequence from blank cards or a saved project JSON file. Free use runs on your own device, with no sign-in and no daily count; your images and free result are never uploaded.",
+  "ctas": [
+    {
+      "label": "Start a board",
+      "href": "/storyboard-maker/#workspace",
+      "primary": true
+    },
+    {
+      "label": "Open a saved board",
+      "href": "/storyboard-maker/#workspace",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "image-board",
+      "title": "Board from visual references",
+      "body": "Start with a reference that answers a specific production question, such as whether the counter hides an actor's hands. A location photo, a sketch, and a poseable character answer different questions; the frame doesn't need all three.",
+      "steps": [
+        {
+          "title": "Choose a usable location view",
+          "body": "Import a local photo taken roughly from the intended camera position. For a counter scene, keep its near edge and the doorway visible so you can judge where the actor enters relative to the foreground."
+        },
+        {
+          "title": "Mark what the photo omits",
+          "body": "Sketch the edge of the counter if a crop cuts it off. Label a drawn arrow as actor movement if it points toward the door, so nobody reads the arrow as a planned camera move."
+        },
+        {
+          "title": "Block the pose",
+          "body": "When there's no reference photo, use a bundled scene template and poseable character to position the actor at the counter. Keep an arm clear of the torso if the audience needs to read a handoff in silhouette."
+        },
+        {
+          "title": "Leave out incidental detail",
+          "body": "If a photo includes signage or a background object that isn't part of the plan, clarify the intended composition with a sketch rather than asking the crew to infer which parts of the reference matter."
+        }
+      ]
+    },
+    {
+      "id": "three-shot-example",
+      "title": "Plan a three-shot reveal",
+      "body": "Try a short ad beat: a paper bag lands on a counter and a bright label appears. Give each shot a different job so the reveal is clear even with no written dialogue.",
+      "steps": [
+        {
+          "title": "Wide: establish the counter",
+          "body": "Frame the counter and the path to it together. Place the actor and bag so the audience can follow the move from entrance to counter without a separate insert."
+        },
+        {
+          "title": "Medium: land the bag",
+          "body": "Bring the action closer. Keep the landing spot and the hand in frame, but face the label away so the next shot still has information to reveal."
+        },
+        {
+          "title": "Close: show the label",
+          "body": "Choose an angle that reads the label straight on. Compare that frame with the medium shot to keep the fold and the actor's hand on the same side of the bag."
+        }
+      ]
+    },
+    {
+      "id": "handoff-check",
+      "title": "Check the review copy",
+      "body": "Watch the animatic once as a viewer, then inspect the files as the person who will receive them. The audience needs time to recognize the label; the crew needs to find the exact frame under discussion.",
+      "steps": [
+        {
+          "title": "Test the reveal at speed",
+          "body": "Hold the close-up long enough to read the label once without pausing. If the landing needs more room, revise that shot's duration rather than giving every frame the same hold."
+        },
+        {
+          "title": "Check the exported pages",
+          "body": "Open the PDF export and read the smallest labels at normal viewing size. Use a PNG export for a frame-specific review and a CSV export when the crew needs the shot list in a spreadsheet."
+        },
+        {
+          "title": "Choose a script-first start",
+          "body": "If a written draft replaces the visual brief, use [Script to Storyboard](/script-to-storyboard/) to keep the source lines with the breakdown. The [privacy policy](/privacy/) explains what happens when you work with your own reference files."
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "Cloud shot images",
+      "body": "Cloud AI shot images are paid only, with no free trial or credits. Each sends your input to the site's server with your consent; if this month's allowance is used, continue with the free workspace or [compare paid plans](/pricing/).",
+      "items": [
+        {
+          "title": "Creator",
+          "body": "$12 a month, 150 cloud AI shot images a month. $1 for your first month - new customers only, then $12/mo, cancel anytime."
+        },
+        {
+          "title": "Creator (yearly)",
+          "body": "$120 a year, 150 cloud AI shot images a month."
+        },
+        {
+          "title": "Studio",
+          "body": "$29 a month, 500 cloud AI shot images a month."
+        },
+        {
+          "title": "Studio (yearly)",
+          "body": "$290 a year, 500 cloud AI shot images a month."
+        }
+      ]
+    },
+    {
+      "id": "return-to-workspace",
+      "title": "Start your board",
+      "body": "AI Storyboard Generator is an independent site run by its owner."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What should I keep before clearing browser data?",
+      "answer": "Export the editable project as JSON before clearing browser data. Local autosave belongs to the current browser, so keep the downloaded project file somewhere you can find it again."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AI Storyboard Generator",
+        "url": "https://aistoryboardgenerator.net/storyboard-maker/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What should I keep before clearing browser data?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Export the editable project as JSON before clearing browser data. Local autosave belongs to the current browser, so keep the downloaded project file somewhere you can find it again."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

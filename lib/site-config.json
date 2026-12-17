@@ -1,0 +1,1017 @@
+{
+  "title": "AI Storyboard Generator",
+  "description": "Turn a script into editable shot cards in your browser. Plan shots and export PDF, PNG, and CSV free, without uploads, sign-in, or watermarks.",
+  "brandName": "AI Storyboard Generator",
+  "domain": "aistoryboardgenerator.net",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "AI Storyboard Generator — Free Script to Storyboard",
+    "description": "Use AI Storyboard Generator to plan your shoot: turn a script into editable panels, preview their timing, and download a storyboard and shot list free.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Home",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "b3e10f967d0ddfd4e4e357f6452b106707ce2b8abda6c3bdfaf1d6b95e1fa87e",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:fd6bfa9ed24e52a59e49bf05f9de10bab5b527b939e553c838d2969c0d584d67",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/script-to-storyboard/",
+    "contentKey": "script-to-storyboard",
+    "title": "Script to Storyboard | AI Storyboard Generator",
+    "description": "Go from script to storyboard with numbered shots and source lines. Check speaker attribution, revise the board, and prepare a shot list for your crew.",
+    "index": true,
+    "canonical": "/script-to-storyboard/",
+    "navLabel": "Script to Storyboard",
+    "role": "tool",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/script-to-storyboard/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "62aeeed52fbea427a5b2e7a62abf7e4528e9bd1d205ce9b3a290970ea6971a76",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:00eef9a09101974e2ccdca39036a1c6ce63f11669c9ed46ed432f7841d104408",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/storyboard-maker/",
+    "contentKey": "storyboard-maker",
+    "title": "Storyboard Maker | AI Storyboard Generator",
+    "description": "Use a free storyboard maker to block scenes from blank cards, sketches, and local images. Review the sequence before handing it off for production.",
+    "index": true,
+    "canonical": "/storyboard-maker/",
+    "navLabel": "Storyboard Maker",
+    "role": "tool",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/storyboard-maker/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "069a0d996621646b8cc88c9f5029e1f547decc24b23d20010c153c85f1d7ba42",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:0cc692583f469bfcecda8825d51fd1f3b3add77152d4ce5ac819fde0f8381670",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy Policy | AI Storyboard Generator",
+    "description": "See what stays in your browser when you storyboard for free, what goes to the server for paid illustrations, and what to share in a support request.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy Policy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "71af0459ce39bdc8f4ac055793ee5009b570f3006ef9b686cb7b6c4fe601fc80",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:5e7f42b34792e33d3dd74bb0638394cbed4b9639398e911eace9a1ee93d0156f",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Terms of Use | AI Storyboard Generator",
+    "description": "Read the terms for using scripts, reference images and storyboard exports, along with the conditions for paid cloud illustrations.",
+    "index": false,
+    "canonical": "/terms/",
+    "navLabel": "Terms of Use",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "e065800188221400a377e28f4ff11d5542ee9b569802acd6e58bdd9882dafef4",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:dca22d2a098c8ec8860831e7deb49162b4d9fcd806109ece57ff502fcf3fda3f",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact | AI Storyboard Generator",
+    "description": "Write to the site owner about storyboard results, missing features, billing or a privacy request.",
+    "index": false,
+    "canonical": "/https://aistoryboardgenerator.net/contact/",
+    "navLabel": "Contact | AI Storyboard Generator",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "f711d042304089871e28cd85f1c4af3463b82816991cb1d3c38c015526e4cf91",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:e16c793afd37a86949942c2a8f463e4051ddfc31815d559c50c18844a05c6946",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Pricing | AI Storyboard Generator",
+    "description": "Use the storyboard workspace free or compare Creator and Studio for paid cloud AI shot images.",
+    "index": false,
+    "canonical": "/https://aistoryboardgenerator.net/pricing/",
+    "navLabel": "Pricing | AI Storyboard Generator",
+    "routeArchetype": "pricing",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "21c6ec183a65e62058e6b06cdef0f63f88b335f7833b5e6c1fac4d1047195707",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:47526fb0baed977a2b247d6e7ed735d3606894cd755fe23edb3c9b9a34322981",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "Cookie Policy | AI Storyboard Generator",
+    "description": "Understand how the storyboard workspace uses local browser storage, and what to save before clearing site data.",
+    "index": false,
+    "canonical": "/https://aistoryboardgenerator.net/cookies/",
+    "navLabel": "Cookie Policy | AI Storyboard Generator",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/cookies/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "9a582974e464c9a1007f8ad3d629630bd2fbc3038138a938cf2e8e59b906a995",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:fd4ea0b1259a62852b3cf9ad1e60946c804114d24ed864206d567af5e0675456",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "Refund Policy | AI Storyboard Generator",
+    "description": "Find out how to request a review of a subscription charge or an undelivered paid storyboard illustration.",
+    "index": false,
+    "canonical": "/https://aistoryboardgenerator.net/refund/",
+    "navLabel": "Refund Policy | AI Storyboard Generator",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refund/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "5429cd48b6241089a508f5afef62dda6ae806576b35b6de787dea54239e755eb",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:64e0dcf0e9addf38431529fc27d19ad79aa3a6840b625b37b32af855ed610395",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-17"
+  }
+],
+  "nav": [
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [
+  {
+    "label": "Guides",
+    "items": [
+      {
+        "label": "Storyboard Maker",
+        "href": "/storyboard-maker/"
+      },
+      {
+        "label": "Script to Storyboard",
+        "href": "/script-to-storyboard/"
+      }
+    ]
+  }
+],
+  "navMore": [],
+  "design": {
+  "background": "#ffdb56",
+  "surface": "#fffef9",
+  "text": "#172c35",
+  "accent": "#123846",
+  "font": "Figtree, sans-serif"
+},
+  "visual": {
+  "navigationModel": "Brand left, compact 28px link rhythm, Contact right; one pho",
+  "radiusFamily": "16px editor, 8px controls, square shots",
+  "buttonGeometry": "kit heights, at least 44px targets, 8px corners",
+  "surfaceTreatment": "Ivory-light cards on station yellow; selected shot outlined",
+  "backgroundTexture": "Flat colour",
+  "iconLanguage": "Solid apertures for playback; 2px stroke for editing",
+  "sectionSequence": [],
+  "density": "comfortable",
+  "motion": "responsive",
+  "motionMotifs": [
+    "180ms cut arrival from 5px below with fade; instant with red"
+  ],
+  "typeScale": 1.3,
+  "headingWeight": 700,
+  "headingCase": "none",
+  "contentMeasure": 80,
+  "maxWidth": 1200,
+  "colors": {
+    "background": "#ffdb56",
+    "surface": "#fffef9",
+    "text": "#172c35",
+    "accent": "#123846",
+    "secondary": "#fff2bc",
+    "gradient": {
+      "angle": 150,
+      "from": "#e3c754",
+      "to": "#b8aa51"
+    },
+    "font": "Figtree, sans-serif",
+    "headingFont": "Oswald, sans-serif"
+  },
+  "variantDefaults": {
+    "tool": "Lantern cuts: numbered shot frames with timing and source ti",
+    "primary": "Primary button .ss-primary dark petrol white type, hover dee",
+    "secondary": "Secondary button .ss-secondary white with dark 2px border, y",
+    "input": "Text input and textarea white with slate 2px border, yellow",
+    "select": "Select dropdown like input with custom chevron, yellow hover",
+    "slider": "Slider range dark rail and round thumb, live output, teal ho",
+    "upload": "Upload area .ss-drop dashed petrol edge, Choose file button,",
+    "actions": "Closing underlined workspace verb",
+    "table": "Tabular values aligned with row identity, phone labeled rows",
+    "faq": "Single disclosure with answer directly beneath"
+  },
+  "aestheticDirection": "lantern cuts",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1.1,
+      "section": 1
+    },
+    "textureOpacity": 0
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Which shot carries the next line?",
+    "lede": "Turn your script into editable shots and take the same sequence to set as a storyboard and shot list."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "group",
+        "variant": "Lantern cut field",
+        "children": [
+          {
+            "type": "hero"
+          },
+          {
+            "type": "tool",
+            "variant": "From blank script to timed lantern cuts",
+            "capability": "board"
+          },
+          {
+            "type": "prose"
+          }
+        ]
+      },
+      {
+        "type": "steps",
+        "source": "from-script"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "prose",
+                "source": "choose-coverage"
+              }
+            ]
+          },
+          {
+            "type": "media",
+            "source": "choose-coverage",
+            "span": 5
+          }
+        ]
+      },
+      {
+        "type": "steps",
+        "source": "compose-frames"
+      },
+      {
+        "type": "timeline",
+        "source": "edit-preview-export"
+      },
+      {
+        "type": "dataGrid",
+        "source": "handoff"
+      },
+      {
+        "type": "prose",
+        "source": "limits"
+      },
+      {
+        "type": "prose",
+        "source": "plans"
+      },
+      {
+        "type": "actions",
+        "source": "return-to-workspace"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/script-to-storyboard/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "capability": "script"
+        },
+        {
+          "type": "prose",
+          "source": "script-example"
+        },
+        {
+          "type": "steps",
+          "source": "check-attribution"
+        },
+        {
+          "type": "prose",
+          "source": "revision-and-handoff"
+        },
+        {
+          "type": "prose",
+          "source": "plans"
+        },
+        {
+          "type": "actions",
+          "source": "return-to-workspace"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/storyboard-maker/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "capability": "maker"
+        },
+        {
+          "type": "prose",
+          "source": "image-board"
+        },
+        {
+          "type": "timeline",
+          "source": "three-shot-example"
+        },
+        {
+          "type": "steps",
+          "source": "handoff-check"
+        },
+        {
+          "type": "prose",
+          "source": "plans"
+        },
+        {
+          "type": "actions",
+          "source": "return-to-workspace"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "cards",
+          "source": "plans"
+        },
+        {
+          "type": "table",
+          "source": "compare",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "faq",
+          "source": "billing-note"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "actions",
+          "variant": "Working platform contact form with live status"
+        },
+        {
+          "type": "prose",
+          "source": "workspace-help"
+        },
+        {
+          "type": "prose",
+          "source": "billing-privacy"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "local-projects"
+        },
+        {
+          "type": "prose",
+          "source": "paid-input"
+        },
+        {
+          "type": "prose",
+          "source": "support-data"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "your-material"
+        },
+        {
+          "type": "prose",
+          "source": "board-review"
+        },
+        {
+          "type": "prose",
+          "source": "paid-access"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/cookies/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "browser-storage"
+        },
+        {
+          "type": "prose",
+          "source": "storage-controls"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refund/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "refund-review"
+        },
+        {
+          "type": "prose",
+          "source": "renewals"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "group",
+          "variant": "Lantern cut field",
+          "children": [
+            {
+              "type": "hero"
+            },
+            {
+              "type": "tool",
+              "variant": "From blank script to timed lantern cuts",
+              "capability": "board"
+            },
+            {
+              "type": "prose"
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "source": "from-script"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "choose-coverage"
+                }
+              ]
+            },
+            {
+              "type": "media",
+              "source": "choose-coverage",
+              "span": 5
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "source": "compose-frames"
+        },
+        {
+          "type": "timeline",
+          "source": "edit-preview-export"
+        },
+        {
+          "type": "dataGrid",
+          "source": "handoff"
+        },
+        {
+          "type": "prose",
+          "source": "limits"
+        },
+        {
+          "type": "prose",
+          "source": "plans"
+        },
+        {
+          "type": "actions",
+          "source": "return-to-workspace"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [],
+  "toolSpecs": [
+  {
+    "id": "board",
+    "title": "AI Storyboard Generator",
+    "jtbd": "Turn a pasted script or bundled sample into numbered, editable shot cards with timed playback, local project saving, and PDF, PNG, and shot-list CSV exports.",
+    "inputs": [
+      {
+        "id": "source",
+        "kind": "text",
+        "label": "Paste your script",
+        "required": true,
+        "multiline": true,
+        "typical": {
+          "kind": "text",
+          "profile": "A few pages of English plain text with scene headings, action paragraphs and dialogue."
+        }
+      }
+    ],
+    "output": {
+      "label": "Shot cards",
+      "description": "Editable numbered frames and shot list with durations. Each card carries data-shot."
+    },
+    "acceptance": [
+      {
+        "id": "platform",
+        "given": {
+          "source": "EXT. PLATFORM - NIGHT\n\nAda lifts a lamp.\n\nShe runs."
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Ada lifts a lamp."
+          },
+          {
+            "kind": "contains",
+            "value": "She runs."
+          },
+          {
+            "kind": "contains",
+            "value": "Shot 2"
+          }
+        ]
+      },
+      {
+        "id": "preview",
+        "given": {
+          "source": "The train stops.\n\nA door opens."
+        },
+        "expect": [],
+        "actions": [
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "assert-count",
+            "target": "[data-shot]",
+            "min": 2
+          },
+          {
+            "do": "click",
+            "target": "Play"
+          },
+          {
+            "do": "click",
+            "target": "Pause"
+          },
+          {
+            "do": "assert-text",
+            "target": "[data-tool-output]",
+            "contains": "Play"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Your script stays on your device."
+  },
+  {
+    "id": "script",
+    "title": "Script to Storyboard",
+    "jtbd": "Parse a pasted script into numbered shots with source lines and editable scene, action, and dialogue attribution, then export the revised board as PDF and PNG and its shot list as CSV.",
+    "inputs": [
+      {
+        "id": "source",
+        "kind": "text",
+        "label": "Paste your scene",
+        "required": true,
+        "multiline": true,
+        "typical": {
+          "kind": "text",
+          "profile": "One to several scenes of plain text screenplay with named speakers on separate lines."
+        }
+      }
+    ],
+    "output": {
+      "label": "Attributed shots",
+      "description": "Editable numbered shots with source references and dialogue"
+    },
+    "acceptance": [
+      {
+        "id": "speaker",
+        "given": {
+          "source": "INT. SHOP - DAY\n\nADA\nCome inside."
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Come inside."
+          },
+          {
+            "kind": "contains",
+            "value": "ADA"
+          },
+          {
+            "kind": "contains",
+            "value": "INT. SHOP - DAY"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Scene text stays in this browser."
+  },
+  {
+    "id": "maker",
+    "title": "Storyboard Maker",
+    "jtbd": "Build an editable board from blank shot cards or local project JSON with sketches, poseable characters, and local images, then play it by shot duration and export PDF, PNG, and shot-list CSV.",
+    "inputs": [
+      {
+        "id": "action",
+        "kind": "text",
+        "label": "Action"
+      }
+    ],
+    "output": {
+      "label": "Storyboard",
+      "description": "Ordered timed frames with editable action notes; Add a shot accepts an optional action or creates a blank card."
+    },
+    "acceptance": [
+      {
+        "id": "first-shot",
+        "given": {
+          "action": "Door opens."
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Door opens."
+          },
+          {
+            "kind": "contains",
+            "value": "Shot 1"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Your board and images stay on this device."
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Turn a pasted script or bundled sample into numbered, editable shot cards with timed playback, local project saving, and PDF, PNG, and shot-list CSV exports.","Parse a pasted script into numbered shots with source lines and editable scene, action, and dialogue attribution, then export the revised board as PDF and PNG and its shot list as CSV.","Build an editable board from blank shot cards or local project JSON with sketches, poseable characters, and local images, then play it by shot duration and export PDF, PNG, and shot-list CSV."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
+  "runtimePrivacy": {"analytics":"none","requiresConsent":true},
+  "demandSelectionHash": "20b35089d3f8f526934aa7d29ae65e600ab6e2125f51128492c6bc23891368bb",
+  "assetPlan": [
+  {
+    "path": "/images/entities/frame-artwork.svg",
+    "subject": "Frame artwork",
+    "purpose": "",
+    "alt": "Frame artwork",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Frame artwork",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#ffdb56;--surface:#fffef9;--surface-alt:#fff2bc;--text:#172c35;--accent:#123846;--on-accent:#ffffff;--line:#627377;--radius:8px}body,.ss-header,.ss-hero{background:var(--background);color:var(--text);font-family:Figtree,sans-serif}h1,h2{font-family:Oswald,sans-serif;font-weight:700;letter-spacing:-.025em}.ss-tool{background:var(--surface);border-radius:16px}a{color:inherit;text-underline-offset:.22em}button,input,textarea,select{font:inherit;box-sizing:border-box;border:2px solid var(--line);border-radius:var(--radius);background:white;color:var(--text);transition:background-color .15s,transform .15s}button{font-weight:700}button:hover,input:hover,textarea:hover,select:hover{background:var(--surface-alt);border-color:var(--accent)}.ss-drop{background:white;border:2px dashed var(--accent);border-radius:var(--radius)}.ss-drop:hover{background:var(--surface-alt)}.ss-drop.drag-over{border-style:solid;background:var(--background)}select{appearance:none}input[type=range],input[type=checkbox],input[type=radio],progress{accent-color:var(--accent)}input[type=range]:hover{accent-color:#00747c}input[type=range]:active{accent-color:#091c24}button.quiet{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:.22em}button.quiet:hover{background:var(--surface-alt)}button.ss-secondary{border-color:var(--accent);color:var(--accent)}button.ss-secondary:hover,button.playing{background:var(--background)}button.ss-primary{background:var(--accent);color:white;border-color:var(--accent)}button.ss-primary:hover{background:#0b2a36}button:is(.quiet,.ss-primary,.ss-secondary):active,button:active{background:#091c24;color:white;transform:translateY(2px)}:focus-visible{outline:3px solid #00747c;outline-offset:3px}button:disabled,button.ss-primary[aria-disabled=true],textarea:disabled,input:disabled,select:disabled,button.ss-secondary:disabled,button.ss-primary:disabled{background:#597075;color:white;border-color:#597075;cursor:not-allowed;transform:none}input:disabled{accent-color:#597075}[aria-invalid=true]{border-color:#8b2031}[data-shot][aria-current=true]{outline:3px solid var(--accent)}[data-state=success] [data-shot]{animation:cut-in .18s ease-out}@keyframes cut-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "board",
+    "script",
+    "maker"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap"],
+  "ogImage": null,
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Workspace",
+    "links": [
+      {
+        "label": "Home",
+        "href": "/"
+      },
+      {
+        "label": "Script to Storyboard",
+        "href": "/script-to-storyboard/"
+      },
+      {
+        "label": "Storyboard Maker",
+        "href": "/storyboard-maker/"
+      }
+    ]
+  },
+  {
+    "title": "Support",
+    "links": [
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      },
+      {
+        "label": "Refund Policy",
+        "href": "/refund/"
+      }
+    ]
+  },
+  {
+    "title": "Policies",
+    "links": [
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms of Use",
+        "href": "/terms/"
+      },
+      {
+        "label": "Cookie Policy",
+        "href": "/cookies/"
+      }
+    ]
+  }
+],
+  "footerNote": "AI Storyboard Generator is an independent site run by its owner."
+}

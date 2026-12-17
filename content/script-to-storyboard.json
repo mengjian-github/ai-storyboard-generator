@@ -1,0 +1,151 @@
+{
+  "title": "Script to Storyboard | AI Storyboard Generator",
+  "description": "Go from script to storyboard with numbered shots and source lines. Check speaker attribution, revise the board, and prepare a shot list for your crew.",
+  "h1": "Script to Storyboard",
+  "heroText": "Go from script to storyboard by pasting a scene or trying the sample. Free use runs on your own device, with no sign-in and no daily count; your script and free result are never uploaded.",
+  "ctas": [
+    {
+      "label": "Create shot cards",
+      "href": "/script-to-storyboard/#workspace",
+      "primary": true
+    },
+    {
+      "label": "Try a sample",
+      "href": "/script-to-storyboard/#workspace",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "script-example",
+      "title": "Break down two scenes",
+      "body": "Try this miniature script to see how the draft separates a location change from a change in what the camera needs to show. The first pass uses formatting rules and templates, not generated artwork.",
+      "steps": [
+        {
+          "title": "Open at the window",
+          "body": "Start with `INT. STATION CAFE - DAWN` on its own line. Below it, write `MARA sets a brass key beside a cup.` That first beat can show both objects in context before the key becomes important."
+        },
+        {
+          "title": "Give the reply room",
+          "body": "On separate lines, put `MARA` above `It opens the side door.` Keep the blank line before the next action paragraph: `Ivo pockets the key.` This lets you review the line and the transfer as separate beats."
+        },
+        {
+          "title": "Move across the street",
+          "body": "After a blank line, add `EXT. STATION - DAWN`, then `Ivo tests the key in a red door.` The exterior heading starts a new scene even though the same prop carries the action across the cut."
+        },
+        {
+          "title": "Decide where to cut",
+          "body": "Read the numbered shot cards as an assembly draft. If Mara's line plays better over Ivo taking the key, keep both beats in your plan but decide which image the audience should see while she speaks."
+        }
+      ]
+    },
+    {
+      "id": "check-attribution",
+      "title": "Check the source lines",
+      "body": "Compare each card with its source lines before setting the framing. Give particular attention to short uppercase lines: on the page they might mark a speaker, an emphasized sound, or an object the writer wants you to notice.",
+      "steps": [
+        {
+          "title": "Read past the capital letters",
+          "body": "If `KEY` appears alone in a draft but introduces a prop detail rather than speech, keep the detail with the action. Check what follows the uppercase line before assigning the words to a character."
+        },
+        {
+          "title": "Keep descriptions out of speech",
+          "body": "A phrase such as `without turning` can be a note about how Mara delivers the line. If pasted formatting blurs the distinction, leave the spoken words in dialogue and put the visible behavior with the action."
+        },
+        {
+          "title": "Restore the scene boundary",
+          "body": "A draft that says only `Outside, a red door` may read as another action paragraph. Give the exterior its own scene heading in the input, or correct the scene label on the affected card in the draft board."
+        },
+        {
+          "title": "Separate intention from evidence",
+          "body": "If the script says Ivo is nervous, decide what the camera can actually show: a pause before the key turns, for example. Put that visible beat on the card without rewriting what the source line says."
+        }
+      ]
+    },
+    {
+      "id": "revision-and-handoff",
+      "title": "Revise for the crew",
+      "body": "Use the board to settle story order and the shot list to prepare coverage. Those can be different sequences: the crew may film everything at the cafe first, even if the finished scene cuts back to it later.",
+      "steps": [
+        {
+          "title": "Reconcile the changed beat",
+          "body": "If the key moves from the cup to a saucer in a later draft, check both the pickup and the earlier placement. A prop change can affect a card several shots away from the line you revised."
+        },
+        {
+          "title": "Check the cut",
+          "body": "Play the animatic, a timed preview of the still frames, to see whether the audience has a moment to register the key. Adjust the shot duration where the cut would otherwise hide the action."
+        },
+        {
+          "title": "Send the right reference",
+          "body": "Use the multi-page PDF export for a read-through and a PNG when discussing one frame. Open the shot-list CSV in a spreadsheet for a shooting-order pass while keeping the board in story order."
+        },
+        {
+          "title": "Keep a visual alternative",
+          "body": "For a beat that has no script description yet, work out the blocking in the [blank-card Storyboard Maker](/storyboard-maker/). Before sharing material, see the [privacy policy](/privacy/) for the distinction between device and cloud work."
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "Cloud shot images",
+      "body": "Cloud AI shot images are paid only, with no free trial or credits. Each sends your input to the site's server with your consent; if this month's allowance is used, continue with the free workspace or [compare paid plans](/pricing/).",
+      "items": [
+        {
+          "title": "Creator",
+          "body": "$12 a month, 150 cloud AI shot images a month. $1 for your first month - new customers only, then $12/mo, cancel anytime."
+        },
+        {
+          "title": "Creator (yearly)",
+          "body": "$120 a year, 150 cloud AI shot images a month."
+        },
+        {
+          "title": "Studio",
+          "body": "$29 a month, 500 cloud AI shot images a month."
+        },
+        {
+          "title": "Studio (yearly)",
+          "body": "$290 a year, 500 cloud AI shot images a month."
+        }
+      ]
+    },
+    {
+      "id": "return-to-workspace",
+      "title": "Create your shot cards",
+      "body": "AI Storyboard Generator is an independent site run by its owner."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need to paste the entire screenplay?",
+      "answer": "No. Start with a scene or sequence you want to break down. Include the heading and enough surrounding action to identify who is present and where any important object starts."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Script to Storyboard",
+        "url": "https://aistoryboardgenerator.net/script-to-storyboard/",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Storyboard Generator",
+          "url": "https://aistoryboardgenerator.net/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need to paste the entire screenplay?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Start with a scene or sequence you want to break down. Include the heading and enough surrounding action to identify who is present and where any important object starts."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

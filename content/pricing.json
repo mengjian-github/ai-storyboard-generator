@@ -1,0 +1,131 @@
+{
+  "title": "Pricing | AI Storyboard Generator",
+  "description": "Use the storyboard workspace free or compare Creator and Studio for paid cloud AI shot images.",
+  "h1": "Pricing",
+  "heroText": "Plan a shoot in the free workspace, or compare paid plans for illustrated frames from a stronger cloud model.",
+  "ctas": [
+    {
+      "label": "Open the free workspace",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Choose a plan",
+      "body": "Paid plans are listed for comparison. Only the free workspace is available here.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. Free use runs on your own device, with no sign-in and no count. Edit, preview and export boards without uploading your project."
+        },
+        {
+          "title": "Creator",
+          "body": "Coming soon. $1 for your first month - new customers only, then $12/mo, cancel anytime. 150 cloud AI shot images a month for illustrating selected frames."
+        },
+        {
+          "title": "Creator (yearly)",
+          "body": "Coming soon. Billed $120 yearly. Save 17% against the regular monthly price. 150 cloud AI shot images a month."
+        },
+        {
+          "title": "Studio",
+          "body": "Coming soon. 500 cloud AI shot images a month for boards with more frames to illustrate."
+        },
+        {
+          "title": "Studio (yearly)",
+          "body": "Coming soon. Billed $290 yearly. Save 17% against monthly billing. 500 cloud AI shot images a month."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Compare the plans",
+      "body": "No cloud AI shot images are free: there is no trial or free credit.",
+      "table": {
+        "columns": [
+          "What you need",
+          "Free",
+          "Creator",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Frame artwork",
+              "Local templates and sketches",
+              "Cloud illustrations for selected shots",
+              "Cloud illustrations for a larger set of shots"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "billing-note",
+      "title": "Independent site",
+      "body": "AI Storyboard Generator is an independent site run by its owner."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What can I do if I use my monthly allowance?",
+      "answer": "If you’re on Creator and need to illustrate more frames each month, compare Studio. On either plan, you can finish the board in the free workspace without buying anything else."
+    },
+    {
+      "question": "What is sent when I request an illustration?",
+      "answer": "Each cloud AI shot image sends the input you approve to the site's server. The [Privacy Policy](/privacy/) explains what stays on your device."
+    },
+    {
+      "question": "Can I stop the next renewal?",
+      "answer": "Yes. Cancel before your next renewal to stop future subscription charges."
+    },
+    {
+      "question": "How do I ask for a refund?",
+      "answer": "Follow the [refund request instructions](/refund/) and include the receipt reference so the owner can identify the charge."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "url": "https://aistoryboardgenerator.net/pricing/",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What can I do if I use my monthly allowance?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If you’re on Creator and need to illustrate more frames each month, compare Studio. On either plan, you can finish the board in the free workspace without buying anything else."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is sent when I request an illustration?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each cloud AI shot image sends the input you approve to the site's server. The Privacy Policy explains what stays on your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I stop the next renewal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Cancel before your next renewal to stop future subscription charges."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I ask for a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Follow the refund request instructions and include the receipt reference so the owner can identify the charge."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
