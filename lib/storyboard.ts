@@ -15,6 +15,9 @@ export type Shot = {
   pose: Pose;
   image?: string;
   sketch?: string;
+  /** 1-based lines in the original script that produced this shot. */
+  sourceStartLine?: number;
+  sourceEndLine?: number;
 };
 export type Project = {
   version: 1;
@@ -79,7 +82,12 @@ export function parseScript(source: string, mode: Project["mode"] = "board"): Sh
   let actionBuf: string[] = [];
   let dialogueBuf: string[] = [];
   let sourceBuf: string[] = [];
+  let sourceLineBuf: number[] = [];
   let pendingSpeaker = "";
+  const recordSource = (line: string, lineNumber: number) => {
+    sourceBuf.push(line);
+    sourceLineBuf.push(lineNumber);
+  };
   const flush = () => {
     const action = actionBuf.join(" ").trim();
     const dialogue = dialogueBuf.join(" ").trim();
@@ -94,21 +102,24 @@ export function parseScript(source: string, mode: Project["mode"] = "board"): Sh
       dialogue,
       speaker: speaker || pendingSpeaker,
       source: src,
+      sourceStartLine: sourceLineBuf[0],
+      sourceEndLine: sourceLineBuf[sourceLineBuf.length - 1],
       scene,
       camera: cameraFor(body + " " + scene, n),
       movement: movementFor(body, n),
       duration: estimateDuration(action, dialogue),
       pose: poseFor(body),
     });
-    actionBuf = []; dialogueBuf = []; sourceBuf = []; speaker = ""; pendingSpeaker = "";
+    actionBuf = []; dialogueBuf = []; sourceBuf = []; sourceLineBuf = []; speaker = ""; pendingSpeaker = "";
   };
-  for (const raw of lines) {
+  for (const [lineIndex, raw] of lines.entries()) {
+    const lineNumber = lineIndex + 1;
     const line = raw.trim();
     if (!line) { flush(); continue; }
-    if (HEADING.test(line)) { flush(); scene = line; sourceBuf.push(line); continue; }
+    if (HEADING.test(line)) { flush(); scene = line; recordSource(line, lineNumber); continue; }
     if (SPEAKER.test(line) && !/[.!?]$/.test(line) && line.length <= 30) {
       if (actionBuf.length || dialogueBuf.length) flush();
-      pendingSpeaker = line; speaker = line; sourceBuf.push(line); continue;
+      pendingSpeaker = line; speaker = line; recordSource(line, lineNumber); continue;
     }
     const quoted = line.match(/[“"]([^”"]+)[”"]/);
     if (quoted && mode !== "maker") {
@@ -116,14 +127,14 @@ export function parseScript(source: string, mode: Project["mode"] = "board"): Sh
       dialogueBuf.push(quoted[1]);
       const before = line.slice(0, line.indexOf(quoted[0])).trim();
       if (before) actionBuf.push(before);
-      sourceBuf.push(line);
+      recordSource(line, lineNumber);
       const after = line.slice(line.indexOf(quoted[0]) + quoted[0].length).trim();
       if (after) actionBuf.push(after);
       flush();
       continue;
     }
-    if (pendingSpeaker && !actionBuf.length) { dialogueBuf.push(line); sourceBuf.push(line); continue; }
-    actionBuf.push(line); sourceBuf.push(line);
+    if (pendingSpeaker && !actionBuf.length) { dialogueBuf.push(line); recordSource(line, lineNumber); continue; }
+    actionBuf.push(line); recordSource(line, lineNumber);
   }
   flush();
   // Plain prose: each paragraph is a beat; split very long paragraphs into sentences.

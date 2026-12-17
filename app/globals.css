@@ -58,3 +58,18 @@ main article.ss-plan,main article.ss-plan[data-featured]{box-shadow:none;border:
 .skip{position:absolute;inset:12px auto auto 16px;z-index:30}.skip:focus{background:white;padding:12px 20px;border-radius:8px}
 main #faq.ss-lines{max-width:var(--content,1200px);width:100%;padding-inline:0}
 @media(max-width:47.99rem){main .ss-scroll > table{min-inline-size:36rem}main .ss-scroll > table :is(th,td):first-child{min-width:9rem}}
+/* Worked script comparison: the kit owns the two-column grid; these rules only
+   give its source excerpt and generated cards their own readable surfaces. */
+.sb-script-comparison > section{padding:var(--space-s);border-top:4px solid #d5a300;border-radius:var(--radius);background:#edf3f4}
+.sb-script-comparison h3{font-size:var(--step-1)}
+.sb-script-lines{margin:0;padding-inline-start:var(--space-m);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.sb-script-lines li{padding-inline-start:var(--space-2xs)}
+.sb-script-lines li::marker{font-weight:800;color:#526e78}
+.sb-example-shot-list{display:grid;gap:var(--space-s);margin:0;padding:0;list-style:none}
+.sb-example-shot{display:grid;gap:var(--space-2xs);padding:var(--space-s);border:1px solid #b7c7cc;border-radius:var(--radius);background:#fff}
+.sb-example-shot > :is(p,footer){margin:0}
+.sb-example-shot-head,.sb-example-shot-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2xs)}
+.sb-example-shot-head h4{margin:0;font-size:var(--step-1)}
+.sb-shot-kind{font-size:var(--step--1,0.875rem);font-weight:800;color:#123846}
+.sb-example-scene{font-weight:700}
+.sb-example-shot-meta{font-size:var(--step--1,0.875rem);color:#405965}
