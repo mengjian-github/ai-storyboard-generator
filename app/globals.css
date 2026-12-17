@@ -73,3 +73,28 @@ main #faq.ss-lines{max-width:var(--content,1200px);width:100%;padding-inline:0}
 .sb-shot-kind{font-size:var(--step--1,0.875rem);font-weight:800;color:#123846}
 .sb-example-scene{font-weight:700}
 .sb-example-shot-meta{font-size:var(--step--1,0.875rem);color:#405965}
+main .ss-contact-hero,main .ss-contact-hero~.ss-section>.ss-container{inline-size:min(100%,55rem);margin-inline:auto}
+main .ss-contact-hero{padding-block-end:0}
+main .ss-contact-hero .ss-lede{margin-block-start:12px;text-wrap:balance}
+main .ss-contact-hero+#write{padding-block-start:clamp(28px,3vw,44px)}
+main #write .ss-contact{gap:clamp(16px,1.4vw,22px)}
+main #write .ss-contact>.ss-field{row-gap:6px}
+main .ss-plans{grid-template-columns:minmax(0,1fr)}
+@media(min-width:48rem){
+ main #write .ss-contact{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+ main #write .ss-contact>:not(.ss-field){grid-column:1/-1}
+ main #write .ss-contact>.ss-field:has(#c-email,#c-topic){grid-column:auto}
+ main .ss-plans{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(12px,2vw,32px)}
+ main .ss-plans>.ss-plan{padding:clamp(14px,calc(4vw - 16px),34px)}
+ @supports(grid-template-rows:subgrid){
+  main .ss-plans>.ss-plan{display:grid;grid-template-rows:subgrid;grid-row:span 5;row-gap:var(--ss-related)}
+  main .ss-plans .ss-plan-name{grid-row:1}
+  main .ss-plans .ss-plan-price{grid-row:2;align-content:start}
+  main .ss-plans .ss-plan-terms{grid-row:3}
+  main .ss-plans .ss-plan-features{grid-row:4}
+  main .ss-plans-wrap:has(input[value=year]:checked) .ss-plan-features{grid-row:3/span 2}
+  main .ss-plans .ss-plan-action{grid-row:5;margin-block-start:0}
+  main .ss-plans .ss-plan-action>:is(a,button){flex:1;padding-inline:10px}
+ }
+}
+
