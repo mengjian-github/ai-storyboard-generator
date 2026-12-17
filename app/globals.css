@@ -57,4 +57,4 @@ main article.ss-plan,main article.ss-plan[data-featured]{box-shadow:none;border:
 @media(max-width:365px){.ss-header .brand{font-size:14px;gap:5px}.ss-header .brand img{width:28px;height:28px}}
 .skip{position:absolute;inset:12px auto auto 16px;z-index:30}.skip:focus{background:white;padding:12px 20px;border-radius:8px}
 main .ss-hero.ss-lines:has(.sb-tool),main #faq.ss-lines{max-width:var(--content,1200px);width:100%;padding-inline:0}
-@media(max-width:47.99rem){main .ss-scroll > table :is(th,td):first-child{min-width:9rem}}
+@media(max-width:47.99rem){main .ss-scroll > table{min-inline-size:36rem}main .ss-scroll > table :is(th,td):first-child{min-width:9rem}}
