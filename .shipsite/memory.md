@@ -8,7 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
-_(none yet)_
+- 2026-12-17 · 为待验收预览改善定价卡片在平板及桌面端的排布、权益和按钮对齐，并收紧联系页介绍与表单之间的留白，合理控制表单宽度和字段间距；保留现有工具、登录、支付、定价、内容、数据和其他功能。 — owner's words: "请将已准备的样式改动生成待验收预览。分镜站仅改善定价卡片在平板及桌面端的排布、权益和按钮对齐，收紧联系页介绍与表单之间的留白，合理控制表单宽度和字段间距。保留工具、登录、支付、定价、内容、数据和其他功能。预览等待验收。" — examples, not rules: 平板及桌面端定价卡片; 联系页介绍与表单; 预览等待验收 — why: 这是一项针对该站当前样式改动的预览请求，并明确要求保留其他功能。 (from owner)
 
 ## Never do
 _(none yet)_

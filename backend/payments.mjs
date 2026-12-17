@@ -1,4 +1,4 @@
-import { isLiveKey, stripeKey, tierById } from "./plans.mjs";
+import { isLiveKey, stripeKey, tierById, stripeIds } from "./plans.mjs";
 import { periodEndOf, stripe } from "./stripe.mjs";
 
 export class PaymentError extends Error {
@@ -10,7 +10,7 @@ export class PaymentError extends Error {
 }
 
 const EVENT_GUARD = "/*EVENT_GUARD*/";
-const BUSINESS_GUARD = "/*BUSINESS_GUARD*/";
+
 const now = () => new Date().toISOString();
 const idOf = (value) => typeof value === "string" ? value : value?.id ?? null;
 const cents = (value) => Number.isInteger(value) ? value / 100 : 0;
@@ -27,7 +27,7 @@ function requireProject(metadata, env) {
 function requireMode(event, env) {
   const key = stripeKey(env);
   if (!key) throw new PaymentError("stripe_not_connected", 503);
-  if (Boolean(event.live) !== isLiveKey(key)) throw new PaymentError("wrong_mode");
+  if (event.livemode !== isLiveKey(key) || (event.data.object.livemode != null && event.data.object.livemode !== event.livemode)) throw new PaymentError("wrong_mode");
 }
 
 async function orderById(env, id) {
@@ -68,7 +68,7 @@ function verifyBuyer(order, object, customer = idOf(object.customer)) {
     throw new PaymentError("buyer_mismatch");
   }
   const expectedCustomer = order.customer_id || order.account_customer_id;
-  if (expectedCustomer && customer && expectedCustomer !== customer) throw new PaymentError("buyer_mismatch");
+  if (expectedCustomer && expectedCustomer !== customer) throw new PaymentError("buyer_mismatch");
   const email = String(object.customer_details?.email ?? object.customer_email ?? "").toLowerCase();
   const expectedEmail = String(order.buyer_email || order.account_email || "").toLowerCase();
   if (email && expectedEmail && email !== expectedEmail) throw new PaymentError("buyer_mismatch");
@@ -77,7 +77,7 @@ function verifyBuyer(order, object, customer = idOf(object.customer)) {
 function verifySession(order, session, project) {
   verifyOrderProject(order, project);
   if (session.mode !== "subscription") throw new PaymentError("wrong_checkout_mode");
-  if (session.payment_status !== "paid" && session.status !== "complete") throw new PaymentError("checkout_not_complete");
+  if (session.payment_status !== "paid" || (session.status && session.status !== "complete")) throw new PaymentError("checkout_not_complete");
   if (session.metadata?.shipsite_tier_id !== order.tier) throw new PaymentError("tier_mismatch");
   if (session.metadata?.account_id && session.metadata.account_id !== order.account_id) throw new PaymentError("buyer_mismatch");
   const sessionPrice = session.metadata?.shipsite_price_id ?? session.line_items?.data?.[0]?.price?.id;
@@ -145,8 +145,12 @@ async function commitEvent(env, event, { orderId = null, updates = [], effects =
     [event.id, now()],
   ));
   try {
-    await env.DB.batch(statements);
+    const results = await env.DB.batch(statements.map(({ sql, binds }) => env.DB.prepare(sql).bind(...binds)));
+    if (results.some(result => !result.success)) throw new Error("batch failed");
   } catch (error) {
+    // A concurrent delivery can win the unique processed-event insert. D1
+    // rolls back our entire batch, so only acknowledge a committed winner.
+    if (await env.DB.prepare("SELECT id FROM processed_webhook_events WHERE id=?1").bind(event.id).first()) return;
     throw new PaymentError("durable_write_failed", 500);
   }
 }
@@ -164,7 +168,7 @@ async function processCheckout(env, event, session) {
   await commitEvent(env, event, {
     orderId: order.id,
     updates: [{
-      sql: `UPDATE orders SET status='paid',tier=?1,amount_usd=?2,customer_id=COALESCE(?3,customer_id),
+      sql: `UPDATE orders SET status=CASE WHEN provider_event_created IS NULL THEN 'paid' ELSE status END,tier=?1,amount_usd=?2,customer_id=COALESCE(?3,customer_id),
         subscription_id=COALESCE(?4,subscription_id),payment_intent=COALESCE(?5,payment_intent),
         provider_session=COALESCE(provider_session,?6),provider_ref=COALESCE(?4,provider_ref),
         buyer_email=COALESCE(?7,buyer_email),project_id=?8,price_id=COALESCE(price_id,?9),
@@ -184,20 +188,17 @@ async function processSubscription(env, event, subscription) {
   const active = ["active", "trialing"].includes(subscription.status);
   const deleted = event.type === "customer.subscription.deleted" || subscription.status === "canceled";
   const status = deleted ? "canceled" : active ? "paid" : subscription.status;
-  const businessId = deleted
-    ? `subscription:${subscription.id}:deleted`
-    : periodEnd && periodEnd !== order.period_end
-      ? `subscription:${subscription.id}:period:${periodEnd}`
-      : `order:${order.id}:activation`;
+  // A subscription snapshot is not a payment. Checkout owns initial revenue.
+  const businessId = `subscription:${subscription.id}:${status}:${periodEnd}`;
   await commitEvent(env, event, {
     orderId: order.id,
     updates: [{
       sql: `UPDATE orders SET status=?1,tier=?2,customer_id=COALESCE(?3,customer_id),subscription_id=?4,
         invoice_id=COALESCE(?5,invoice_id),period_end=?6,project_id=?7,provider_event_created=?8
-        WHERE id=?9 AND (provider_event_created IS NULL OR provider_event_created<=?8) AND ${EVENT_GUARD}`,
+        WHERE id=?9 AND status NOT IN ('refunded','canceled') AND (provider_event_created IS NULL OR provider_event_created<=?8) AND ${EVENT_GUARD}`,
       binds: [status, order.tier, idOf(subscription.customer), subscription.id, idOf(subscription.latest_invoice), periodEnd, project, Number(event.created) || 0, order.id],
     }],
-    effects: [{ id: businessId, name: deleted ? null : "purchase", props: { tier: order.tier, amount_usd: 0, project } }],
+    effects: [{ id: businessId, name: null }],
   });
 }
 
@@ -231,6 +232,42 @@ async function verifiedCharge(env, charge, retrieve) {
   if (!intentMatches && !invoiceMatches) throw new PaymentError("refund_ownership_unverified");
   verifyBuyer(order, charge);
   return { order, project };
+}
+
+// Renewal revenue: the first invoice (subscription_create) is checkout's own
+// purchase; later invoices extend the paid period and record revenue once per
+// invoice id, whichever of invoice.paid / invoice.payment_succeeded arrives.
+async function processRenewal(env, event, invoice) {
+  const subscriptionId = idOf(invoice.subscription);
+  if (!subscriptionId || invoice.billing_reason === "subscription_create") return { ignored: true };
+  const order = await env.DB.prepare(
+    "SELECT o.*, a.email AS account_email, a.stripe_customer_id AS account_customer_id FROM orders o LEFT JOIN accounts a ON a.id=o.account_id WHERE o.subscription_id=?1",
+  ).bind(subscriptionId).first();
+  if (!order) return { ignored: true };
+  const project = env.SHIPSITE_PROJECT_ID;
+  verifyOrderProject(order, project);
+  const customer = idOf(invoice.customer);
+  const expectedCustomer = order.customer_id || order.account_customer_id;
+  if (expectedCustomer && customer && expectedCustomer !== customer) throw new PaymentError("buyer_mismatch");
+  if (String(invoice.currency ?? "").toLowerCase() !== "usd") throw new PaymentError("currency_mismatch");
+  const amount = invoice.amount_paid;
+  const tier = tierById(order.tier);
+  if (!Number.isInteger(amount) || amount <= 0 || (tier && amount < tier.usd * 100)) throw new PaymentError("amount_mismatch");
+  const line = invoice.lines?.data?.[0];
+  const priceId = line?.pricing?.price_details?.price ?? line?.price?.id ?? null;
+  if (order.price_id && priceId && priceId !== order.price_id) throw new PaymentError("price_mismatch");
+  const periodEnd = line?.period?.end ? new Date(line.period.end * 1000).toISOString() : order.period_end;
+  const businessId = `invoice:${invoice.id}`;
+  await commitEvent(env, event, {
+    orderId: order.id,
+    updates: [{
+      sql: `UPDATE orders SET status='paid',invoice_id=?1,period_end=COALESCE(?2,period_end),project_id=?3,provider_event_created=?4
+        WHERE id=?5 AND status NOT IN ('refunded','canceled') AND (provider_event_created IS NULL OR provider_event_created<=?4) AND ${EVENT_GUARD}`,
+      binds: [invoice.id, periodEnd, project, Number(event.created) || 0, order.id],
+    }],
+    effects: [{ id: businessId, name: "purchase", props: { tier: order.tier, amount_usd: cents(amount), project } }],
+  });
+  return { ignored: false };
 }
 
 async function processRefund(env, event, object, retrieve) {
@@ -275,14 +312,19 @@ export async function processStripeEvent(env, event, options = {}) {
     case "customer.subscription.deleted":
       await processSubscription(env, event, object);
       break;
+    case "invoice.paid":
+    case "invoice.payment_succeeded": {
+      const outcome = await processRenewal(env, event, object);
+      if (outcome.ignored) return { received: true, ignored: true };
+      break;
+    }
     case "charge.refunded":
     case "refund.created":
     case "refund.updated":
       await processRefund(env, event, object, retrieve);
       break;
     default:
-      if (object.metadata?.shipsite_project_id) requireProject(object.metadata, env);
-      await commitEvent(env, event);
+      return { received: true, ignored: true };
       break;
   }
   return { received: true, replay: false };

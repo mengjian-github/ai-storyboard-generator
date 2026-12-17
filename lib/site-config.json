@@ -1030,5 +1030,9 @@
   ],
   "footerNote": "AI Storyboard Generator is an independent site run by its owner.",
   "contactEmail": "hello@aistoryboardgenerator.net",
-  "attribution": false
+  "attribution": false,
+  "analyticsTags": {
+    "clarity": "zu87xcbksa",
+    "gtm": "GTM-WMCDG7QQ"
+  }
 }

@@ -3,7 +3,7 @@
 // at exactly the prices /pricing/ states, with the $1 first-month Creator intro
 // for first-time customers only. The local workspace stays free and anonymous.
 import { PLANS, PUBLIC_SALES, tierById, stripeIds, stripeKey, isLiveKey } from "./plans.mjs";
-import { stripe, periodEndOf } from "./stripe.mjs";
+import { stripe } from "./stripe.mjs";
 import { createCheckoutSession } from "./checkout.mjs";
 import { processStripeEvent, PaymentError } from "./payments.mjs";
 import { verifyRelay, productionHostname } from "./relay.mjs";
@@ -61,12 +61,6 @@ async function recordEvent(env, name, props, path = "/api/") {
       .bind(randomId(), name, path, JSON.stringify(props), new Date().toISOString()).run();
   } catch {}
 }
-async function recordEventOnce(env, dedupeId, name, props) {
-  if (!env.DB) return;
-  // Deterministic key makes retries atomic, including concurrent deliveries.
-  await env.DB.prepare("INSERT OR IGNORE INTO shipsite_events (id,name,path,props,occurred_at) VALUES (?1,?2,?3,?4,?5)")
-    .bind(dedupeId, name, "/api/pay/webhook", JSON.stringify(props), new Date().toISOString()).run();
-}
 
 // ---- accounts and sessions -------------------------------------------------
 async function sessionFor(request, env) {
@@ -114,47 +108,6 @@ async function usageFor(env, accountId) {
   for (const row of rows.results ?? []) used[row.name] = row.count;
   return used;
 }
-async function upsertOrder(env, fields) {
-  const existing = await env.DB.prepare("SELECT id FROM orders WHERE provider_ref=?1").bind(fields.providerRef).first();
-  if (existing) {
-    await env.DB.prepare(
-      "UPDATE orders SET tier=?1, amount_usd=?2, status=?3, subscription_id=?4, customer_id=?5, payment_intent=?6, invoice_id=?7, period_end=?8 WHERE id=?9",
-    ).bind(fields.tier, fields.amount, fields.status, fields.subscriptionId, fields.customerId, fields.paymentIntent, fields.invoiceId, fields.periodEnd, existing.id).run();
-    return existing.id;
-  }
-  const id = randomId();
-  await env.DB.prepare(
-    "INSERT INTO orders (id, account_id, tier, amount_usd, status, provider_ref, created_at, subscription_id, customer_id, payment_intent, invoice_id, period_end) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-  ).bind(id, fields.accountId, fields.tier, fields.amount, fields.status, fields.providerRef, now(), fields.subscriptionId, fields.customerId, fields.paymentIntent, fields.invoiceId, fields.periodEnd).run();
-  return id;
-}
-function fallbackPeriodEnd(tier) {
-  const days = tier?.period === "year" ? 366 : 32;
-  return new Date(Date.now() + days * 24 * 3600 * 1000).toISOString();
-}
-async function grantCheckoutSession(env, cs) {
-  const project = env.SHIPSITE_PROJECT_ID;
-  const tierId = cs.metadata?.shipsite_tier_id;
-  const tier = tierById(tierId);
-  if (!tier || tier.id === "free") return;
-  const accountId = cs.metadata?.account_id || cs.client_reference_id || null;
-  const subscriptionId = typeof cs.subscription === "string" ? cs.subscription : cs.subscription?.id ?? null;
-  let periodEnd = null;
-  if (subscriptionId) {
-    try { periodEnd = periodEndOf(await stripe(env, "GET", `/subscriptions/${subscriptionId}`)); } catch {}
-  }
-  await upsertOrder(env, {
-    providerRef: subscriptionId ?? cs.id,
-    accountId, tier: tierId, amount: (cs.amount_total ?? 0) / 100, status: "paid",
-    subscriptionId, customerId: typeof cs.customer === "string" ? cs.customer : cs.customer?.id ?? null,
-    paymentIntent: typeof cs.payment_intent === "string" ? cs.payment_intent : cs.payment_intent?.id ?? null,
-    invoiceId: typeof cs.invoice === "string" ? cs.invoice : cs.invoice?.id ?? null,
-    periodEnd: periodEnd ?? fallbackPeriodEnd(tier),
-  });
-  await recordEventOnce(env, `purchase:${subscriptionId ?? cs.id}`, "purchase", {
-    tier: tierId, amount_usd: (cs.amount_total ?? 0) / 100, project,
-  });
-}
 
 // ---- Stripe webhook signature ----------------------------------------------
 async function stripeSignatureValid(payload, header, secret) {
@@ -163,7 +116,7 @@ async function stripeSignatureValid(payload, header, secret) {
     const at = piece.indexOf("=");
     return [piece.slice(0, at).trim(), piece.slice(at + 1).trim()];
   }));
-  if (!parts.t || !parts.v1) return false;
+  if (!/^\d+$/.test(parts.t) || !parts.v1) return false;
   if (Math.abs(Date.now() / 1000 - Number(parts.t)) > 300) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const signed = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${parts.t}.${payload}`));
@@ -319,20 +272,11 @@ export async function handleApi(request, env) {
       }
       // The $1 first month is for first-time customers only: an account that
       // has ever held an order (even refunded or canceled) never gets it again.
-      const prior = await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE account_id=?1").bind(account.id).first();
+      const prior = await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE account_id=?1 AND status!='pending'").bind(account.id).first();
       const firstTime = !(prior?.n > 0);
-      const params = {
-        mode: "subscription",
-        customer: customerId,
-        line_items: [{ price: priceId, quantity: 1 }],
-        client_reference_id: account.id,
-        success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/pricing/?checkout=canceled`,
-        metadata: { shipsite_project_id: project, shipsite_tier_id: planId, account_id: account.id },
-        subscription_data: { metadata: { shipsite_project_id: project, shipsite_tier_id: planId, account_id: account.id } },
-      };
-      if (tier.intro_usd != null && firstTime && ids.intro_coupon) params.discounts = [{ coupon: ids.intro_coupon }];
-      const checkout = await stripe(env, "POST", "/checkout/sessions", params);
+      const { session: checkout } = await createCheckoutSession(env, {
+        account, tier, priceId, origin, firstTime, introCoupon: ids.intro_coupon,
+      });
       await recordEvent(env, "checkout_started", { tier: planId, amount_usd: tier.usd, project }, "/pricing/");
       return redirect(checkout.url, 303);
     }
@@ -343,7 +287,8 @@ export async function handleApi(request, env) {
       try { cs = await stripe(env, "GET", `/checkout/sessions/${sessionId}`); } catch { return redirect("/pricing/?checkout=failed"); }
       if (cs.metadata?.shipsite_project_id !== project) return redirect("/pricing/?checkout=failed");
       if (cs.payment_status === "paid") {
-        await grantCheckoutSession(env, cs);
+        await processStripeEvent(env, { id: `return:${cs.id}`, type: "checkout.session.completed",
+          livemode: cs.livemode, data: { object: cs } });
         return redirect("/pricing/?checkout=success");
       }
       return redirect("/pricing/?checkout=failed");
@@ -377,7 +322,7 @@ export async function handleApi(request, env) {
         return json({ error: "login_required" }, 401);
       }
       const account = await ensureAccount(env, session);
-      const orders = account ? await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE account_id=?1").bind(account.id).first() : null;
+      const orders = account ? await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE account_id=?1 AND status!='pending'").bind(account.id).first() : null;
       if (!account?.stripe_customer_id || !(orders?.n > 0)) {
         return new Response(
           `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No subscription on this account</title><meta name="robots" content="noindex"></head><body style="font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;line-height:1.6"><h1>No subscription on this account</h1><p>This account has no paid plan yet. If you paid with a different email address, sign out and sign in with that one, then open Manage subscription again.</p><p>Stripe also emails a receipt for every charge. For help finding a purchase, write to <a href="mailto:hello@aistoryboardgenerator.net">hello@aistoryboardgenerator.net</a>.</p><p><a href="/pricing/">Back to pricing</a></p></body></html>`,
@@ -387,67 +332,35 @@ export async function handleApi(request, env) {
       const portal = await stripe(env, "POST", "/billing_portal/sessions", { customer: account.stripe_customer_id, return_url: `${origin}/pricing/` });
       return redirect(portal.url, 303);
     }
-    if (path === "/api/pay/webhook" && method === "POST") {
+    if (path === "/api/pay/relay" || path === "/api/pay/webhook") {
+      if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      const relay = path === "/api/pay/relay";
       const payload = await request.text();
-      if (!(await stripeSignatureValid(payload, request.headers.get("stripe-signature"), env.PAYMENT_WEBHOOK_SECRET))) {
+      const signature = request.headers.get("Stripe-Signature");
+      if (relay) {
+        const verified = await verifyRelay(payload, signature, env);
+        if (!verified.ok) return json({ error: verified.error }, verified.status);
+      } else if (!(await stripeSignatureValid(payload, signature, env.PAYMENT_WEBHOOK_SECRET))) {
         return json({ error: "invalid_signature" }, 400);
       }
       let event;
       try { event = JSON.parse(payload); } catch { return json({ error: "invalid_json" }, 400); }
-      if (!event?.type || !event?.data?.object) return json({ error: "invalid_event" }, 400);
-      if (env.DB) {
-        const seen = await env.DB.prepare("SELECT id FROM processed_webhook_events WHERE id=?1").bind(event.id).first();
-        if (seen) return json({ ok: true, duplicate: true });
+      if (relay && (project !== "prj_b34ea8c6-357" || url.hostname !== "aistoryboardgenerator.net")) {
+        return json({ error: "wrong_destination" }, 400);
       }
-      const object = event.data.object;
-      const metaProject = object.metadata?.shipsite_project_id;
-      if (metaProject && metaProject !== project) return json({ ok: true, ignored: true });
-      switch (event.type) {
-        case "checkout.session.completed": {
-          if (object.mode === "subscription" && (object.payment_status === "paid")) {
-            await grantCheckoutSession(env, object);
-          }
-          break;
+      if (event?.type === "shipsite.relay.probe") {
+        if (!relay || event.project !== project || event.host !== url.hostname || Object.keys(event).length !== 3) {
+          return json({ error: "invalid_probe" }, 400);
         }
-        case "invoice.paid":
-        case "invoice.payment_succeeded": {
-          const subscriptionId = typeof object.subscription === "string" ? object.subscription : object.subscription?.id;
-          if (!subscriptionId || object.billing_reason === "subscription_create") break;
-          const order = env.DB ? await env.DB.prepare("SELECT * FROM orders WHERE subscription_id=?1").bind(subscriptionId).first() : null;
-          if (!order) break;
-          const periodEnd = object.lines?.data?.[0]?.period?.end ? new Date(object.lines.data[0].period.end * 1000).toISOString() : order.period_end;
-          await env.DB.prepare("UPDATE orders SET status='paid', period_end=?1, invoice_id=?2 WHERE id=?3").bind(periodEnd, object.id, order.id).run();
-          await recordEventOnce(env, `purchase:invoice:${object.id}`, "purchase", { tier: order.tier, amount_usd: (object.amount_paid ?? 0) / 100, project });
-          break;
-        }
-        case "customer.subscription.updated": {
-          const order = env.DB ? await env.DB.prepare("SELECT * FROM orders WHERE subscription_id=?1").bind(object.id).first() : null;
-          if (!order) break;
-          const tierId = object.metadata?.shipsite_tier_id || order.tier;
-          const status = ["active", "trialing"].includes(object.status) ? "paid" : object.status;
-          await env.DB.prepare("UPDATE orders SET tier=?1, status=?2, period_end=?3 WHERE id=?4")
-            .bind(tierId, status, periodEndOf(object) ?? order.period_end, order.id).run();
-          break;
-        }
-        case "customer.subscription.deleted": {
-          if (env.DB) await env.DB.prepare("UPDATE orders SET status='canceled' WHERE subscription_id=?1").bind(object.id).run();
-          break;
-        }
-        case "charge.refunded": {
-          const order = env.DB ? await env.DB.prepare("SELECT * FROM orders WHERE payment_intent=?1").bind(object.id).first() : null;
-          if (!order) break;
-          if ((object.amount_refunded ?? 0) >= (object.amount ?? 0)) {
-            await env.DB.prepare("UPDATE orders SET status='refunded' WHERE id=?1").bind(order.id).run();
-          }
-          await recordEventOnce(env, `refund:${object.id}:${object.amount_refunded}`, "refund", { tier: order.tier, amount_usd: (object.amount_refunded ?? 0) / 100, project });
-          break;
-        }
-        default: break;
+        return new Response(null, { status: 204 });
       }
-      if (env.DB) {
-        await env.DB.prepare("INSERT INTO processed_webhook_events (id, processed_at) VALUES (?1, ?2)").bind(event.id, now()).run();
+      try {
+        const result = await processStripeEvent(env, event, { relay });
+        return json({ ok: true, duplicate: result.replay });
+      } catch (error) {
+        if (error instanceof PaymentError) return json({ error: error.message }, error.status);
+        throw error;
       }
-      return json({ ok: true });
     }
 
     // ---- existing site routes ----------------------------------------------

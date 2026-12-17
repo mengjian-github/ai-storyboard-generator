@@ -13,7 +13,7 @@ function equal(a, b) {
 
 export function relayEnabled(env) {
   const secret = env.OWNER_RELAY_SECRET;
-  return typeof secret === "string" && secret.length >= 32 &&
+  return typeof secret === "string" && secret.trim().length >= 32 && secret !== env.PAYMENT_WEBHOOK_SECRET &&
     secret !== env.PAYMENT_TEST_WEBHOOK_SECRET && secret !== env.PAYMENT_LIVE_WEBHOOK_SECRET;
 }
 
