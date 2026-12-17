@@ -1032,7 +1032,13 @@
   "contactEmail": "hello@aistoryboardgenerator.net",
   "attribution": false,
   "analyticsTags": {
+    "ga4": "G-ZY22E86478",
     "clarity": "zu87xcbksa",
-    "gtm": "GTM-WMCDG7QQ"
+    "cloudflare": "1e38c32c701d493daaf1777b26acb2fe",
+    "gtm": "GTM-WMCDG7QQ",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "aistoryboardgenerator.net"
+    }
   }
 }
