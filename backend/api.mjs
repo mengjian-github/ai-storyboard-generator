@@ -6,7 +6,7 @@ import { PLANS, PUBLIC_SALES, tierById, stripeIds, stripeKey, isLiveKey } from "
 import { stripe, periodEndOf } from "./stripe.mjs";
 import { createCheckoutSession } from "./checkout.mjs";
 import { processStripeEvent, PaymentError } from "./payments.mjs";
-import { verifyRelaySignature, productionHostname } from "./relay.mjs";
+import { verifyRelay, productionHostname } from "./relay.mjs";
 
 const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
