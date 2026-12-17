@@ -23,15 +23,15 @@
       "steps": [
         {
           "title": "Open at the window",
-          "body": "Start with `INT. STATION CAFE - DAWN` on its own line. Below it, write `MARA sets a brass key beside a cup.` That first beat can show both objects in context before the key becomes important."
+          "body": "Start with `INT. STATION CAFE - DAWN` on its own line. Write the key-placement beat below it. That first beat can show both objects in context before the key becomes important."
         },
         {
           "title": "Give the reply room",
-          "body": "On separate lines, put `MARA` above `It opens the side door.` Keep the blank line before the next action paragraph: `Ivo pockets the key.` This lets you review the line and the transfer as separate beats."
+          "body": "On separate lines, put `MARA` above her reply. Keep the blank line before the next action paragraph so you can review the line and the key transfer as separate beats."
         },
         {
           "title": "Move across the street",
-          "body": "After a blank line, add `EXT. STATION - DAWN`, then `Ivo tests the key in a red door.` The exterior heading starts a new scene even though the same prop carries the action across the cut."
+          "body": "After a blank line, add `EXT. STATION - DAWN`, then describe the red-door action. The exterior heading starts a new scene even though the same prop carries the action across the cut."
         },
         {
           "title": "Decide where to cut",

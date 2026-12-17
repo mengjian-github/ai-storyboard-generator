@@ -151,8 +151,8 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
 
   return (
     <div data-capability={toolId} data-operation={toolId} data-state={state} data-tool-id={toolId}>
-    <ToolFrame id="workspace" state={state} className="sb-tool" error={error || undefined}>
-      <div className="sb-inputs">
+    <ToolFrame id="workspace" state={state} className="sb-tool" error={error || undefined}
+      input={<div className="sb-inputs">
         {mode === "maker" ? (
           <Field label={t.actionLabel}>
             <input data-tool-input="action" value={action} onChange={e => setAction(e.target.value)} placeholder={t.actionPlaceholder} aria-label={t.actionLabel} />
@@ -184,14 +184,13 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
         )}
         </details>
         <p className="sb-privacy">{t.privacyNote}</p>
-      </div>
-      {state === "working" && (
+      </div>}
+      result={state === "working" ? (
         <div className="sb-working" role="status" aria-live="polite">
           <p>{stage}</p>
           <div role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t.working}><span style={{ width: `${progress}%` }} /></div>
         </div>
-      )}
-      {project && project.shots.length > 0 && state !== "working" && (
+      ) : project && project.shots.length > 0 ? (
         <div className="sb-result" data-tool-output>
           <div className="sb-playbar">
             <button type="button" className={playing ? "playing" : ""} onClick={() => { if (elapsed >= total) setElapsed(0); setPlaying(p => !p); }} aria-label={playing ? t.pause : t.play} aria-pressed={playing}>{playing ? t.pause : t.play}</button>
@@ -260,8 +259,8 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
           </aside>
           {invite && !restored && state === "success" && <p data-shipsite-review-prompt="feedback">Did the cards match your script? <a href="/contact/">Send optional feedback</a> without sharing your script. We won’t publish it without your permission.</p>}
         </div>
-      )}
-    </ToolFrame>
+      ) : undefined}
+    />
     </div>
   );
 }
