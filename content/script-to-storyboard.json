@@ -18,8 +18,8 @@
   "sections": [
     {
       "id": "script-example",
-      "title": "Break down two scenes",
-      "body": "Try this miniature script to see how the draft separates a location change from a change in what the camera needs to show. The first pass uses formatting rules and templates, not generated artwork.",
+      "title": "Two scenes, from script to shot cards",
+      "body": "Use the AI storyboard generator from script above with this same excerpt, or compare it here first. The page’s local rules recognise [Fountain-style scene headings and character cues](https://fountain.io/syntax/) and turn each meaningful beat into a numbered shot card.",
       "steps": [
         {
           "title": "Open at the window",
@@ -41,8 +41,8 @@
     },
     {
       "id": "check-attribution",
-      "title": "Check the source lines",
-      "body": "Compare each card with its source lines before setting the framing. Give particular attention to short uppercase lines: on the page they might mark a speaker, an emphasized sound, or an object the writer wants you to notice.",
+      "title": "Who speaks, and who takes the key?",
+      "body": "Check the source lines to confirm that MARA speaks the request and Ivo acts on it. Here, all-caps names become speakers, dialogue stays separate from action, and each card points back to the lines that created it.",
       "steps": [
         {
           "title": "Read past the capital letters",
@@ -53,10 +53,6 @@
           "body": "A phrase such as `without turning` can be a note about how Mara delivers the line. If pasted formatting blurs the distinction, leave the spoken words in dialogue and put the visible behavior with the action."
         },
         {
-          "title": "Restore the scene boundary",
-          "body": "A draft that says only `Outside, a red door` may read as another action paragraph. Give the exterior its own scene heading in the input, or correct the scene label on the affected card in the draft board."
-        },
-        {
           "title": "Separate intention from evidence",
           "body": "If the script says Ivo is nervous, decide what the camera can actually show: a pause before the key turns, for example. Put that visible beat on the card without rewriting what the source line says."
         }
@@ -64,9 +60,13 @@
     },
     {
       "id": "revision-and-handoff",
-      "title": "Revise for the crew",
-      "body": "Use the board to settle story order and the shot list to prepare coverage. Those can be different sequences: the crew may film everything at the cafe first, even if the finished scene cuts back to it later.",
+      "title": "Where does the exterior scene begin?",
+      "body": "A new EXT. heading starts the exterior scene, so the following action becomes a new shot rather than part of the key handoff. Check that the boundary and its source reference are correct before revising camera, duration or wording.",
       "steps": [
+        {
+          "title": "Restore the scene boundary",
+          "body": "A draft that says only `Outside, a red door` may read as another action paragraph. Give the exterior its own scene heading in the input, or correct the scene label on the affected card in the draft board."
+        },
         {
           "title": "Reconcile the changed beat",
           "body": "If the key moves from the cup to a saucer in a later draft, check both the pickup and the earlier placement. A prop change can affect a card several shots away from the line you revised."

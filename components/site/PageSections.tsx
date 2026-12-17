@@ -1,4 +1,5 @@
 import { Section, Points, Faq, inline } from "@/components/Layout";
+import type { ReactNode } from "react";
 import type { PageContent, PageSection } from "@/lib/content";
 
 function Table({ table }: { table: NonNullable<PageSection["table"]> }) {
@@ -15,11 +16,12 @@ function Table({ table }: { table: NonNullable<PageSection["table"]> }) {
 }
 
 /** Renders a page's approved sections in their stored order, then its FAQ. */
-export function PageSections({ content, faqTitle, reading }: { content: PageContent; faqTitle: string; reading?: boolean }) {
+export function PageSections({ content, faqTitle, reading, sectionExtras }: { content: PageContent; faqTitle: string; reading?: boolean; sectionExtras?: Record<string, ReactNode> }) {
   return (
     <>
       {content.sections.map((s) => (
         <Section key={s.id} id={s.id} title={s.title} lead={inline(s.body)} className={reading ? "ss-reading" : undefined}>
+          {sectionExtras?.[s.id]}
           {s.steps?.length ? <Points ordered items={s.steps.map((x) => ({ title: x.title, text: x.body }))} /> : null}
           {s.items?.length ? <Points items={s.items.map(x=>({title:x.title,text:x.body}))} /> : null}
           {s.table ? <Table table={s.table} /> : null}
