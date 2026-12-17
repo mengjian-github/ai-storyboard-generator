@@ -168,13 +168,13 @@ async function processCheckout(env, event, session) {
   await commitEvent(env, event, {
     orderId: order.id,
     updates: [{
-      sql: `UPDATE orders SET status=CASE WHEN provider_event_created IS NULL THEN 'paid' ELSE status END,tier=?1,amount_usd=?2,customer_id=COALESCE(?3,customer_id),
+      sql: `UPDATE orders SET status=CASE WHEN provider_event_created IS NULL OR (status='incomplete' AND provider_event_created<=?12) THEN 'paid' ELSE status END,tier=?1,amount_usd=?2,customer_id=COALESCE(?3,customer_id),
         subscription_id=COALESCE(?4,subscription_id),payment_intent=COALESCE(?5,payment_intent),
         provider_session=COALESCE(provider_session,?6),provider_ref=COALESCE(?4,provider_ref),
         buyer_email=COALESCE(?7,buyer_email),project_id=?8,price_id=COALESCE(price_id,?9),
         period_end=COALESCE(period_end,?10)
         WHERE id=?11 AND status NOT IN ('refunded','canceled') AND ${EVENT_GUARD}`,
-      binds: [order.tier, cents(session.amount_total), customer, subscription, paymentIntent, session.id, email, project, session.metadata?.shipsite_price_id ?? null, fallbackEnd, order.id],
+      binds: [order.tier, cents(session.amount_total), customer, subscription, paymentIntent, session.id, email, project, session.metadata?.shipsite_price_id ?? null, fallbackEnd, order.id, Number(event.created) || 0],
     }],
     effects: [{ id: businessId, name: "purchase", props: { tier: order.tier, amount_usd: cents(session.amount_total), project } }],
   });
@@ -219,8 +219,9 @@ async function verifiedCharge(env, charge, retrieve) {
   }
   if (!order) order = await env.DB.prepare("SELECT o.*,a.email AS account_email,a.stripe_customer_id AS account_customer_id FROM orders o LEFT JOIN accounts a ON a.id=o.account_id WHERE o.payment_intent=?1 OR o.provider_ref=?1").bind(charge.id).first();
   if (!order) throw new PaymentError("order_not_found");
-  const project = requireProject(metadata.order_id || order.project_id ? metadata : { ...metadata, shipsite_project_id: order.project_id }, env);
-  verifyOrderProject(order, project);
+  const explicitProject = Object.hasOwn(metadata, "shipsite_project_id")
+    ? requireProject(metadata, env)
+    : null;
 
   let invoice = null;
   const invoiceId = idOf(charge.invoice);
@@ -231,6 +232,11 @@ async function verifiedCharge(env, charge, retrieve) {
   // original PaymentIntent (or legacy charge id), or its invoice subscription.
   if (!intentMatches && !invoiceMatches) throw new PaymentError("refund_ownership_unverified");
   verifyBuyer(order, charge);
+  const project = explicitProject ?? requireProject({ ...metadata, shipsite_project_id: order.project_id }, env);
+  verifyOrderProject(order, project);
+  if (metadata.shipsite_tier_id && metadata.shipsite_tier_id !== order.tier) throw new PaymentError("tier_mismatch");
+  if (charge.currency != null && String(charge.currency).toLowerCase() !== "usd") throw new PaymentError("currency_mismatch");
+  if (Number.isInteger(charge.amount) && charge.amount !== Math.round(Number(order.amount_usd) * 100)) throw new PaymentError("amount_mismatch");
   return { order, project };
 }
 

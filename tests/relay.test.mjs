@@ -152,7 +152,7 @@ test("checkout fulfills once across relay and direct; replay and cross-path busi
   const f = await fixture();
   const r1 = await f.post("/api/pay/relay", f.ev("evt_1", "checkout.session.completed", f.session));
   assert.equal(r1.status, 200);
-  assert.deepEqual(await r1.json(), { ok: true, duplicate: false });
+  assert.deepEqual(await r1.json(), { ok: true, received: true, duplicate: false });
   let o = orderRow(f.db, f.orderId);
   assert.equal(o.status, "paid");
   assert.equal(o.subscription_id, "sub_1");
@@ -160,14 +160,14 @@ test("checkout fulfills once across relay and direct; replay and cross-path busi
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM shipsite_events WHERE name='purchase'"), 1);
   // exact replay
   const r2 = await f.post("/api/pay/relay", f.ev("evt_1", "checkout.session.completed", f.session));
-  assert.deepEqual(await r2.json(), { ok: true, duplicate: true });
+  assert.deepEqual(await r2.json(), { ok: true, received: true, duplicate: true });
   // same business effect, new event id, other path: no second purchase
   const r3 = await f.post("/api/pay/webhook", f.ev("evt_2", "checkout.session.completed", f.session), directSecret);
   assert.equal(r3.status, 200);
   assert.deepEqual(await r3.json(), { ok: true, duplicate: false });
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM shipsite_events WHERE name='purchase'"), 1);
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events"), 2);
-  assert.equal(count(f.db, "SELECT COUNT(*) n FROM payment_effects WHERE kind='order'"), 1);
+  assert.equal(count(f.db, "SELECT COUNT(*) n FROM payment_effects WHERE id LIKE 'order:%:activation'"), 1);
   assert.equal(orderRow(f.db, f.orderId).status, "paid");
 });
 
@@ -242,7 +242,7 @@ test("invoice renewal records revenue once per invoice across both event names; 
   const o = orderRow(f.db, f.orderId);
   assert.equal(o.status, "paid");
   assert.equal(o.invoice_id, "in_2");
-  const revenue = f.db._sql.prepare("SELECT props FROM shipsite_events WHERE name='purchase' ORDER BY occurred_at DESC LIMIT 1").get();
+  const revenue = f.db._sql.prepare("SELECT props FROM shipsite_events WHERE name='purchase' ORDER BY occurred_at DESC,rowid DESC LIMIT 1").get();
   assert.equal(JSON.parse(revenue.props).amount_usd, 12);
   // the twin event for the same invoice adds no second purchase
   await f.post("/api/pay/webhook", f.ev("evt_inv2", "invoice.payment_succeeded", invoice, nowSec + 41), directSecret);
@@ -270,6 +270,29 @@ test("full refund marks refunded and records once; refund.updated replay adds no
   const foreign = { ...f.charge, id: "ch_x", payment_intent: "pi_other", customer: "cus_1" };
   const bad = await f.post("/api/pay/relay", f.ev("evt_ref3", "charge.refunded", { ...foreign, refunded: true, amount_refunded: 100 }, nowSec + 52));
   assert.equal(bad.status, 400);
+  assert.deepEqual(await bad.json(), { error: "order_not_found" });
+
+  // Explicit metadata, provider mode, original charge value and buyer must all
+  // agree with the stored order; none of these conflicts may write a refund.
+  const processed = count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events");
+  const conflicts = [
+    { object: { ...refunded, metadata: { shipsite_project_id: "prj_other" } }, error: "wrong_project" },
+    { object: { ...refunded, metadata: { shipsite_project_id: project, shipsite_tier_id: "studio" } }, error: "tier_mismatch" },
+    { object: { ...refunded, amount: 999 }, error: "amount_mismatch" },
+    { object: { ...refunded, currency: "eur" }, error: "currency_mismatch" },
+    { object: refunded, livemode: false, error: "wrong_mode" },
+    { object: { ...refunded, customer: "cus_other" }, error: "buyer_mismatch" },
+  ];
+  for (const [index, conflict] of conflicts.entries()) {
+    const event = f.ev(`evt_ref_conflict_${index}`, "charge.refunded", conflict.object, nowSec + 53 + index);
+    if (conflict.livemode !== undefined) event.livemode = conflict.livemode;
+    const response = await f.post("/api/pay/relay", event);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: conflict.error });
+  }
+  assert.equal(orderRow(f.db, f.orderId).status, "refunded");
+  assert.equal(count(f.db, "SELECT COUNT(*) n FROM shipsite_events WHERE name='refund'"), 1);
+  assert.equal(count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events"), processed);
 });
 
 test("failed durable write rolls back wholly and a retry succeeds", async () => {

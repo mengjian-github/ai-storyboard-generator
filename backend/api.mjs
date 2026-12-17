@@ -356,7 +356,11 @@ export async function handleApi(request, env) {
       }
       try {
         const result = await processStripeEvent(env, event, { relay });
-        return json({ ok: true, duplicate: result.replay });
+        return json({
+          ok: true,
+          ...(relay && result.received === true && !result.ignored ? { received: true } : {}),
+          duplicate: result.replay === true,
+        });
       } catch (error) {
         if (error instanceof PaymentError) return json({ error: error.message }, error.status);
         throw error;
