@@ -9,7 +9,7 @@ export default function HomePage({ route, content, config }: PageProps) {
   const t = uiStringsFor(config.language);
   return (
     <>
-      <SiteHeader currentPath={route.path} />
+      <SiteHeader config={config} />
       <main id="main">
         <HeroTool id="workspace" title={content.h1}>
           <StoryboardWorkspace mode="home" t={t} toolId="board" />
@@ -17,7 +17,7 @@ export default function HomePage({ route, content, config }: PageProps) {
         <PageSections content={content} faqTitle={t.faq} />
         <Closing id="back" title={t.backToTool} line={inline(content.heroText)} action={<a className="ss-primary ss-closing-link" href="#workspace">{t.create}</a>} />
       </main>
-      <SiteFooter />
+      <SiteFooter config={config} />
     </>
   );
 }

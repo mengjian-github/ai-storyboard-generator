@@ -67,7 +67,7 @@ export function PricingPage({ content, config, route }: PageProps) {
   const faq = (content.faq ?? []) as { question: string; answer: string }[];
   return (
     <>
-      <SiteHeader currentPath={route.path} />
+      <SiteHeader config={config} />
       <main id="main">
         <Section level={1} title={content.h1} lead={content.heroText} className="ss-legal-hero" />
         <Section id="plans" title={sections.find((s) => s.id === "plans")?.title}>
@@ -90,7 +90,7 @@ export function PricingPage({ content, config, route }: PageProps) {
           {faq.length > 0 && <Section id="faq" title={t.faq}><Faq items={faq.map((f) => ({ question: f.question, answer: f.answer }))} /></Section>}
         </article>
       </main>
-      <SiteFooter />
+      <SiteFooter config={config} />
     </>
   );
 }

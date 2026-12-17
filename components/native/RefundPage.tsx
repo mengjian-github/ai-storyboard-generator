@@ -8,13 +8,13 @@ export function RefundPage({ route, content, config }: PageProps) {
   const t = uiStringsFor(config.language);
   return (
     <>
-      <SiteHeader currentPath={route.path} />
+      <SiteHeader config={config} />
       <main id="main" data-reading>
         <section className="ss-hero ss-legal-hero"><h1>{content.h1}</h1><p className="ss-lede">{inline(content.heroText)}</p></section>
         <PageSections content={content} faqTitle={t.faq} reading />
         <Section id="reach" title={t.contactTitle} lead={<a href="/contact/">{t.contact}</a>} />
       </main>
-      <SiteFooter />
+      <SiteFooter config={config} />
     </>
   );
 }

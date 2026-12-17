@@ -25,7 +25,7 @@ export function ContactPage({ route, content, config }: PageProps) {
   }
   return (
     <>
-      <SiteHeader currentPath={route.path} />
+      <SiteHeader config={config} />
       <main id="main">
         <section className="ss-hero ss-contact-hero">
           <h1>{content.h1}</h1>
@@ -42,7 +42,7 @@ export function ContactPage({ route, content, config }: PageProps) {
         </Section>
         <PageSections content={content} faqTitle={t.faq} />
       </main>
-      <SiteFooter />
+      <SiteFooter config={config} />
     </>
   );
 }
