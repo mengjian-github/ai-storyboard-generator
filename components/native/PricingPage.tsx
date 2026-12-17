@@ -34,7 +34,6 @@ function PlanGrid({ t }: { t: UiStrings }) {
         price="$10"
         period={t.perMonthShort}
         terms={yearly("$120")}
-        features={[images(150)]}
         featured
         billing="year"
         action={note}
@@ -53,7 +52,6 @@ function PlanGrid({ t }: { t: UiStrings }) {
         price="$24.17"
         period={t.perMonthShort}
         terms={yearly("$290")}
-        features={[images(500)]}
         billing="year"
         action={note}
       />
