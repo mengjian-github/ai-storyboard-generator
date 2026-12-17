@@ -39,11 +39,43 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
 
   useEffect(() => { let live = true; get<Project>(key).then(p => { if (live && p && isProject(p)) { setProject(p); setState("success"); setRestored(true); } }).catch(() => {}); return () => { live = false; }; }, [key]);
   useEffect(() => { if (!project) return; const id = setTimeout(() => { set(key, project).catch(() => {}); }, 400); return () => clearTimeout(id); }, [project, key]);
+  const film = useRef<HTMLVideoElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!playing || !project) return;
-    const id = setInterval(() => setElapsed(e => { const n = e + 0.1; if (n >= total) { setPlaying(false); return total; } return n; }), 100);
-    return () => clearInterval(id);
-  }, [playing, total, project]);
+    if (!playing || !project || state === "working") return;
+    const video = film.current;
+    const canvas = document.createElement("canvas");
+    canvas.width = 640; canvas.height = 400;
+    const ctx = canvas.getContext("2d");
+    const stream = video && canvas.captureStream?.(15);
+    if (stream && video) {
+      video.srcObject = stream;
+      video.play().catch(() => { if (video.srcObject === stream) video.hidden = true; });
+    }
+    let last = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now();
+      const delta = (now - last) / 1000;
+      last = now;
+      setElapsed(e => Math.min(total, e + delta));
+      const card = strip.current?.querySelector('[aria-current="true"]');
+      if (!ctx || !stream || !card) return;
+      ctx.fillStyle = "white";
+      ctx.fillRect(0,0,640,400);
+      card.querySelectorAll("img").forEach(img => {
+        if (!img.complete || !img.naturalWidth) return;
+        const scale = Math.min(640 / img.naturalWidth, 400 / img.naturalHeight);
+        const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+        ctx.drawImage(img, (640-w)/2, (400-h)/2, w, h);
+      });
+    }, 66);
+    return () => {
+      clearInterval(id);
+      if (video) video.srcObject = null;
+      stream?.getTracks().forEach(track => track.stop());
+    };
+  }, [playing, total, project, state]);
+  useEffect(() => { if (elapsed >= total) setPlaying(false); }, [elapsed, total]);
   const currentIdx = useMemo(() => {
     if (!project) return 0; let acc = 0;
     for (let i = 0; i < project.shots.length; i++) { acc += project.shots[i].duration; if (elapsed < acc) return i; }
@@ -128,10 +160,12 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
         )}
         <div className="sb-input-actions">
           <PrimaryAction onClick={runPrimary} aria-disabled={!ready && mode !== "maker"} data-tool-run data-tool-primary data-jtbd-action={mode}>{primaryLabel}</PrimaryAction>
-          <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>
+          {!project && <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>}
         </div>
         <details className="sb-more">
           <summary>{t.moreOptions}</summary>
+          {project && <button type="button" className="quiet" onClick={clearAll}>{t.startOver}</button>}
+          {project && <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>}
           <div className="sb-more-grid">
             <Field label={t.defaultDuration}><input type="number" min={1} max={30} value={defDuration} onChange={e => {setTunedDuration(true);setDefDuration(Math.max(1, Math.min(30, Number(e.target.value) || 3)))}} /></Field>
             <Field label={t.defaultCamera}><select value={defCamera} onChange={e => {setTunedCamera(true);setDefCamera(e.target.value as Camera)}}>{CAMERAS.map(c => <option key={c} value={c}>{t[c]}</option>)}</select></Field>
@@ -162,7 +196,10 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
             <span className="sb-count">{project.shots.length} {t.shots}</span>
             {restored && <span className="sb-restored">{t.restored}</span>}
           </div>
-          <div className="sb-grid" role="group" aria-label={t.resultTitle}>
+          {playing && typeof HTMLCanvasElement !== "undefined" && "captureStream" in HTMLCanvasElement.prototype && (
+            <video ref={film} muted playsInline width="320" aria-label={t.resultTitle} />
+          )}
+          <div ref={strip} className="sb-grid" role="group" aria-label={t.resultTitle}>
             {project.shots.map((s, i) => (
               <button type="button"  key={s.id} data-shot data-shot-index={i} aria-current={i === currentIdx} className={"sb-card" + (i === selected ? " selected" : "")} onClick={() => { setSelected(i); setElapsed(project.shots.slice(0, i).reduce((a, x) => a + x.duration, 0)); }}>
                 <span className="sb-art">{s.image ? <img src={s.image} alt=""/> : <img alt="" src={"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSvg(s,320,200))}/>}
@@ -174,6 +211,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
             ))}
           </div>
           {shot && (
+            <details><summary>{t.editShot} · {t.shot} {selected + 1}</summary>
             <div className="sb-editor" role="group" aria-label={t.editShot}>
               <div className="sb-editor-head">
                 <h3>{t.shot} {selected + 1}</h3>
@@ -203,14 +241,14 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
                 {shot.image && <button type="button" onClick={() => updateShot(selected, { image: undefined })}>{t.removeImage}</button>}
               </div>
               {drawing && <canvas ref={canvasRef} width={480} height={300} className="sb-draw" onPointerDown={startDraw} onPointerMove={moveDraw} onPointerUp={endDraw} aria-label={t.draw} />}
-            </div>
+            </div></details>
           )}
           <div className="sb-exports">
-            <button type="button" className="ss-primary" data-export="pdf" onClick={() => doExport("pdf")}>{t.exportPdf}</button>
-            <button type="button" data-export="png" onClick={() => doExport("png")}>{t.exportPng}</button>
-            <button type="button" data-export="csv" onClick={() => doExport("csv")}>{t.exportCsv}</button>
-            <button type="button" data-export="json" onClick={() => doExport("json")}>{t.exportProject}</button>
-            <button type="button" className="quiet" onClick={clearAll}>{t.startOver}</button>
+            <button type="button" className="ss-primary" data-shipsite-export="pdf" data-export="pdf" onClick={() => doExport("pdf")}>{t.exportPdf}</button>
+            <button type="button" data-shipsite-export="png" data-export="png" onClick={() => doExport("png")}>{t.exportPng}</button>
+            <button type="button" data-shipsite-export="csv" data-export="csv" onClick={() => doExport("csv")}>{t.exportCsv}</button>
+            <button type="button" data-shipsite-export="json" data-export="json" onClick={() => doExport("json")}>{t.exportProject}</button>
+
             {status && <span role="status" aria-live="polite">{status}</span>}
           </div>
         </div>

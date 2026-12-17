@@ -10,10 +10,10 @@ import { uiStringsFor, type UiStrings } from "@/lib/ui-strings";
 function PlanGrid({ t }: { t: UiStrings }) {
   const images = (n: number) => t.imagesMonthly.replace("{n}", String(n));
   const save = t.savePercent.replace("{n}", "17");
-  const yearly = (amount: string) => `${t.billedYearly.replace("{amount}", amount)} · ${save}`;
+  const yearly = (amount: string) => t.billedYearly.replace("{amount}", amount);
   const checkout = (id: string, name: string) => <a className="ss-primary" href={`/api/pay/checkout?plan=${id}`} data-shipsite-checkout="" data-product={id}>Choose {name}</a>;
   return (
-    <Plans periods={{ month: t.monthly, year: t.annual, label: t.billingLabel }} defaultPeriod="month">
+    <Plans periods={{ month: t.monthly, year: `${t.annual} · ${save}`, label: t.billingLabel }} defaultPeriod="month">
       <PlanCard
         name={t.free}
         price="$0"
@@ -22,7 +22,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
       />
       <PlanCard
         name={<>{t.creator}<span className="ss-plan-rec">{t.recommended}</span></>}
-        price={<>$1 <s className="ss-plan-strike">$12</s></>}
+        price="$1"
         period={t.firstMonthTag}
         terms={t.creatorRenewal}
         features={[images(150)]}
