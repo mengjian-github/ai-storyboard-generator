@@ -17,7 +17,8 @@ _(none yet)_
 - 2026-12-17 · Retain Creator and Studio in both billing periods as comparison only; no account, purchase or cloud request in the anonymous workspace. — why: The first-release PRD and frozen Pricing copy explicitly separate the offers from access. (from run_3ad9ef65-556-design)
 
 ## Open issues
-_(none yet)_
+- 2026-12-17 · QA keeps finding: commerce:site-payment-redirect: the buyer stayed on the pricing page instead of reaching Stripe's hosted checkout (HTTP 200) — Trace the selected buy control, its sign-in return and the response that ke — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_314b5e36-126-infra-qa)
 
 ## Lessons
+- 2026-12-17 · Checkout 500 had three stacked causes: migration 0004's order columns were unapplied on remote D1, api.mjs passed the stale null stripe_customer_id instead of the resolved customerId, and Stripe 400s on consent_collectio — why: B1 blocked QA; after applying migrations to preview+production and both code fixes, all four paid plans returned 303 to checkout.stripe.com with hosted pages 200 and linked pending orders on the dev Worker (test rows cleaned up). (from run_db054b02-b77)
 - 2026-12-17 · The dev Worker ($SHIPSITE_DEV_WORKER) does not inherit the preview Worker's secrets: put PAYMENT_TEST_SECRET_KEY on it before testing checkout there, or /api/pay/status shows keysBound:false and checkout falls back to /p — why: B2's root cause was the empty backend/catalog.json product/price maps; after provisioning, the dev Worker still failed until its own test key was uploaded. Stripe products/prices for this project (prj_b34ea8c6-357) now exist in test and live mode and are recor (from run_ddbdd50a-905)

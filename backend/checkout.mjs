@@ -43,7 +43,15 @@ export async function createCheckoutSession(
 
   let session;
   try {
-    session = await createSession(params);
+    try {
+      session = await createSession(params);
+    } catch (error) {
+      // Stripe rejects this optional opt-in until the merchant configures
+      // promotions. Retry only that validation failure, without requesting consent.
+      if (error.status !== 400 || !/consent_collection[.\[]promotions/.test(error.message)) throw error;
+      const { consent_collection, ...checkoutOnly } = params;
+      session = await createSession(checkoutOnly);
+    }
     if (!session?.id || !session.url) throw new Error("invalid_checkout_response");
     await env.DB.prepare("UPDATE orders SET provider_session=?1,provider_ref=?1 WHERE id=?2 AND status='pending'")
       .bind(session.id, orderId).run();

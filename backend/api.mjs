@@ -275,7 +275,7 @@ export async function handleApi(request, env) {
       const prior = await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE account_id=?1 AND status!='pending'").bind(account.id).first();
       const firstTime = !(prior?.n > 0);
       const { session: checkout } = await createCheckoutSession(env, {
-        account, tier, priceId, origin, firstTime, introCoupon: ids.intro_coupon,
+        account: { ...account, stripe_customer_id: customerId }, tier, priceId, origin, firstTime, introCoupon: ids.intro_coupon,
       });
       await recordEvent(env, "checkout_started", { tier: planId, amount_usd: tier.usd, project }, "/pricing/");
       return redirect(checkout.url, 303);
