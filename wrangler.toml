@@ -19,6 +19,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [vars]
+ANALYTICS_MODE = "session"
 SHIPSITE_PROJECT_ID = "prj_b34ea8c6-357"
 NEXT_PUBLIC_SITE_URL = "https://prj-b34ea8c6-357-ai-storyboard-g.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
@@ -40,6 +41,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
+ANALYTICS_MODE = "session"
 SHIPSITE_PROJECT_ID = "prj_b34ea8c6-357"
 NEXT_PUBLIC_SITE_URL = "https://prj-b34ea8c6-357-ai-storyboard-g.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
@@ -61,6 +63,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
+ANALYTICS_MODE = "session"
 SHIPSITE_PROJECT_ID = "prj_b34ea8c6-357"
 NEXT_PUBLIC_SITE_URL = "https://prj-b34ea8c6-357-ai-storyboard-g.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
