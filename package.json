@@ -10,6 +10,7 @@
     "predev": "node scripts/copy-pdf-assets.mjs && node scripts/prepare-media-assets.mjs && node scripts/emit-static-assets.mjs",
     "prebuild": "node scripts/copy-pdf-assets.mjs && node scripts/prepare-media-assets.mjs && node scripts/optimize-images.mjs && node scripts/emit-static-assets.mjs",
     "build": "next build",
+    "test:payments": "node --test tests/payments.test.mjs",
     "postbuild": "node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs",
     "deploy": "opennextjs-cloudflare build && wrangler deploy",
     "cf-build": "opennextjs-cloudflare build",
