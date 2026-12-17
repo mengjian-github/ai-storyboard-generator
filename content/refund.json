@@ -1,30 +1,25 @@
 {
-  "title": "Refund Policy | AI Storyboard Generator",
-  "description": "Find out how to request a review of a subscription charge or an undelivered paid storyboard illustration.",
+  "title": "Refund Policy — AI Storyboard Generator",
+  "description": "Refund Policy for AI Storyboard Generator: data practices, commitments, and how to reach the operator.",
   "h1": "Refund Policy",
-  "heroText": "AI Storyboard Generator is an independent site run by its owner.",
+  "heroText": "This page states the refund policy for AI Storyboard Generator. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "refund-review",
-      "title": "Request a refund review",
-      "body": "Use the [contact form](/contact/) with the receipt reference, charge date and reason for your request.",
-      "items": [
-        {
-          "title": "Undelivered results",
-          "body": "If a paid result cannot be delivered, the payment for that promise is refunded. This policy does not limit any refund rights you have by law."
-        }
-      ]
+      "id": "refund",
+      "title": "Refund",
+      "body": "Payments are taken by a hosted payment provider; this site never sees or stores your card details. Prices and any tax that applies are shown at checkout. A subscription is billed in advance for the period you choose and renews until you cancel. You can cancel at any time from your account: no further charge is made, and what you paid for stays available until the end of the period already paid. Refunds: within 14 days of a charge, if you have not used the paid allowance that charge covers, ask through the site's contact options for a full refund. A period or allowance already used is not refunded, except where the law requires it. If a fault of ours keeps a paid feature from working, ask for a refund in proportion. Nothing here limits the rights you have under the consumer law of where you live."
     },
     {
-      "id": "renewals",
-      "title": "Stop future charges",
-      "body": "Cancel before the next renewal if you do not want to be billed again. Cancelling does not itself refund a charge already made. See [Pricing](/pricing/) for the available billing periods."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "url": "https://aistoryboardgenerator.net/refund/"
+    "name": "Refund Policy",
+    "dateModified": "2026-12-17"
   }
 }

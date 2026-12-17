@@ -1,54 +1,184 @@
 // The words the site's own code writes, in every language the site serves.
-//
-// Page copy lives in content/*.json. Everything else a visitor reads comes
-// from here: a tool's labels, buttons, placeholders, progress and result
-// states, error messages and their fixes, aria-labels, the header's and the
-// footer's own words. A component never writes a sentence inline.
-//
-// How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
-
-/** Every string the site's code uses, in the primary language. */
+// Page copy lives in content/*.json. A client component receives these as props.
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  skipToContent: "Skip to content",
+  menu: "Menu",
+  closeMenu: "Close menu",
+  primaryNav: "Primary navigation",
+  footerNav: "Footer navigation",
+  home: "Home",
+  toolNav: "Tools",
+  guidesNav: "Guides",
+  signIn: "Sign in",
+  signOut: "Sign out",
+  account: "Account",
+  comingSoon: "Sign-in coming soon",
+  manage: "Manage subscription",
+  upgrade: "Upgrade",
+  planLine: "Plan: {name}",
+  free: "Free",
+  creator: "Creator",
+  studio: "Studio",
+  monthly: "Monthly",
+  annual: "Annual",
+  billingToggle: "Billing period",
+  recommended: "Recommended",
+  comparePlans: "Compare plans",
+  pricingUnavailable: "Paid plans are not on sale yet. The free workspace is available now.",
+  contactSubmit: "Send message",
+  contactSending: "Sending…",
+  contactStored: "Message stored. We will reply by email.",
+  contactError: "Could not store the message. Try again or email the operator.",
+  contactName: "Name",
+  contactEmail: "Email",
+  contactMessage: "Message",
+  contactTopic: "Topic",
+  contactRequired: "Enter your email and a message.",
+  contactEmailInvalid: "Enter a valid email address.",
+  drawing: "Drawing shot cards",
+  projectTitle: "Untitled storyboard",
+  fileTooBig: "Choose a file smaller than 5 MB.",
+  exported: "Download ready",
+  shots: "shots",
+  startOver: "Start over",
+  removeImage: "Remove image",
+  dropScript: "Choose a script file",
+  sceneLabel: "Paste your scene",
+  sourceLabel: "Paste your script",
+  sourcePlaceholder: "INT. SHOP - DAY\n\nAda lifts a lamp.\n\nShe runs.",
+  actionLabel: "Action",
+  actionPlaceholder: "Door opens.",
+  createShots: "Create shot cards",
+  addShot: "Add a shot",
+  addShotReady: "Add this shot",
+  needScript: "Paste a script first",
+  needAction: "Write an action or add a blank shot",
+  trySample: "Try a sample",
+  faq: "Frequently asked questions",
+  backToTool: "Back to the storyboard",
+  notOnSale: "Not on sale yet",
+  openWorkspace: "Open the free workspace",
+  creatorRenewal: "Then $12/month. Cancel anytime.",
+  studioRenewal: "Billed monthly. Cancel anytime.",
+  savePercent: "Save {n}%",
+  perMonthShort: "/mo",
+  billedYearly: "Billed {amount} a year",
+  imagesMonthly: "{n} cloud AI shot images a month",
+  firstMonthTag: "first month",
+  regularPrice: "Regular price",
+  billingLabel: "Billing period",
+  billedMonthly: "Billed monthly",
+  billedAnnualCreator: "Billed $120 a year",
+  billedAnnualStudio: "Billed $290 a year",
+  freeLocal: "The local workspace is free and needs no account.",
+  contactTitle: "Send a message",
+  email: "Your email",
+  emailPlaceholder: "you@example.com",
+  topic: "Topic",
+  topicStoryboard: "Storyboard or export",
+  topicBilling: "Billing",
+  topicPrivacy: "Privacy or data",
+  message: "Message",
+  messagePlaceholder: "What happened, the page or plan, and the project or receipt reference.",
+  send: "Send message",
+  sending: "Sending…",
+  contactFailed: "Could not store the message. Try again.",
+  importProject: "Import project JSON",
+  exportProject: "Export project JSON",
+  chooseFile: "Choose file",
+  dropHint: "or drop a .txt, .fountain or project .json file",
+  working: "Breaking the script into shots",
+  workingStage: "Reading scenes and action lines",
+  progress: "Progress",
+  resultTitle: "Shot cards",
+  resultEmpty: "Your shot cards will appear here.",
+  shot: "Shot",
+  play: "Play",
+  pause: "Pause",
+  seek: "Seek animatic",
+  duration: "Duration",
+  seconds: "{n}s",
+  totalDuration: "Total {time}",
+  camera: "Camera",
+  movement: "Movement",
+  pose: "Pose",
+  title: "Title",
+  action: "Action",
+  dialogue: "Dialogue",
+  speaker: "Speaker",
+  source: "Source",
+  scene: "Scene",
+  moveUp: "Move up",
+  moveDown: "Move down",
+  duplicate: "Duplicate",
+  delete: "Delete",
+  editShot: "Edit shot {n}",
+  selectShot: "Select shot {n}",
+  uploadImage: "Upload local image",
+  draw: "Draw",
+  stopDraw: "Stop drawing",
+  clearSketch: "Clear sketch",
+  exportPdf: "Export PDF",
+  exportPng: "Export PNG",
+  exportCsv: "Export CSV",
+  exporting: "Preparing {format}…",
+  exportError: "Could not create the {format} file. Try again.",
+  moreOptions: "More options",
+  defaultCamera: "Default camera",
+  defaultDuration: "Default shot duration",
+  privacyNote: "Local rules and templates build your shots. Your script stays on this device.",
+  saved: "Saved on this device",
+  saving: "Saving…",
+  saveError: "Could not save on this device. Export a JSON backup.",
+  restored: "Draft restored from this device",
+  invalidProject: "That file is not a storyboard project JSON.",
+  invalidText: "Choose a plain text, Fountain or project JSON file.",
+  fileTooLarge: "That file is over {limit}. Trim it or pick a smaller one.",
+  imageTooLarge: "That image is over 5 MB. Pick a smaller one.",
+  noShots: "Add at least one shot before exporting.",
+  blankShot: "Blank shot",
+  newShot: "New shot",
+  wide: "Wide",
+  medium: "Medium",
+  close: "Close-up",
+  static: "Static",
+  pan: "Pan",
+  track: "Track",
+  stand: "Stand",
+  run: "Run",
+  reach: "Reach",
+  sit: "Sit",
+  errorTitle: "Could not read that input",
+  retry: "Try again",
+  dismiss: "Not now",
+  waitOffer: "Paid plans are paused; the free editor runs on this device.",
+  limitTitle: "Free workspace limit",
+  offerTitle: "Keep the board moving",
+  offerButton: "See Creator",
+  offerTerms: "Paid plans are not on sale yet.",
+  salesPaused: "Sales are paused. No checkout is available.",
+  apiMissing: "Illustration service is not connected yet.",
+  contact: "Contact the operator",
+  create: "Create a storyboard",
+  language: "Language",
+  copyright: "© {year} AI Storyboard Generator. Independent site.",
+  builtWith: "Built with ShipSite",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;
 export type UiStrings = Record<UiStringKey, string>;
-
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
-};
-
-/** The strings of one language, the primary text filling any key it lacks. */
+const translations: Record<string, Partial<UiStrings>> = {};
 export function uiStringsFor(language: string): UiStrings {
   const code = (language || "").trim().toLowerCase();
   const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
   return { ...primary, ...own } as UiStrings;
 }
-
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
 export function formatMessage(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
 }
-
-/** A number as this language writes it (1,234.5 or 1.234,5). */
 export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(language || "en", options).format(value);
 }
-
-/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
 export function formatPrice(amount: number, currency: string, language: string): string {
   return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
 }

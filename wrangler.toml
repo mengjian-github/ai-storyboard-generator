@@ -19,6 +19,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [vars]
+SHIPSITE_PROJECT_ID = "prj_b34ea8c6-357"
 NEXT_PUBLIC_SITE_URL = "https://prj-b34ea8c6-357-ai-storyboard-g.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 
@@ -39,6 +40,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
+SHIPSITE_PROJECT_ID = "prj_b34ea8c6-357"
 NEXT_PUBLIC_SITE_URL = "https://prj-b34ea8c6-357-ai-storyboard-g.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 
@@ -59,5 +61,16 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
+SHIPSITE_PROJECT_ID = "prj_b34ea8c6-357"
 NEXT_PUBLIC_SITE_URL = "https://prj-b34ea8c6-357-ai-storyboard-g.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "aistoryboardgenerator-net-preview"
+database_id = "dd4bff6a-6881-4bc8-bbd7-98b862005130"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "aistoryboardgenerator-net-production"
+database_id = "97a6dcc0-2c43-4e40-9836-3ed4e7bea2ac"

@@ -1,24 +1,25 @@
 {
-  "title": "Cookie Policy | AI Storyboard Generator",
-  "description": "Understand how the storyboard workspace uses local browser storage, and what to save before clearing site data.",
+  "title": "Cookie Policy — AI Storyboard Generator",
+  "description": "Cookie Policy for AI Storyboard Generator: data practices, commitments, and how to reach the operator.",
   "h1": "Cookie Policy",
-  "heroText": "AI Storyboard Generator is an independent site run by its owner.",
+  "heroText": "This page states the cookie policy for AI Storyboard Generator. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "browser-storage",
-      "title": "How drafts are stored",
-      "body": "Local autosave uses your browser's site storage rather than cookies to keep an editable draft on that device. It does not sync the draft across browser profiles or devices."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. This site does not measure visits."
     },
     {
-      "id": "storage-controls",
-      "title": "Before clearing site data",
-      "body": "Export a project JSON backup before clearing site data, which can remove the saved draft. See the [Privacy Policy](/privacy/) for what is sent outside the browser."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "url": "https://aistoryboardgenerator.net/cookies/"
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-17"
   }
 }
