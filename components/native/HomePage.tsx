@@ -28,7 +28,7 @@ export default function HomePage({ route, content, config }: PageProps) {
             </table></div>
           </figure>
         </Section>
-        <PageSections content={content} faqTitle={t.faq} />
+        <PageSections compact content={content} faqTitle={t.faq} />
         <Closing id="back" title={t.backToTool} line={inline(content.heroText)} action={<a className="ss-primary ss-closing-link" href="#workspace">{t.create}</a>} />
       </main>
       <SiteFooter config={config} />

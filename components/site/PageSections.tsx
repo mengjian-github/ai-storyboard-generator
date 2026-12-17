@@ -16,14 +16,22 @@ function Table({ table }: { table: NonNullable<PageSection["table"]> }) {
 }
 
 /** Renders a page's approved sections in their stored order, then its FAQ. */
-export function PageSections({ content, faqTitle, reading, sectionExtras }: { content: PageContent; faqTitle: string; reading?: boolean; sectionExtras?: Record<string, ReactNode> }) {
+export function PageSections({ compact, content, faqTitle, reading, sectionExtras }: { compact?: boolean; content: PageContent; faqTitle: string; reading?: boolean; sectionExtras?: Record<string, ReactNode> }) {
   return (
     <>
       {content.sections.map((s) => (
         <Section key={s.id} id={s.id} title={s.title} lead={inline(s.body)} className={reading ? "ss-reading" : undefined}>
           {sectionExtras?.[s.id]}
-          {s.steps?.length ? <Points ordered items={s.steps.map((x) => ({ title: x.title, text: x.body }))} /> : null}
-          {s.items?.length ? <Points items={s.items.map(x=>({title:x.title,text:x.body}))} /> : null}
+          {[s.steps, s.items].map((entries, index) => {
+            if (!entries?.length) return null;
+            const points = <Points key={index} ordered={index === 0} items={entries.map(x => ({ title: x.title, text: x.body }))} />;
+            return compact ? (
+              <details key={index} className="ss-faq-item">
+                <summary>{entries.map(item => item.title).join(" · ")}</summary>
+                {points}
+              </details>
+            ) : points;
+          })}
           {s.table ? <Table table={s.table} /> : null}
           {s.image ? <figure className="ss-figure"><img src={s.image.src} alt={s.image.alt} loading="lazy" />{s.image.caption ? <figcaption>{s.image.caption}</figcaption> : null}</figure> : null}
         </Section>

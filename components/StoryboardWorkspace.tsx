@@ -49,11 +49,13 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     const ctx = canvas.getContext("2d");
     const stream = video && canvas.captureStream?.(15);
     if (stream && video) {
+      video.hidden = false;
+      video.muted = true;
       video.srcObject = stream;
       video.play().catch(() => { if (video.srcObject === stream) video.hidden = true; });
     }
     let last = performance.now();
-    const id = setInterval(() => {
+    const drawFrame = () => {
       const now = performance.now();
       const delta = (now - last) / 1000;
       last = now;
@@ -68,7 +70,9 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
         const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
         ctx.drawImage(img, (640-w)/2, (400-h)/2, w, h);
       });
-    }, 66);
+    };
+    drawFrame();
+    const id = setInterval(drawFrame, 66);
     return () => {
       clearInterval(id);
       if (video) video.srcObject = null;
@@ -182,7 +186,14 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
             <input hidden type="file" accept=".txt,.fountain,.md,text/plain" onChange={e=>onFile(e.target.files?.[0])} ref={fileRef} aria-label={t.dropScript}/>
           </div>
         )}
+          {!!project?.shots.length && <>
+          <aside data-shipsite-paywall="quality" data-shipsite-moment="quality">
+            Want illustrated frames? <a href="/pricing/">Compare AI illustration plans</a>. Your shot cards and exports stay free.
+          </aside>
+          {invite && !restored && state === "success" && <p data-shipsite-review-prompt="feedback">Did the cards match your script? <a href="/contact/">Send optional feedback</a> without sharing your script. We won’t publish it without your permission.</p>}
+          </>}
         </details>
+        {!project?.shots.length && <div className="sb-playbar"><button type="button" disabled aria-describedby="play-help">{t.play}</button><span id="play-help">Create shot cards to play the animatic.</span></div>}
         <p className="sb-privacy">{t.privacyNote}</p>
       </div>}
       result={state === "working" ? (
@@ -199,18 +210,25 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
             <span className="sb-count">{project.shots.length} {t.shots}</span>
             {restored && <span className="sb-restored">{t.restored}</span>}
           </div>
-          {playing && typeof HTMLCanvasElement !== "undefined" && "captureStream" in HTMLCanvasElement.prototype && (
-            <video ref={film} muted playsInline width="320" aria-label={t.resultTitle} />
+          {typeof HTMLCanvasElement !== "undefined" && "captureStream" in HTMLCanvasElement.prototype && (
+            <video ref={film} hidden={!playing} autoPlay muted playsInline width="320" aria-label={t.resultTitle} />
           )}
-          <div ref={strip} className="sb-grid" role="group" aria-label={t.resultTitle}>
+          <div ref={strip} className="sb-grid" role="listbox" aria-label={t.resultTitle} tabIndex={0} aria-activedescendant={`card-${selected}`} onKeyDown={e => {
+            const next = e.key === "Home" ? 0 : e.key === "End" ? project.shots.length - 1 : e.key === "ArrowRight" || e.key === "ArrowDown" ? selected + 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? selected - 1 : null;
+            if (next === null) return;
+            e.preventDefault();
+            const card = strip.current?.querySelector<HTMLElement>(`#card-${next}`);
+            card?.click();
+            card?.scrollIntoView({block:"nearest",inline:"nearest"});
+          }}>
             {project.shots.map((s, i) => (
-              <button type="button"  key={s.id} data-shot data-shot-index={i} aria-current={i === currentIdx} className={"sb-card" + (i === selected ? " selected" : "")} onClick={() => { setSelected(i); setElapsed(project.shots.slice(0, i).reduce((a, x) => a + x.duration, 0)); }}>
+              <div role="option" id={`card-${i}`} aria-selected={selected === i} key={s.id} data-shot data-shot-index={i} aria-current={i === currentIdx} className={"sb-card" + (i === selected ? " selected" : "")} onClick={() => { setPlaying(false); setSelected(i); setElapsed(project.shots.slice(0, i).reduce((a, x) => a + x.duration, 0)); }}>
                 <span className="sb-art">{s.image ? <img src={s.image} alt=""/> : <img alt="" src={"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSvg(s,320,200))}/>}
                   {s.sketch && <img className="sb-sketch" src={s.sketch} alt="" />}</span>
                 <span className="sb-card-meta"><strong>{t.shot} {i + 1}</strong><span>{s.duration}s · {t[s.camera]}</span></span>
                 <span className="sb-card-text">{s.scene && <strong>{s.scene}<br/></strong>}{s.action}</span>
                 {s.dialogue && <span className="sb-card-dialogue">{s.speaker ? `${s.speaker}: ` : ""}{s.dialogue}</span>}
-              </button>
+              </div>
             ))}
           </div>
           {shot && (
@@ -246,6 +264,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
               {drawing && <canvas ref={canvasRef} width={480} height={300} className="sb-draw" onPointerDown={startDraw} onPointerMove={moveDraw} onPointerUp={endDraw} aria-label={t.draw} />}
             </div></details>
           )}
+          <details><summary>Export</summary>
           <div className="sb-exports">
             <button type="button" className="ss-primary" data-shipsite-export="pdf" data-export="pdf" onClick={() => doExport("pdf")}>{t.exportPdf}</button>
             <button type="button" data-shipsite-export="png" data-export="png" onClick={() => doExport("png")}>{t.exportPng}</button>
@@ -254,10 +273,8 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
 
             {status && <span role="status" aria-live="polite">{status}</span>}
           </div>
-          <aside data-shipsite-paywall="quality" data-shipsite-moment="quality">
-            Want illustrated frames? <a href="/pricing/">Compare AI illustration plans</a>. Your shot cards and exports stay free.
-          </aside>
-          {invite && !restored && state === "success" && <p data-shipsite-review-prompt="feedback">Did the cards match your script? <a href="/contact/">Send optional feedback</a> without sharing your script. We won’t publish it without your permission.</p>}
+          </details>
+
         </div>
       ) : undefined}
     />
