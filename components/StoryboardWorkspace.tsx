@@ -14,7 +14,7 @@ const MOVEMENTS: Movement[] = ["static", "pan", "track"];
 const POSES: Pose[] = ["stand", "reach", "run", "sit"];
 
 export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStrings; toolId: string }) {
-  const [source, setSource] = useState("");
+  const [source, setSource] = useState(() => mode === "script" ? SAMPLE_SCRIPT : mode === "maker" ? "" : SAMPLE_LANTERN);
   const [action, setAction] = useState("");
   const [project, setProject] = useState<Project | null>(null);
   const [selected, setSelected] = useState(0);

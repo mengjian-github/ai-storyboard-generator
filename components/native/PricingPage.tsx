@@ -16,7 +16,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
       <PlanCard
         name={t.free}
         price="$0"
-        features={["Unlimited local storyboards", "No account required"]}
+        features={["Local editing and exports", "No account required"]}
         action={<a className="ss-primary" href="/#workspace">{t.openWorkspace}</a>}
       />
       <PlanCard
