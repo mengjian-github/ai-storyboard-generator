@@ -5,7 +5,7 @@ import { ToolFrame, Field, PrimaryAction, Dropzone } from "@/components/Layout";
 import { parseScript, blankShot, makeProject, isProject, totalSeconds, formatTime, SAMPLE_LANTERN, SAMPLE_SCRIPT, type Project, type Shot, type Camera, type Movement, type Pose } from "@/lib/storyboard";
 import { artSvg } from "@/lib/shot-art";
 import { exportPng, exportPdf, exportCsv, exportJson, downloadBlob } from "@/lib/storyboard-export";
-import type { UiStrings } from "@/lib/ui-strings";
+import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 
 type Mode = "home" | "script" | "maker";
 type State = "idle" | "working" | "success" | "error";
@@ -22,6 +22,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState("");
   const [error, setError] = useState("");
+  const [exportFailure, setExportFailure] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [drawing, setDrawing] = useState(false);
@@ -87,7 +88,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   }, [project, elapsed]);
   useEffect(() => { setSelected(currentIdx); }, [currentIdx, elapsed]);
 
-  const fail = (msg: string) => { setError(msg); setState("error"); };
+  const fail = (msg: string, fromExport = false) => { setStatus(""); setExportFailure(fromExport); setError(msg); setState("error"); };
   const [tunedDuration,setTunedDuration]=useState(false), [tunedCamera,setTunedCamera]=useState(false), [over,setOver]=useState(false);
   const [invite, setInvite] = useState(false);
   const generate = useCallback(async (text: string) => {
@@ -129,11 +130,13 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   const doExport = async (kind: "png" | "pdf" | "csv" | "json") => {
     if (!project || !project.shots.length) { fail(t.noShots); return; }
     try {
-      setStatus(t.exporting);
+      if (state === "error") { setError(""); setExportFailure(false); }
+      setStatus(formatMessage(t.exporting, { format: kind.toUpperCase() }));
       const blob = kind === "png" ? await exportPng(project) : kind === "pdf" ? await exportPdf(project) : kind === "csv" ? exportCsv(project) : exportJson(project);
       const ext = kind === "json" ? "json" : kind; downloadBlob(blob, `${(project.title || "storyboard").replace(/[^\w-]+/g, "-").toLowerCase()}.${ext}`);
-      setStatus(t.exported); setTimeout(() => setStatus(""), 2500);
-    } catch { fail(t.exportError); }
+      if (state === "error") setState("success");
+      setStatus(t.exported); setTimeout(() => setStatus(current => current === t.exported ? "" : current), 2500);
+    } catch { fail(formatMessage(t.exportError, { format: kind.toUpperCase() }), true); }
   };
   const onImage = async (f: File | undefined) => {
     if (!f || !project) return; if (f.size > 5 * 1024 * 1024) { fail(t.fileTooBig); return; }
@@ -150,6 +153,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   };
   const endDraw = () => { const c = canvasRef.current; if (c && project) updateShot(selected, { sketch: c.toDataURL("image/png") }); };
   const shot = project?.shots[selected];
+  const editLabel = formatMessage(t.editShot, { n: selected + 1 });
   const primaryLabel = state === "working" ? t.working : mode === "maker" ? t.addShot : !source.trim() ? t.needScript : t.createShots;
   const ready = mode === "maker" ? true : source.trim().length > 0;
 
@@ -170,6 +174,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
           <PrimaryAction onClick={runPrimary} aria-disabled={!ready && mode !== "maker"} data-tool-run data-tool-primary data-jtbd-action={mode}>{primaryLabel}</PrimaryAction>
           {!project && <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>}
         </div>
+        {state === "error" && !exportFailure && error && <p role="alert">{error}</p>}
         <details className="sb-more">
           <summary>{t.moreOptions}</summary>
           {project && <button type="button" className="quiet" onClick={clearAll}>{t.startOver}</button>}
@@ -232,8 +237,8 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
             ))}
           </div>
           {shot && (
-            <details><summary>{t.editShot} · {t.shot} {selected + 1}</summary>
-            <div className="sb-editor" role="group" aria-label={t.editShot}>
+            <details><summary>{editLabel}</summary>
+            <div className="sb-editor" role="group" aria-label={editLabel}>
               <div className="sb-editor-head">
                 <h3>{t.shot} {selected + 1}</h3>
                 <div className="sb-editor-actions">
@@ -271,7 +276,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
             <button type="button" data-shipsite-export="csv" data-export="csv" onClick={() => doExport("csv")}>{t.exportCsv}</button>
             <button type="button" data-shipsite-export="json" data-export="json" onClick={() => doExport("json")}>{t.exportProject}</button>
 
-            {status && <span role="status" aria-live="polite">{status}</span>}
+            {state === "error" && exportFailure ? <span role="alert">{error}</span> : status && <span role="status" aria-live="polite">{status}</span>}
           </div>
           </details>
 
