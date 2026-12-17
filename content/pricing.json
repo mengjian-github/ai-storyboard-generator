@@ -78,7 +78,7 @@
     },
     {
       "question": "Can I stop the next renewal?",
-      "answer": "Yes. Cancel before your next renewal to stop future subscription charges."
+      "answer": "Yes. Sign in and select “Manage or cancel subscription” on the Pricing page. Cancel before your next renewal to stop future subscription charges."
     },
     {
       "question": "How do I ask for a refund?",
@@ -113,7 +113,7 @@
             "name": "Can I stop the next renewal?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Cancel before your next renewal to stop future subscription charges."
+              "text": "Yes. Sign in and select “Manage or cancel subscription” on the Pricing page. Cancel before your next renewal to stop future subscription charges."
             }
           },
           {

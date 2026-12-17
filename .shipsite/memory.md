@@ -20,4 +20,4 @@ _(none yet)_
 _(none yet)_
 
 ## Lessons
-_(none yet)_
+- 2026-12-17 · The dev Worker ($SHIPSITE_DEV_WORKER) does not inherit the preview Worker's secrets: put PAYMENT_TEST_SECRET_KEY on it before testing checkout there, or /api/pay/status shows keysBound:false and checkout falls back to /p — why: B2's root cause was the empty backend/catalog.json product/price maps; after provisioning, the dev Worker still failed until its own test key was uploaded. Stripe products/prices for this project (prj_b34ea8c6-357) now exist in test and live mode and are recor (from run_ddbdd50a-905)

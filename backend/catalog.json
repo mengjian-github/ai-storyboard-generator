@@ -1,1 +1,91 @@
-{"project": "prj_b34ea8c6-357", "provider": "stripe", "tiers": [{"id": "free", "name": "Free", "usd": 0, "period": "forever", "limits": {"images_per_month": 0, "local_projects": true, "exports": ["pdf", "png", "csv", "json"]}}, {"id": "creator", "name": "Creator", "usd": 12, "period": "month", "intro_usd": 1, "limits": {"images_per_month": 150}}, {"id": "creator-annual", "name": "Creator (yearly)", "usd": 120, "period": "year", "limits": {"images_per_month": 150}}, {"id": "studio", "name": "Studio", "usd": 29, "period": "month", "limits": {"images_per_month": 500}}, {"id": "studio-annual", "name": "Studio (yearly)", "usd": 290, "period": "year", "limits": {"images_per_month": 500}}], "environments": {"preview": {"products": {}, "prices": {}, "intro_coupon": null}, "production": {"products": {}, "prices": {}, "intro_coupon": null}}}
+{
+  "project": "prj_b34ea8c6-357",
+  "provider": "stripe",
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free",
+      "usd": 0,
+      "period": "forever",
+      "limits": {
+        "images_per_month": 0,
+        "local_projects": true,
+        "exports": [
+          "pdf",
+          "png",
+          "csv",
+          "json"
+        ]
+      }
+    },
+    {
+      "id": "creator",
+      "name": "Creator",
+      "usd": 12,
+      "period": "month",
+      "intro_usd": 1,
+      "limits": {
+        "images_per_month": 150
+      }
+    },
+    {
+      "id": "creator-annual",
+      "name": "Creator (yearly)",
+      "usd": 120,
+      "period": "year",
+      "limits": {
+        "images_per_month": 150
+      }
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "usd": 29,
+      "period": "month",
+      "limits": {
+        "images_per_month": 500
+      }
+    },
+    {
+      "id": "studio-annual",
+      "name": "Studio (yearly)",
+      "usd": 290,
+      "period": "year",
+      "limits": {
+        "images_per_month": 500
+      }
+    }
+  ],
+  "environments": {
+    "preview": {
+      "products": {
+        "creator": "prod_VpE64M7kYj5a7I",
+        "creator-annual": "prod_VpE6C4aP6Z63JC",
+        "studio": "prod_VpE6Gs9FlB0peJ",
+        "studio-annual": "prod_VpE6MJrWaandOC"
+      },
+      "prices": {
+        "creator": "price_1UnZeWGILeKe9Uoa36nJNWyF",
+        "creator-annual": "price_1UnZeXGILeKe9UoarpiO8A87",
+        "studio": "price_1UnZeYGILeKe9UoaDYBfIvdr",
+        "studio-annual": "price_1UnZeZGILeKe9Uoa6flAEgY4"
+      },
+      "intro_coupon": "CsMIw3Bc"
+    },
+    "production": {
+      "products": {
+        "creator": "prod_VpE6DOIOj3wdCH",
+        "creator-annual": "prod_VpE6Nk639kYY6J",
+        "studio": "prod_VpE6OCFPAaNSNE",
+        "studio-annual": "prod_VpE6cTUYZ9Qf4D"
+      },
+      "prices": {
+        "creator": "price_1UnZeaGILeKe9UoaQjTKXUsg",
+        "creator-annual": "price_1UnZebGILeKe9UoapbFCkcNF",
+        "studio": "price_1UnZecGILeKe9UoazFGj5e55",
+        "studio-annual": "price_1UnZecGILeKe9UoaRVKBO12j"
+      },
+      "intro_coupon": "1qiPdJ5j"
+    }
+  }
+}
