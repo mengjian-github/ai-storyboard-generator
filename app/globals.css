@@ -98,3 +98,15 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
  }
 }
 
+/* Keep the account action outside the drawer and inside the viewport when the
+   header gets narrow. The navigation yields first; a logo with bare text then
+   compacts instead of pushing the sole sign-in entry out of the header row. */
+@container ss-nav (width < 26rem) {
+  .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > a.brand:first-child:has(> img:only-child) {
+    gap: 4px;
+    font-size: clamp(.875rem, 4.5cqi, 1rem);
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
