@@ -1,0 +1,38 @@
+{
+  "title": "Terms of Use | AI Storyboard Generator",
+  "description": "Read the terms for using scripts, reference images and storyboard exports, along with the conditions for paid cloud illustrations.",
+  "h1": "Terms of Use",
+  "heroText": "AI Storyboard Generator is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "your-material",
+      "title": "Use material you can share",
+      "body": "Use scripts and reference images you own or have permission to use. If you send a paid illustration request, you must also have permission to share that input for cloud processing; see the [Privacy Policy](/privacy/)."
+    },
+    {
+      "id": "board-review",
+      "title": "Review your board",
+      "body": "Rule-based shot splits and composition presets are starting points, not production instructions. Check framing, continuity and timing before you brief a crew, and keep a project JSON backup if you need to revise the board later."
+    },
+    {
+      "id": "paid-access",
+      "title": "Paid access and billing",
+      "body": "Cloud AI shot images require a paid plan and explicit approval before input is sent. Review [plan pricing and allowances](/pricing/) before choosing a subscription and see the [Refund Policy](/refund/) for charge or delivery problems."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Terms of Use",
+        "url": "https://aistoryboardgenerator.net/terms/",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Storyboard Generator"
+        }
+      }
+    ]
+  }
+}

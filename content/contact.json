@@ -1,0 +1,36 @@
+{
+  "title": "Contact | AI Storyboard Generator",
+  "description": "Write to the site owner about storyboard results, missing features, billing or a privacy request.",
+  "h1": "Contact",
+  "heroText": "AI Storyboard Generator is an independent site run by its owner. Use this form to send a message and include an email address for a reply.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "workspace-help",
+      "title": "Workspace help and feedback",
+      "body": "For a wrong result, include your browser, the step that failed and what you expected. Use a short, non-confidential example if an input helps explain it.",
+      "items": [
+        {
+          "title": "Exports and feature requests",
+          "body": "If a PNG export looks wrong, describe the affected shot. If a feature is missing, tell the owner what you were trying to finish."
+        }
+      ]
+    },
+    {
+      "id": "billing-privacy",
+      "title": "Billing and privacy",
+      "body": "For billing, include the plan and charge date; see the [Refund Policy](/refund/) for refunds. For a privacy or deletion request, identify the account or prior message and what you want reviewed.",
+      "items": [
+        {
+          "title": "Keep project details out",
+          "body": "Do not send passwords, card numbers or confidential scripts. The owner cannot recover a draft erased from your browser."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "url": "https://aistoryboardgenerator.net/contact/"
+  }
+}

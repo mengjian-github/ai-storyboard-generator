@@ -1,0 +1,38 @@
+{
+  "title": "Privacy Policy | AI Storyboard Generator",
+  "description": "See what stays in your browser when you storyboard for free, what goes to the server for paid illustrations, and what to share in a support request.",
+  "h1": "Privacy Policy",
+  "heroText": "AI Storyboard Generator is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "local-projects",
+      "title": "Free projects stay local",
+      "body": "Free results are made on your own device. Scripts, imported images, project files and exports from the free workspace are not uploaded or sent to analytics."
+    },
+    {
+      "id": "paid-input",
+      "title": "Paid illustration requests",
+      "body": "For a paid cloud AI shot image, the input you approve goes to the site's server and then to a cloud provider to make the image. Leave out confidential dialogue and anything else you are not authorized to share."
+    },
+    {
+      "id": "support-data",
+      "title": "Support and privacy requests",
+      "body": "The contact form sends your reply details and message to the site so the owner can respond. Use the [contact form for privacy requests](/contact/) or see [what the workspace stores in your browser](/cookies/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Privacy Policy",
+        "url": "https://aistoryboardgenerator.net/privacy/",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Storyboard Generator"
+        }
+      }
+    ]
+  }
+}

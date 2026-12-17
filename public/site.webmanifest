@@ -1,0 +1,16 @@
+{
+  "name": "AI Storyboard Generator",
+  "short_name": "AI Storyboard Generator",
+  "description": "Turn a script into editable shot cards in your browser. Plan shots and export PDF, PNG, and CSV free, without uploads, sign-in, or watermarks.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffdb56",
+  "theme_color": "#ffdb56",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

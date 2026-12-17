@@ -1,0 +1,30 @@
+{
+  "title": "Refund Policy | AI Storyboard Generator",
+  "description": "Find out how to request a review of a subscription charge or an undelivered paid storyboard illustration.",
+  "h1": "Refund Policy",
+  "heroText": "AI Storyboard Generator is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "refund-review",
+      "title": "Request a refund review",
+      "body": "Use the [contact form](/contact/) with the receipt reference, charge date and reason for your request.",
+      "items": [
+        {
+          "title": "Undelivered results",
+          "body": "If a paid result cannot be delivered, the payment for that promise is refunded. This policy does not limit any refund rights you have by law."
+        }
+      ]
+    },
+    {
+      "id": "renewals",
+      "title": "Stop future charges",
+      "body": "Cancel before the next renewal if you do not want to be billed again. Cancelling does not itself refund a charge already made. See [Pricing](/pricing/) for the available billing periods."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://aistoryboardgenerator.net/refund/"
+  }
+}
