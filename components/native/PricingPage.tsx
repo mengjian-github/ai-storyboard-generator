@@ -71,7 +71,7 @@ export function PricingPage({ content, config, route }: PageProps) {
         <Section level={1} title={content.h1} lead={content.heroText} className="ss-legal-hero" />
         <Section id="plans" title={sections.find((s) => s.id === "plans")?.title}>
           <PlanGrid t={t} />
-          <p>Already subscribed? <a href="/api/pay/portal" data-shipsite-billing-portal="">Manage or cancel subscription</a></p>
+          <p>Already subscribed? <a href="/api/pay/portal" data-shipsite-billing-portal="">Manage or cancel subscription</a>. Cancel to stop renewal and keep access through the paid period. For an unused allowance, <a href="/contact/">request a refund</a> within 14 days of the charge. See the <a href="/refund/">refund policy and exceptions</a>.</p>
         </Section>
         <article className="ss-article">
           {sections.filter((s) => s.id !== "plans").map((s) => (

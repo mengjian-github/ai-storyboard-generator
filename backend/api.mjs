@@ -57,16 +57,15 @@ const CRAWLER = /bot\b|bots\b|crawl|spider|slurp|curl\/|wget|python-requests|pyt
 async function recordEvent(env, name, props, path = "/api/") {
   if (!env.DB) return;
   try {
-    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
-      .bind(randomId(), name, path, JSON.stringify(props), now()).run();
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+      .bind(randomId(), name, path, JSON.stringify(props), new Date().toISOString()).run();
   } catch {}
 }
 async function recordEventOnce(env, dedupeId, name, props) {
   if (!env.DB) return;
-  const seen = await env.DB.prepare("SELECT id FROM processed_webhook_events WHERE id=?1").bind(dedupeId).first();
-  if (seen) return;
-  await env.DB.prepare("INSERT INTO processed_webhook_events (id, processed_at) VALUES (?1, ?2)").bind(dedupeId, now()).run();
-  await recordEvent(env, name, props, "/api/pay/webhook");
+  // Deterministic key makes retries atomic, including concurrent deliveries.
+  await env.DB.prepare("INSERT OR IGNORE INTO shipsite_events (id,name,path,props,occurred_at) VALUES (?1,?2,?3,?4,?5)")
+    .bind(dedupeId, name, "/api/pay/webhook", JSON.stringify(props), new Date().toISOString()).run();
 }
 
 // ---- accounts and sessions -------------------------------------------------
@@ -343,7 +342,7 @@ export async function handleApi(request, env) {
       let cs;
       try { cs = await stripe(env, "GET", `/checkout/sessions/${sessionId}`); } catch { return redirect("/pricing/?checkout=failed"); }
       if (cs.metadata?.shipsite_project_id !== project) return redirect("/pricing/?checkout=failed");
-      if (cs.payment_status === "paid" || cs.status === "complete") {
+      if (cs.payment_status === "paid") {
         await grantCheckoutSession(env, cs);
         return redirect("/pricing/?checkout=success");
       }
@@ -405,7 +404,7 @@ export async function handleApi(request, env) {
       if (metaProject && metaProject !== project) return json({ ok: true, ignored: true });
       switch (event.type) {
         case "checkout.session.completed": {
-          if (object.mode === "subscription" && (object.payment_status === "paid" || object.status === "complete")) {
+          if (object.mode === "subscription" && (object.payment_status === "paid")) {
             await grantCheckoutSession(env, object);
           }
           break;
@@ -465,19 +464,25 @@ export async function handleApi(request, env) {
       return json({ ok: true, stored: true }, 201);
     }
 
-    // ---- Session events: aggregate by default; no identifiers retained ----
+    // ---- Session events: require the opt-in session id and respect browser privacy signals ----
     if (path === "/api/_site/events" && method === "POST") {
       const data = await readBody(request, 16 * 1024);
       const name = String(data.name ?? "").slice(0, 80);
       if (!name) return json({ error: "name_required" }, 400);
       if (name === "trial_task") return json({ error: "forbidden" }, 403);
-      const props = { ...(data.props ?? {}) };
-      delete props.attempt_id; delete props.checkout_ref; delete props.checkout_session_id;
-      const consented = env.ANALYTICS_MODE === "session" && typeof data.sid === "string" && data.sid.length > 0;
-      if (!consented) delete props.sid;
+      const props = {};
+      for (const key of ['where','reason','moment','tier','plan','format','offer_id','tool']) {
+        const value = data.props?.[key];
+        if (['workspace','quality','pricing','pricing_page','creator','studio','pdf','png','csv','json','storyboard-maker','script-to-storyboard','ai-storyboard-generator'].includes(value)) props[key] = value;
+      }
+      const route = ['/', '/script-to-storyboard/', '/storyboard-maker/', '/pricing/', '/contact/', '/privacy/', '/cookies/', '/terms/', '/refund/'].find(r => r === data.path);
+      if (!route || !['page_view','task_start','task_complete','task_error','price_view','paywall_shown','cta_click','export','download','proof_view','review_prompt_shown','file_selected','example_ready','stylesheet_error','stylesheet_recovered'].includes(name)) return json({ error: 'unsupported_event' }, 400);
+      const consented = env.ANALYTICS_MODE === "session" && typeof data.sid === "string" && /^[a-f0-9]{16}$/.test(data.sid);
+      if (!consented || request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1") return json({ ok: true });
+      if (["purchase", "refund", "checkout_started", "first_paid_use"].includes(name)) return json({ error: "forbidden" }, 403);
       if (env.DB) {
         await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
-          .bind(randomId(), name, String(data.path ?? "/").slice(0, 200), JSON.stringify(props), new Date().toISOString(), consented ? data.sid : null).run();
+          .bind(randomId(), name, route, JSON.stringify(props), new Date().toISOString(), consented ? data.sid : null).run();
       }
       return json({ ok: true });
     }

@@ -85,6 +85,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
 
   const fail = (msg: string) => { setError(msg); setState("error"); };
   const [tunedDuration,setTunedDuration]=useState(false), [tunedCamera,setTunedCamera]=useState(false), [over,setOver]=useState(false);
+  const [invite, setInvite] = useState(false);
   const generate = useCallback(async (text: string) => {
     if (!text.trim()) { fail(t.needScript); sourceRef.current?.focus(); return; }
     setError(""); setState("working"); setProgress(10); setStage(t.workingStage); setPlaying(false); setElapsed(0);
@@ -94,6 +95,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     await new Promise(r => requestAnimationFrame(() => r(null)));
     setProgress(80); setStage(t.drawing);
     const p = makeProject(mode === "script" ? "script" : "board", shots, text.split("\n")[0]?.slice(0, 60) || t.projectTitle);
+    setInvite(shots.length > 0 && ![SAMPLE_SCRIPT, SAMPLE_LANTERN].some(sample => sample.trim() === text.trim()));
     setProject(p); setSelected(0); setProgress(100); setState("success"); setRestored(false);
   }, [t, defDuration, defCamera, mode,tunedDuration,tunedCamera]);
   const addShot = useCallback(() => {
@@ -103,6 +105,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   }, [action, project, t, defDuration, defCamera]);
   const runPrimary = () => { if (mode === "maker") addShot(); else generate(source); };
   const trySample = () => {
+    setInvite(false);
     if (mode === "maker") { const p = makeProject("maker", [blankShot("A door opens."), blankShot("A figure steps inside."), blankShot("The room is empty.")], t.projectTitle); p.shots.forEach((s, i) => s.title = `Shot ${i + 1}`); setProject(p); setSelected(0); setState("success"); setRestored(false); }
     else { const text = mode === "script" ? SAMPLE_SCRIPT : SAMPLE_LANTERN; setSource(text); generate(text); }
   };
@@ -111,13 +114,14 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     const text = await f.text(); setSource(text); sourceRef.current?.focus();
   };
   const importProject = async (f: File | undefined) => {
+    setInvite(false);
     if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) { fail(t.invalidProject); return; } setProject(p); setSelected(0); setState("success"); setError(""); setRestored(false); } catch { fail(t.invalidProject); }
   };
   const updateShot = (i: number, patch: Partial<Shot>) => setProject(p => p ? { ...p, shots: p.shots.map((s, k) => k === i ? { ...s, ...patch } : s), updatedAt: new Date().toISOString() } : p);
   const move = (i: number, dir: -1 | 1) => setProject(p => { if (!p) return p; const j = i + dir; if (j < 0 || j >= p.shots.length) return p; const shots = [...p.shots]; [shots[i], shots[j]] = [shots[j], shots[i]]; return { ...p, shots, updatedAt: new Date().toISOString() }; });
   const remove = (i: number) => setProject(p => { if (!p) return p; const shots = p.shots.filter((_, k) => k !== i); setSelected(Math.max(0, Math.min(i, shots.length - 1))); return { ...p, shots, updatedAt: new Date().toISOString() }; });
   const duplicate = (i: number) => setProject(p => { if (!p) return p; const shots = [...p.shots]; shots.splice(i + 1, 0, { ...p.shots[i], id: `shot-${Date.now()}` }); return { ...p, shots, updatedAt: new Date().toISOString() }; });
-  const clearAll = async () => { setProject(null); setState("idle"); setPlaying(false); setElapsed(0); await del(key).catch(() => {}); };
+  const clearAll = async () => { setInvite(false); setProject(null); setState("idle"); setPlaying(false); setElapsed(0); await del(key).catch(() => {}); };
   const doExport = async (kind: "png" | "pdf" | "csv" | "json") => {
     if (!project || !project.shots.length) { fail(t.noShots); return; }
     try {
@@ -251,6 +255,10 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
 
             {status && <span role="status" aria-live="polite">{status}</span>}
           </div>
+          <aside data-shipsite-paywall="quality" data-shipsite-moment="quality">
+            Want illustrated frames? <a href="/pricing/">Compare AI illustration plans</a>. Your shot cards and exports stay free.
+          </aside>
+          {invite && !restored && state === "success" && <p data-shipsite-review-prompt="feedback">Did the cards match your script? <a href="/contact/">Send optional feedback</a> without sharing your script. We won’t publish it without your permission.</p>}
         </div>
       )}
     </ToolFrame>

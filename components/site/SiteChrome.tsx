@@ -19,9 +19,10 @@ export function SiteHeader({config}: {config: SiteConfig}) {
     <Header brand={<Logo config={config}/>} links={links} actions={<AccountArea/>} menuLabel={t.menu}/>
   </>;
 }
+import { MeasurementChoice } from "./MeasurementChoice";
 export function SiteFooter({config}: {config: SiteConfig}) {
   return <Footer>
-    <div className="credits"><Logo config={config}/><p>{config.footerNote}</p></div>
+    <div className="credits"><Logo config={config}/><p>{config.footerNote}</p><MeasurementChoice/></div>
     {config.footerGroups?.map(group => <nav key={group.title} aria-label={group.title}>
       <strong>{group.title}</strong>
       {group.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}
