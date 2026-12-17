@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Choose a plan",
-      "body": "Paid plans are listed for comparison. Only the free workspace is available here.",
+      "body": "The free workspace runs on your own device. Paid plans add cloud AI shot images, billed monthly or yearly.",
       "items": [
         {
           "title": "Free",
@@ -22,19 +22,19 @@
         },
         {
           "title": "Creator",
-          "body": "Coming soon. $1 for your first month - new customers only, then $12/mo, cancel anytime. 150 cloud AI shot images a month for illustrating selected frames."
+          "body": "$1 for your first month - new customers only, then $12/mo, cancel anytime. 150 cloud AI shot images a month for illustrating selected frames."
         },
         {
           "title": "Creator (yearly)",
-          "body": "Coming soon. Billed $120 yearly. Save 17% against the regular monthly price. 150 cloud AI shot images a month."
+          "body": "Billed $120 yearly. Save 17% against the regular monthly price. 150 cloud AI shot images a month."
         },
         {
           "title": "Studio",
-          "body": "Coming soon. 500 cloud AI shot images a month for boards with more frames to illustrate."
+          "body": "500 cloud AI shot images a month for boards with more frames to illustrate."
         },
         {
           "title": "Studio (yearly)",
-          "body": "Coming soon. Billed $290 yearly. Save 17% against monthly billing. 500 cloud AI shot images a month."
+          "body": "Billed $290 yearly. Save 17% against monthly billing. 500 cloud AI shot images a month."
         }
       ]
     },

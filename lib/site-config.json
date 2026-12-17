@@ -929,9 +929,9 @@
       "Build an editable board from blank shot cards or local project JSON with sketches, poseable characters, and local images, then play it by shot duration and export PDF, PNG, and shot-list CSV."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "none",
     "requiresConsent": true
@@ -1030,12 +1030,5 @@
   ],
   "footerNote": "AI Storyboard Generator is an independent site run by its owner.",
   "contactEmail": "hello@aistoryboardgenerator.net",
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "attribution": false
 }

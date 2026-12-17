@@ -1,4 +1,5 @@
 'use client';
+import {AccountArea} from '@/components/AccountArea';
 import {usePathname} from 'next/navigation';
 import {Header, Footer} from '@/components/Layout';
 import type {SiteConfig} from '@/lib/site-config';
@@ -15,7 +16,7 @@ export function SiteHeader({config}: {config: SiteConfig}) {
   ));
   return <>
     <a className="skip" href="#main">{t.skipToContent}</a>
-    <Header brand={<Logo config={config}/>} links={links} menuLabel={t.menu}/>
+    <Header brand={<Logo config={config}/>} links={links} actions={<AccountArea/>} menuLabel={t.menu}/>
   </>;
 }
 export function SiteFooter({config}: {config: SiteConfig}) {

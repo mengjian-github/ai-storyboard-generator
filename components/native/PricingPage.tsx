@@ -4,13 +4,14 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { uiStringsFor, type UiStrings } from "@/lib/ui-strings";
 
 
-// The pricing contract's comparison offers (prd.md §2 / pricing.md). Public sales are
-// paused, so these are shown for comparison only — no checkout, no buy button.
+// The pricing contract's offers (prd.md §2 / pricing.md), on sale: every paid tier
+// in both billing periods keeps its own checkout link; the toggle only switches which
+// set shows. Prices and the $1 first-month intro are exactly what the page states.
 function PlanGrid({ t }: { t: UiStrings }) {
   const images = (n: number) => t.imagesMonthly.replace("{n}", String(n));
   const save = t.savePercent.replace("{n}", "17");
   const yearly = (amount: string) => `${t.billedYearly.replace("{amount}", amount)} · ${save}`;
-  const note = <p className="ss-plan-note">{t.notOnSale}</p>;
+  const checkout = (id: string, name: string) => <a className="ss-primary" href={`/api/pay/checkout?plan=${id}`} data-shipsite-checkout="" data-product={id}>Choose {name}</a>;
   return (
     <Plans periods={{ month: t.monthly, year: t.annual, label: t.billingLabel }} defaultPeriod="month">
       <PlanCard
@@ -27,7 +28,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
         features={[images(150)]}
         featured
         billing="month"
-        action={note}
+        action={checkout("creator", t.creator)}
       />
       <PlanCard
         name={t.creator}
@@ -36,7 +37,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
         terms={yearly("$120")}
         featured
         billing="year"
-        action={note}
+        action={checkout("creator-annual", t.creator)}
       />
       <PlanCard
         name={t.studio}
@@ -45,7 +46,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
         terms={t.studioRenewal}
         features={[images(500)]}
         billing="month"
-        action={note}
+        action={checkout("studio", t.studio)}
       />
       <PlanCard
         name={t.studio}
@@ -53,7 +54,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
         period={t.perMonthShort}
         terms={yearly("$290")}
         billing="year"
-        action={note}
+        action={checkout("studio-annual", t.studio)}
       />
     </Plans>
   );
