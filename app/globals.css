@@ -54,4 +54,6 @@ body .ss-tool{border:none}.ss-tool :is(button,summary),summary{cursor:pointer}bo
 @media(max-width:760px){.sb-input-actions .ss-action{flex-basis:100%}.sb-input-actions{gap:6px;justify-content:center}.sb-inputs textarea[data-tool-input]{min-height:180px;font-size:17px}.sb-inputs{gap:12px}.sb-grid{grid-auto-columns:93%}.sb-playbar input{flex-basis:100%;order:3}.sb-exports{gap:8px}.sb-exports button{flex:1 1 42%;padding:6px;font-size:16px}.sb-input-actions button.quiet{padding-inline:8px}.brand{font-size:16px}.brand img{width:30px;height:30px}}
 main .ss-faq,main .ss-faq-item{border:0}main .ss-faq-item{background:#edf3f4;padding-inline:18px;margin-bottom:8px}
 main article.ss-plan,main article.ss-plan[data-featured]{box-shadow:none;border:0;background:#edf3f4}main .ss-plan-periods label{position:relative}.import-zone{padding:12px;border:2px dashed currentColor}.import-zone.over{background:#ffdb56;color:#123846}
-[read earlier in this turn and set aside: the new_text you sent to edit_file, 2184 characters. read_output("t21.33.args") reads it again, and read_file reads a file as it is now]
+@media(max-width:365px){.ss-header .brand{font-size:14px;gap:5px}.ss-header .brand img{width:28px;height:28px}}
+.skip{position:absolute;inset:12px auto auto 16px;z-index:30}.skip:focus{background:white;padding:12px 20px;border-radius:8px}
+main .ss-hero.ss-lines:has(.sb-tool),main #faq.ss-lines{max-width:var(--content,1200px);width:100%;padding-inline:0}
