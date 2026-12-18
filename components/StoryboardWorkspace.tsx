@@ -87,6 +87,23 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     return project.shots.length - 1;
   }, [project, elapsed]);
   useEffect(() => { setSelected(currentIdx); }, [currentIdx, elapsed]);
+  // Reveal the selected frame inside the strip, without moving the page or focus.
+  useEffect(() => {
+    const row = strip.current;
+    if (!row) return;
+    const reveal = () => {
+      const card = row.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!card || !row.clientWidth) return;
+      const left = row.getBoundingClientRect().left + row.clientLeft;
+      const box = card.getBoundingClientRect();
+      if (box.left >= left && box.right <= left + row.clientWidth) return;
+      row.scrollBy({ left: box.left - left - (row.clientWidth - box.width) / 2, behavior: "instant" });
+    };
+    reveal();
+    const resize = new ResizeObserver(reveal);
+    resize.observe(row);
+    return () => resize.disconnect();
+  }, [selected, playing, state, project?.shots.length]);
 
   const fail = (msg: string, fromExport = false) => { setStatus(""); setExportFailure(fromExport); setError(msg); setState("error"); };
   const [tunedDuration,setTunedDuration]=useState(false), [tunedCamera,setTunedCamera]=useState(false), [over,setOver]=useState(false);
