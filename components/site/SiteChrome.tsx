@@ -6,7 +6,7 @@ import type {SiteConfig} from '@/lib/site-config';
 import {uiStringsFor} from '@/lib/ui-strings';
 
 function Logo({config}: {config: SiteConfig}) {
-  return <a className="brand" href="/">{config.brandLogo && <img src={config.brandLogo} alt="" width="36" height="36"/>}{config.brandName}</a>;
+  return <a className="brand" href="/">{config.brandLogo && <img src={config.brandLogo} alt="" width="36" height="36"/>}<span className="brand-name">{config.brandName}</span></a>;
 }
 export function SiteHeader({config}: {config: SiteConfig}) {
   const currentPath = usePathname();
@@ -16,7 +16,7 @@ export function SiteHeader({config}: {config: SiteConfig}) {
   ));
   return <>
     <a className="skip" href="#main">{t.skipToContent}</a>
-    <Header brand={<Logo config={config}/>} links={links} actions={<AccountArea/>} menuLabel={t.menu}/>
+    <Header brand={<Logo config={config}/>} links={links} actions={<AccountArea className="site-account"/>} menuLabel={t.menu}/>
   </>;
 }
 import { MeasurementChoice } from "./MeasurementChoice";
