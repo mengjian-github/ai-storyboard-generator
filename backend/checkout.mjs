@@ -35,6 +35,9 @@ export async function createCheckoutSession(
     success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/pricing/?checkout=canceled`,
     consent_collection: { promotions: "auto" },
+    // The recovery link is only useful shortly after the attempt: expire the
+    // session two hours after creation (Stripe allows 30 minutes to 24 hours).
+    expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
     after_expiration: { recovery: { enabled: true } },
     metadata,
     subscription_data: { metadata },

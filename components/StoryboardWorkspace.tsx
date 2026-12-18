@@ -87,6 +87,23 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     return project.shots.length - 1;
   }, [project, elapsed]);
   useEffect(() => { setSelected(currentIdx); }, [currentIdx, elapsed]);
+  // Reveal the selected frame inside the strip, without moving the page or focus.
+  useEffect(() => {
+    const row = strip.current;
+    if (!row) return;
+    const reveal = () => {
+      const card = row.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!card || !row.clientWidth) return;
+      const left = row.getBoundingClientRect().left + row.clientLeft;
+      const box = card.getBoundingClientRect();
+      if (box.left >= left && box.right <= left + row.clientWidth) return;
+      row.scrollBy({ left: box.left - left - (row.clientWidth - box.width) / 2, behavior: "instant" });
+    };
+    reveal();
+    const resize = new ResizeObserver(reveal);
+    resize.observe(row);
+    return () => resize.disconnect();
+  }, [selected, playing, state, project?.shots.length]);
 
   const fail = (msg: string, fromExport = false) => { setStatus(""); setExportFailure(fromExport); setError(msg); setState("error"); };
   const [tunedDuration,setTunedDuration]=useState(false), [tunedCamera,setTunedCamera]=useState(false), [over,setOver]=useState(false);
@@ -192,8 +209,11 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
           </div>
         )}
           {!!project?.shots.length && <>
-          <aside data-shipsite-paywall="quality" data-shipsite-moment="quality">
-            Want illustrated frames? <a href="/pricing/">Compare AI illustration plans</a>. Your shot cards and exports stay free.
+          <aside className="sb-upgrade" data-shipsite-paywall="quality" data-shipsite-moment="quality" data-shipsite-offer="creator-intro">
+            <p>{t.offerTitle}</p>
+            <a className="ss-primary" href="/api/pay/checkout?plan=creator" rel="nofollow" data-shipsite-checkout="" data-shipsite-cta="" data-product="creator" data-shipsite-moment="quality" data-shipsite-offer="creator-intro">{t.offerButton}</a>
+            <p className="sb-upgrade-terms">{t.offerTerms}</p>
+            <p className="sb-upgrade-terms">{t.offerCompare} <a href="/pricing/">{t.comparePlans}</a></p>
           </aside>
           {invite && !restored && state === "success" && <p data-shipsite-review-prompt="feedback">Did the cards match your script? <a href="/contact/">Send optional feedback</a> without sharing your script. We won’t publish it without your permission.</p>}
           </>}
