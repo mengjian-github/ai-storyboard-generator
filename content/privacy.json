@@ -13,7 +13,7 @@
     {
       "id": "processors",
       "title": "Processors",
-      "body": "Who processes this data: the visitor's own browser, or Replicate black-forest-labs/flux-schnell for the paid tools that run on a server handles What a visitor gives the tool (files, text, settings); the site's sign-in provider handles Account email; the hosted payment provider handles Payment details. No other party receives it."
+      "body": "Scripts, shot fields, images and projects stay in your browser. For paid illustrations, you type a separate prompt and confirm each time before our server sends that exact text to Replicate (black-forest-labs/flux-schnell). We record usage counts, not prompts. The sign-in provider handles account email and the hosted payment provider handles payment details."
     },
     {
       "id": "retention",

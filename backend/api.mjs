@@ -305,6 +305,7 @@ export async function handleApi(request, env) {
       const ent = await entitlement(env, session?.account_id);
       const tier = tierById(ent.plan) ?? tierById("free");
       return json({
+        illustrationReady: Boolean(env.LLM_API_KEY),
         paid: ent.paid,
         plan: ent.plan,
         limits: tier.limits,
@@ -405,7 +406,37 @@ export async function handleApi(request, env) {
     }
     if (path === "/api/illustrate" && method === "POST") {
       if (!env.LLM_API_KEY) return json({ error: "api_key_missing", message: "Cloud illustrations are not connected yet." }, 503);
-      return json({ error: "illustrations_coming_soon" }, 503);
+      if (request.headers.get('Origin') !== origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'invalid_request' }, 403);
+      const body = await request.json().catch(() => null);
+      if (body?.consent !== true || typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 1000) return json({ error: 'prompt_and_consent_required' }, 400);
+      const account = (await sessionFor(request, env))?.account_id;
+      const ent = await entitlement(env, account);
+      const cap = tierById(ent.plan)?.limits?.images_per_month;
+      if (!ent.paid || !ent.order?.period_end || !Number.isInteger(cap) || cap <= 0) return json({ error: 'subscription_required' }, 403);
+      const month = now().slice(0, 7);
+      const slot = await env.DB.prepare(`INSERT INTO shipsite_usage(account_id,period,name,count) VALUES (?1,?2,'images_per_month',1)
+        ON CONFLICT(account_id,period,name) DO UPDATE SET count=count+1 WHERE count < ?3 RETURNING count`).bind(account, month, cap).first();
+      if (!slot) return json({ error: 'monthly_limit' }, 429);
+      try {
+        const signal = AbortSignal.timeout(55000);
+        const prediction = await fetch('https://api.replicate.com/v1/models/black-forest-labs/flux-schnell/predictions', {
+          method: 'POST', signal, redirect: 'manual',
+          headers: { Authorization: `Bearer ${env.LLM_API_KEY}`, 'Content-Type': 'application/json', Prefer: 'wait=45', 'Cancel-After': '45s' },
+          body: JSON.stringify({ input: { prompt: body.prompt, num_outputs: 1, output_format: 'jpg', aspect_ratio: '16:9' } })
+        });
+        if (!prediction.ok) throw new Error();
+        const result = await prediction.json();
+        const image = new URL(result.output?.[0]);
+        if (result.status !== 'succeeded' || image.protocol !== 'https:' || !/(^|\.)replicate\.delivery$/.test(image.hostname)) throw new Error();
+        const file = await fetch(image, { signal, redirect: 'manual' });
+        if (!file.ok || !file.headers.get('Content-Type')?.startsWith('image/jpeg')) throw new Error();
+        const bytes = await file.arrayBuffer();
+        if (!bytes.byteLength) throw new Error();
+        return new Response(bytes, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' } });
+      } catch {
+        await env.DB.prepare(`UPDATE shipsite_usage SET count=count-1 WHERE account_id=?1 AND period=?2 AND name='images_per_month' AND count>0`).bind(account, month).run();
+        return json({ error: 'illustration_failed' }, 502);
+      }
     }
     return json({ error: "not_found" }, 404);
   } catch (error) {

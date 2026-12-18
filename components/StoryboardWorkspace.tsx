@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { IllustrationAvailability } from "./IllustrationAvailability";
 import { get, set, del } from "idb-keyval";
 import { ToolFrame, Field, PrimaryAction, Dropzone } from "@/components/Layout";
 import { parseScript, blankShot, makeProject, isProject, totalSeconds, formatTime, SAMPLE_LANTERN, SAMPLE_SCRIPT, type Project, type Shot, type Camera, type Movement, type Pose } from "@/lib/storyboard";
@@ -155,6 +156,31 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
       setStatus(t.exported); setTimeout(() => setStatus(current => current === t.exported ? "" : current), 2500);
     } catch { fail(formatMessage(t.exportError, { format: kind.toUpperCase() }), true); }
   };
+  const [prompt, setPrompt] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [artMessage, setArtMessage] = useState("");
+  useEffect(() => { setConsent(false); setPrompt(""); }, [project?.shots[selected]?.id]);
+  async function illustrate() {
+    const target = project?.shots[selected];
+    if (!target || sending || !consent || !prompt.trim()) return;
+    setSending(true); setConsent(false); setArtMessage("Replicate is illustrating your prompt…");
+    try {
+      const response = await fetch("/api/illustrate", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({prompt, consent:true})});
+      if (!response.ok) {
+        setArtMessage(response.status === 403 ? "Sign in with a Creator or Studio subscription." : response.status === 429 ? "Monthly illustration limit reached." : response.status === 503 ? "Illustrations aren’t connected yet. You can upload or draw instead." : "Illustration failed. Please try again.");
+        return;
+      }
+      const blob = await response.blob();
+      if (blob.type !== "image/jpeg") throw new Error();
+      const image = await new Promise<string>((resolve,reject) => {
+        const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(blob);
+      });
+      setProject(current => current && ({...current, updatedAt:new Date().toISOString(), shots: current.shots.map(item => item.id === target.id && item.image === target.image ? {...item,image} : item)}));
+      setArtMessage("Illustration ready. Check the original shot.");
+    } catch { setArtMessage("Could not load the illustration. Check your connection."); }
+    finally { setSending(false); }
+  }
   const onImage = async (f: File | undefined) => {
     if (!f || !project) return; if (f.size > 5 * 1024 * 1024) { fail(t.fileTooBig); return; }
     const url = await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error("read")); r.readAsDataURL(f); });
@@ -211,6 +237,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
           {!!project?.shots.length && <>
           <aside className="sb-upgrade" data-shipsite-paywall="quality" data-shipsite-moment="quality" data-shipsite-offer="creator-intro">
             <p>{t.offerTitle}</p>
+            <IllustrationAvailability />
             <a className="ss-primary" href="/api/pay/checkout?plan=creator" rel="nofollow" data-shipsite-checkout="" data-shipsite-cta="" data-product="creator" data-shipsite-moment="quality" data-shipsite-offer="creator-intro">{t.offerButton}</a>
             <p className="sb-upgrade-terms">{t.offerTerms}</p>
             <p className="sb-upgrade-terms">{t.offerCompare} <a href="/pricing/">{t.comparePlans}</a></p>
@@ -286,6 +313,13 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
                 {shot.sketch && <button type="button" onClick={() => updateShot(selected, { sketch: undefined })}>{t.clearSketch}</button>}
                 {shot.image && <button type="button" onClick={() => updateShot(selected, { image: undefined })}>{t.removeImage}</button>}
               </div>
+              <details><summary>Illustrate this shot · Creator or Studio</summary>
+                <p>Describe the scene and style separately. Only this prompt goes to Replicate, not your project. One illustration replaces the current image.</p>
+                <label>Exact prompt for Replicate<textarea value={prompt} disabled={sending} maxLength={1000} onChange={e => { setPrompt(e.target.value); setConsent(false); }}/></label>
+                <label><input type="checkbox" checked={consent} disabled={sending || !prompt.trim()} onChange={e=>setConsent(e.target.checked)}/> I agree to send this prompt to Replicate once.</label>
+                <button type="button" disabled={!consent || sending} onClick={illustrate}>Generate one illustration</button>
+                <p role="status">{artMessage}</p>
+              </details>
               {drawing && <canvas ref={canvasRef} width={480} height={300} className="sb-draw" onPointerDown={startDraw} onPointerMove={moveDraw} onPointerUp={endDraw} aria-label={t.draw} />}
             </div></details>
           )}

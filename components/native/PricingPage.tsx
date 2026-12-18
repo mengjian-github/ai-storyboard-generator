@@ -1,3 +1,4 @@
+import { IllustrationAvailability } from "../IllustrationAvailability";
 import type { NativeRouteProps as PageProps } from "./registry";
 import { Plans, PlanCard, Section, Faq, inline } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -72,6 +73,7 @@ export function PricingPage({ content, config, route }: PageProps) {
       <main id="main">
         <Section level={1} title={content.h1} lead={content.heroText} className="ss-legal-hero" />
         <Section id="plans" title={sections.find((s) => s.id === "plans")?.title}>
+          <IllustrationAvailability />
           <PlanGrid t={t} />
           <p>Already subscribed? <a href="/api/pay/portal" data-shipsite-billing-portal="">Manage or cancel subscription</a>. Cancel to stop renewal and keep access through the paid period. For an unused allowance, <a href="/contact/">request a refund</a> within 14 days of the charge. See the <a href="/refund/">refund policy and exceptions</a>.</p>
         </Section>
