@@ -305,7 +305,7 @@ export async function handleApi(request, env) {
       const ent = await entitlement(env, session?.account_id);
       const tier = tierById(ent.plan) ?? tierById("free");
       return json({
-        illustrationReady: Boolean(env.LLM_API_KEY),
+        illustrationReady: Boolean(env.REPLICATE_API_TOKEN),
         paid: ent.paid,
         plan: ent.plan,
         limits: tier.limits,
@@ -405,7 +405,7 @@ export async function handleApi(request, env) {
       return json({ ok: true });
     }
     if (path === "/api/illustrate" && method === "POST") {
-      if (!env.LLM_API_KEY) return json({ error: "api_key_missing", message: "Cloud illustrations are not connected yet." }, 503);
+      if (!env.REPLICATE_API_TOKEN) return json({ error: "api_key_missing", message: "Cloud illustrations are not connected yet." }, 503);
       if (request.headers.get('Origin') !== origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return json({ error: 'invalid_request' }, 403);
       const body = await request.json().catch(() => null);
       if (body?.consent !== true || typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > 1000) return json({ error: 'prompt_and_consent_required' }, 400);
@@ -421,7 +421,7 @@ export async function handleApi(request, env) {
         const signal = AbortSignal.timeout(55000);
         const prediction = await fetch('https://api.replicate.com/v1/models/black-forest-labs/flux-schnell/predictions', {
           method: 'POST', signal, redirect: 'manual',
-          headers: { Authorization: `Bearer ${env.LLM_API_KEY}`, 'Content-Type': 'application/json', Prefer: 'wait=45', 'Cancel-After': '45s' },
+          headers: { Authorization: `Bearer ${env.REPLICATE_API_TOKEN}`, 'Content-Type': 'application/json', Prefer: 'wait=45', 'Cancel-After': '45s' },
           body: JSON.stringify({ input: { prompt: body.prompt, num_outputs: 1, output_format: 'jpg', aspect_ratio: '16:9' } })
         });
         if (!prediction.ok) throw new Error();
