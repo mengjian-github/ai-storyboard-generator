@@ -23,7 +23,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
       <PlanCard
         name={<>{t.creator}<span className="ss-plan-rec">{t.recommended}</span></>}
         price="$1"
-        period={t.firstMonthTag}
+        period={t.creatorIntroPeriod}
         terms={t.creatorRenewal}
         features={[images(150)]}
         featured
@@ -34,7 +34,8 @@ function PlanGrid({ t }: { t: UiStrings }) {
         name={t.creator}
         price="$10"
         period={t.perMonthShort}
-        terms={yearly("$120")}
+        terms={`${yearly("$120")} ${t.annualIntroNote}`}
+        features={[images(150)]}
         featured
         billing="year"
         action={checkout("creator-annual", t.creator)}
@@ -53,6 +54,7 @@ function PlanGrid({ t }: { t: UiStrings }) {
         price="$24.17"
         period={t.perMonthShort}
         terms={yearly("$290")}
+        features={[images(500)]}
         billing="year"
         action={checkout("studio-annual", t.studio)}
       />

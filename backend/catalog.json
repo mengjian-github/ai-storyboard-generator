@@ -25,7 +25,16 @@
       "period": "month",
       "intro_usd": 1,
       "limits": {
-        "images_per_month": 150
+        "images_per_month": 150,
+        "style_choice": true,
+        "local_projects": true,
+        "free_features": true,
+        "exports": [
+          "pdf",
+          "png",
+          "csv",
+          "json"
+        ]
       }
     },
     {
@@ -34,7 +43,16 @@
       "usd": 120,
       "period": "year",
       "limits": {
-        "images_per_month": 150
+        "images_per_month": 150,
+        "style_choice": true,
+        "local_projects": true,
+        "free_features": true,
+        "exports": [
+          "pdf",
+          "png",
+          "csv",
+          "json"
+        ]
       }
     },
     {
@@ -43,7 +61,16 @@
       "usd": 29,
       "period": "month",
       "limits": {
-        "images_per_month": 500
+        "images_per_month": 500,
+        "style_choice": true,
+        "local_projects": true,
+        "free_features": true,
+        "exports": [
+          "pdf",
+          "png",
+          "csv",
+          "json"
+        ]
       }
     },
     {
@@ -52,7 +79,16 @@
       "usd": 290,
       "period": "year",
       "limits": {
-        "images_per_month": 500
+        "images_per_month": 500,
+        "style_choice": true,
+        "local_projects": true,
+        "free_features": true,
+        "exports": [
+          "pdf",
+          "png",
+          "csv",
+          "json"
+        ]
       }
     }
   ],
