@@ -3,6 +3,16 @@
   "description": "Use a free storyboard maker to block scenes from blank cards, sketches, and local images. Review the sequence before handing it off for production.",
   "h1": "Storyboard Maker",
   "heroText": "Use this storyboard maker to build a sequence from blank cards or a saved project JSON file. Free use runs on your own device, with no sign-in and no daily count; your images and free result are never uploaded.",
+  "reveal": {
+    "title": "Plan a three-shot reveal",
+    "intro": "Who’s the delivery for? In the storyboard maker, use Add a shot three times. Select each blank card, set Camera and use Draw to sketch the counter and paper bag over the scene.",
+    "frames": [
+      {"title": "Wide: establish the counter", "alt": "A folded paper bag enters from the right above a long counter facing a clerk.", "note": "Leave a gap between the bag and the counter. Cut off the right edge of the bag so it looks like it’s still coming into view."},
+      {"title": "Medium: land the bag", "alt": "The bag rests on the counter beside the clerk, its plain side facing us.", "note": "Draw the same folded top and side crease a little larger. Set the base flush with the counter and keep the label facing away."},
+      {"title": "Close: show the label", "alt": "The bag turns to show a handwritten label reading SAM.", "note": "Switch to Close-up. Turn the bag toward us and draw SAM in big strokes. Hold this shot long enough to read the name aloud."}
+    ],
+    "preview": "To preview the cut in the storyboard maker, select a card and use Move up or Move down to put the shots in wide, medium, close-up order. Select the wide card first, then press Play and watch for the instant you can read the name. If you miss it, lengthen the last shot and play again."
+  },
   "ctas": [
     {
       "label": "Start a board",
