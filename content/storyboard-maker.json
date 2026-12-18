@@ -84,19 +84,11 @@
       "items": [
         {
           "title": "Creator",
-          "body": "$12 a month, 150 cloud AI shot images a month. $1 for your first month - new customers only, then $12/mo, cancel anytime."
-        },
-        {
-          "title": "Creator (yearly)",
-          "body": "$120 a year, 150 cloud AI shot images a month."
+          "body": "$12 a month or $120 a year, 150 cloud AI shot images a month. $1 for your first month - new customers only, then $12/mo, cancel anytime."
         },
         {
           "title": "Studio",
-          "body": "$29 a month, 500 cloud AI shot images a month."
-        },
-        {
-          "title": "Studio (yearly)",
-          "body": "$290 a year, 500 cloud AI shot images a month."
+          "body": "$29 a month or $290 a year, 500 cloud AI shot images a month."
         }
       ]
     },
