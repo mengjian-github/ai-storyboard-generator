@@ -209,8 +209,11 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
           </div>
         )}
           {!!project?.shots.length && <>
-          <aside data-shipsite-paywall="quality" data-shipsite-moment="quality">
-            Want illustrated frames? <a href="/pricing/">Compare AI illustration plans</a>. Your shot cards and exports stay free.
+          <aside className="sb-upgrade" data-shipsite-paywall="quality" data-shipsite-moment="quality" data-shipsite-offer="creator-intro">
+            <p>{t.offerTitle}</p>
+            <a className="ss-primary" href="/api/pay/checkout?plan=creator" rel="nofollow" data-shipsite-checkout="" data-shipsite-cta="" data-product="creator" data-shipsite-moment="quality" data-shipsite-offer="creator-intro">{t.offerButton}</a>
+            <p className="sb-upgrade-terms">{t.offerTerms}</p>
+            <p className="sb-upgrade-terms">{t.offerCompare} <a href="/pricing/">{t.comparePlans}</a></p>
           </aside>
           {invite && !restored && state === "success" && <p data-shipsite-review-prompt="feedback">Did the cards match your script? <a href="/contact/">Send optional feedback</a> without sharing your script. We won’t publish it without your permission.</p>}
           </>}
