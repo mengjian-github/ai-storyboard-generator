@@ -155,7 +155,7 @@ const primary = {
   dismiss: "Not now",
   waitOffer: "Paid plans are paused; the free editor runs on this device.",
   limitTitle: "Free workspace limit",
-  offerTitle: "Want illustrated frames? AI artwork from your own shot descriptions, in a style you pick.",
+  offerTitle: "Creator includes 150 AI images a month. Pick a style and turn your shot descriptions into illustrated frames.",
   offerButton: "Get Creator — $1 first month, then $12/month",
   offerTerms: "First-time customers on monthly Creator only. Auto-renews at $12/month. Cancel before renewal via Pricing → Manage or cancel subscription. Your shot cards and exports stay free.",
   offerCompare: "Studio: $29/month or $290/year (save $58) — 500 images a month.",
