@@ -1,4 +1,5 @@
 'use client';
+import { MeasurementChoice } from "./MeasurementChoice";
 import {AccountArea} from '@/components/AccountArea';
 import {usePathname} from 'next/navigation';
 import {Header, Footer} from '@/components/Layout';
@@ -19,10 +20,10 @@ export function SiteHeader({config}: {config: SiteConfig}) {
     <Header brand={<Logo config={config}/>} links={links} actions={<AccountArea className="site-account"/>} menuLabel={t.menu}/>
   </>;
 }
-import { MeasurementChoice } from "./MeasurementChoice";
 export function SiteFooter({config}: {config: SiteConfig}) {
+  const path = usePathname();
   return <Footer>
-    <div className="credits"><Logo config={config}/><p>{config.footerNote}</p><MeasurementChoice/></div>
+    <div className="credits"><Logo config={config}/><p>{config.footerNote}</p>{path !== "/" && <MeasurementChoice/>}</div>
     {config.footerGroups?.map(group => <nav key={group.title} aria-label={group.title}>
       <strong>{group.title}</strong>
       {group.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import siteConfig from "../lib/site-config.json";
+import { mayReport } from "@/lib/shipsite-events";
 
 type Tags = {
   ga4?: string;
@@ -17,6 +18,12 @@ type AnalyticsWindow = Window & {
   clarity: ((...args: unknown[]) => void) & { q?: IArguments[] };
 };
 
+/** Dispatched by the consent control with detail true (allow) or false (withdraw/decline). */
+export const CONSENT_EVENT = "shipsite-consent";
+
+/** Only the vendor hosts the configured analyticsTags may point at. */
+const VENDOR_HOST = /googletagmanager\.com|clarity\.ms|static\.cloudflareinsights\.com|plausible\./;
+
 function load(src: string, initialize?: (script: HTMLScriptElement) => void) {
   if (Array.from(document.scripts).some(script => script.src === src)) return;
   const script = document.createElement("script");
@@ -24,6 +31,18 @@ function load(src: string, initialize?: (script: HTMLScriptElement) => void) {
   script.src = src;
   initialize?.(script);
   document.head.appendChild(script);
+}
+
+function withdrawVendors() {
+  const before = document.scripts.length;
+  for (const script of Array.from(document.scripts)) {
+    let vendor = false;
+    try { vendor = VENDOR_HOST.test(new URL(script.src).host); } catch { /* not a URL */ }
+    if (vendor) script.remove();
+  }
+  // Clarity, GA4 and the Cloudflare beacon expose no stop API: a clean reload
+  // stops their listeners. The reload keeps the sign-in session and saved projects.
+  if (before - document.scripts.length > 0) location.reload();
 }
 
 export default function ProductionAnalytics() {
@@ -34,26 +53,38 @@ export default function ProductionAnalytics() {
     const { ga4, clarity, gtm, cloudflare, plausible } = tags;
     const w = window as Window & typeof globalThis & AnalyticsWindow;
 
-    if (ga4) load(`https://www.googletagmanager.com/gtag/js?id=${ga4}`, () => {
-      w.dataLayer ||= [];
-      w.gtag = function () { w.dataLayer.push(arguments); };
-      w.gtag("js", new Date());
-      w.gtag("config", ga4);
-    });
-    if (clarity) load(`https://www.clarity.ms/tag/${clarity}`, () => {
-      w.clarity ||= function () { (w.clarity.q ||= []).push(arguments); };
-    });
-    if (gtm) load(`https://www.googletagmanager.com/gtm.js?id=${gtm}`, () => {
-      w.dataLayer ||= [];
-      w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-    });
-    if (cloudflare) load("https://static.cloudflareinsights.com/beacon.min.js", script => {
-      script.setAttribute("data-cf-beacon", JSON.stringify({ token: cloudflare }));
-    });
-    const domain = plausible?.domain;
-    if (plausible?.src && domain) load(plausible.src, script => {
-      script.setAttribute("data-domain", domain);
-    });
+    function loadAll() {
+      if (!mayReport()) return;
+      if (ga4) load(`https://www.googletagmanager.com/gtag/js?id=${ga4}`, () => {
+        w.dataLayer ||= [];
+        w.gtag = function () { w.dataLayer.push(arguments); };
+        w.gtag("js", new Date());
+        w.gtag("config", ga4);
+      });
+      if (clarity) load(`https://www.clarity.ms/tag/${clarity}`, () => {
+        w.clarity ||= function () { (w.clarity.q ||= []).push(arguments); };
+      });
+      if (gtm) load(`https://www.googletagmanager.com/gtm.js?id=${gtm}`, () => {
+        w.dataLayer ||= [];
+        w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      });
+      if (cloudflare) load("https://static.cloudflareinsights.com/beacon.min.js", script => {
+        script.setAttribute("data-cf-beacon", JSON.stringify({ token: cloudflare }));
+      });
+      const domain = plausible?.domain;
+      if (plausible?.src && domain) load(plausible.src, script => {
+        script.setAttribute("data-domain", domain);
+      });
+    }
+
+    if (mayReport()) loadAll();
+    const onConsent = (event: Event) => {
+      const allowed = (event as CustomEvent<boolean>).detail === true;
+      if (allowed) loadAll();
+      else withdrawVendors();
+    };
+    window.addEventListener(CONSENT_EVENT, onConsent);
+    return () => window.removeEventListener(CONSENT_EVENT, onConsent);
   }, []);
   return null;
 }
