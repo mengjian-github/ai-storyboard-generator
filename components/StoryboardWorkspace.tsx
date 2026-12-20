@@ -284,7 +284,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
             ))}
           </div>
           {shot && (
-            <details><summary>{editLabel}</summary>
+            <details className="sb-editor-details"><summary>{editLabel}</summary>
             <div className="sb-editor" role="group" aria-label={editLabel}>
               <div className="sb-editor-head">
                 <h3>{t.shot} {selected + 1}</h3>
@@ -323,7 +323,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
               {drawing && <canvas ref={canvasRef} width={480} height={300} className="sb-draw" onPointerDown={startDraw} onPointerMove={moveDraw} onPointerUp={endDraw} aria-label={t.draw} />}
             </div></details>
           )}
-          <details><summary>Export</summary>
+          <details className="sb-exports-details"><summary>Export</summary>
           <div className="sb-exports">
             <button type="button" className="ss-primary" data-shipsite-export="pdf" data-export="pdf" onClick={() => doExport("pdf")}>{t.exportPdf}</button>
             <button type="button" data-shipsite-export="png" data-export="png" onClick={() => doExport("png")}>{t.exportPng}</button>
