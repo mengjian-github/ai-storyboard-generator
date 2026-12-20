@@ -137,6 +137,10 @@
           "body": "Load the workspace and its assets before going offline. If the crew needs the board while you're away, give them the exported files before you leave rather than relying on access to your browser."
         },
         {
+          "title": "Does my script leave my device?",
+          "body": "No, not for shot breakdown. The [storyboard tool](#workspace) creates shot cards in your browser. For a paid illustration, you write a separate prompt and confirm it before we send it to Replicate. See our [privacy policy](/privacy/)."
+        },
+        {
           "title": "Check how storage works",
           "body": "AI Storyboard Generator is an independent site run by its owner. See the [privacy policy](/privacy/) for the difference between browser storage and cloud requests, and the [terms of use](/terms/) before sharing material."
         }

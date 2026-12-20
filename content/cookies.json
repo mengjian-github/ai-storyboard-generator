@@ -2,13 +2,13 @@
   "title": "Cookie Policy — AI Storyboard Generator",
   "description": "Cookie Policy for AI Storyboard Generator: data practices, commitments, and how to reach the operator.",
   "h1": "Cookie Policy",
-  "heroText": "This page states the cookie policy for AI Storyboard Generator. Practices change only after this page is updated.",
+  "heroText": "How AI Storyboard Generator uses cookies and browser storage.",
   "ctas": [],
   "sections": [
     {
       "id": "cookies",
       "title": "Cookies",
-      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. This site does not measure visits."
+      "body": "We use cookies to keep you signed in. Signing out clears the session cookies. The storyboard tool also uses browser storage to save your local draft.\n\nWe measure visits and interactions with the site. Analytics tools such as Google Analytics and Microsoft Clarity may use cookies. You can manage cookies in your browser settings. Blocking them may prevent you from staying signed in."
     },
     {
       "id": "non-affiliation",
