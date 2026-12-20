@@ -58,7 +58,7 @@ const primary = {
   backToTool: "Back to the storyboard",
   notOnSale: "Not on sale yet",
   openWorkspace: "Open the free workspace",
-  creatorRenewal: "New customers only. Returning customers pay $12 from the first month. Renews monthly until canceled.",
+  creatorRenewal: "New customers only. Returning customers pay the regular rate from the first month. Renews monthly until canceled.",
   creatorIntroPeriod: "first month, then $12/mo",
   annualIntroNote: "No first-month discount on annual billing.",
   studioRenewal: "Auto-renews monthly until canceled.",
