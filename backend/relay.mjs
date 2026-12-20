@@ -47,3 +47,6 @@ export function productionHostname(env) {
     return "";
   }
 }
+
+/** The site's own production hostname, wherever the Worker's URL points. */
+export const PRODUCTION_HOSTNAME = "aistoryboardgenerator.net";

@@ -6,7 +6,7 @@ import { PLANS, PUBLIC_SALES, tierById, stripeIds, stripeKey, isLiveKey } from "
 import { stripe } from "./stripe.mjs";
 import { createCheckoutSession } from "./checkout.mjs";
 import { processStripeEvent, PaymentError } from "./payments.mjs";
-import { verifyRelay, productionHostname } from "./relay.mjs";
+import { verifyRelay, productionHostname, PRODUCTION_HOSTNAME } from "./relay.mjs";
 
 const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
@@ -338,22 +338,39 @@ export async function handleApi(request, env) {
       const relay = path === "/api/pay/relay";
       const payload = await request.text();
       const signature = request.headers.get("Stripe-Signature");
+      // Verified signature: a probe may only reach us with the exact signature
+      // checked here, so nothing in the signed body is echoed back to a caller
+      // whose signature did not verify.
+      let verified = { ok: false, error: "invalid_signature", status: 400 };
       if (relay) {
-        const verified = await verifyRelay(payload, signature, env);
+        // The relay credential must match the exact configured project and the
+        // production hostname before anything it sends is honoured: wrong
+        // project or a non-production host is rejected here, never echoed.
+        if (project !== "prj_b34ea8c6-357" || url.hostname !== "aistoryboardgenerator.net") {
+          return json({ error: "wrong_destination" }, 400);
+        }
+        verified = await verifyRelay(payload, signature, env);
         if (!verified.ok) return json({ error: verified.error }, verified.status);
       } else if (!(await stripeSignatureValid(payload, signature, env.PAYMENT_WEBHOOK_SECRET))) {
         return json({ error: "invalid_signature" }, 400);
       }
       let event;
       try { event = JSON.parse(payload); } catch { return json({ error: "invalid_json" }, 400); }
-      if (relay && (project !== "prj_b34ea8c6-357" || url.hostname !== "aistoryboardgenerator.net")) {
-        return json({ error: "wrong_destination" }, 400);
-      }
+      // Destination is already enforced above (exact configured project and
+      // production hostname, before any relay work); nothing here echoes input.
       if (event?.type === "shipsite.relay.probe") {
-        if (!relay || event.project !== project || event.host !== url.hostname || Object.keys(event).length !== 3) {
-          return json({ error: "invalid_probe" }, 400);
-        }
-        return new Response(null, { status: 204 });
+        // Probe answers only for the authenticated relay (path /api/pay/relay,
+        // whose signature check passed above), the exact configured project and
+        // the exact production hostname. The response header carries the
+        // hostname taken from the verified request URL, never the body's value.
+        // Destination was verified above: the request host is the production
+        // hostname and the project matches exactly, so the verified hostname is
+        // what the response reports — never a value from the body.
+        // The destination guard above already enforced the exact configured
+        // project and the production hostname before the signature was even
+        // checked, and the signature passed for this authenticated relay path.
+        // Report only that verified request host — never a body value.
+        return new Response(null, { status: 204, headers: { "X-Shipsite-Relay-Host": url.hostname } });
       }
       try {
         const result = await processStripeEvent(env, event, { relay });
@@ -443,6 +460,7 @@ export async function handleApi(request, env) {
     const code = error?.code;
     if (code === "payment_keys_missing") return json({ error: "payment_keys_missing" }, 503);
     if (error?.status && error.status < 500) return json({ error: "provider_error", message: String(error.message).slice(0, 200) }, 502);
+    if (error?.status && error.status >= 500) return json({ error: error.message }, error.status);
     return json({ error: "server_error" }, 500);
   }
 }

@@ -7,6 +7,8 @@ import { createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 
 const project = "prj_b34ea8c6-357";
 const host = "aistoryboardgenerator.net";
@@ -14,10 +16,12 @@ const relaySecret = "relay-test-secret-0123456789abcdef0123456789abcdef";
 const directSecret = "whsec_direct_test_secret_0123456789abcdef";
 const nowSec = Math.floor(Date.now() / 1000);
 
+const testsDir = dirname(fileURLToPath(import.meta.url));
+
 const bundled = await build({
   stdin: {
-    contents: "export {handleApi} from './backend/api.mjs';export {createCheckoutSession} from './backend/checkout.mjs';export {tierById,stripeIds} from './backend/plans.mjs';",
-    resolveDir: process.cwd(), loader: "js",
+    contents: "export {handleApi} from '../backend/api.mjs';export {createCheckoutSession} from '../backend/checkout.mjs';export {tierById,stripeIds} from '../backend/plans.mjs';",
+    resolveDir: testsDir, loader: "js",
   },
   bundle: true, platform: "node", format: "esm", write: false,
 });
@@ -119,8 +123,12 @@ test("relay probe: signed exact probe is 204 with no writes; disabled/invalid/st
   const f = await fixture();
   const probe = { type: "shipsite.relay.probe", project, host };
   const before = count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events");
+  // a signed probe verified as the exact project on the production hostname
+  // answers 204 and reports that verified host back in the header — never a
+  // hostname taken from the (unverified) body.
   const ok = await f.post("/api/pay/relay", probe);
   assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get("X-Shipsite-Relay-Host"), host);
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events"), before);
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM orders WHERE status!='pending'"), 0);
   // disabled: missing, short, or equal to a Stripe webhook secret
