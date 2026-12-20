@@ -18,8 +18,10 @@ type AnalyticsWindow = Window & {
   clarity: ((...args: unknown[]) => void) & { q?: IArguments[] };
 };
 
-/** Dispatched by the consent control with detail true (allow) or false (withdraw/decline). */
-export const CONSENT_EVENT = "shipsite-consent";
+/** The plan's consent contract (owner-accounts.md, Analytics): the consent control dispatches
+ * CustomEvent("shipsite:analytics-consent", { detail: true | false }) on window. The measurement kit
+ * and this loader both listen for it; the kit's own allowMeasurement call is idempotent. */
+export const CONSENT_EVENT = "shipsite:analytics-consent";
 
 /** Only the vendor hosts the configured analyticsTags may point at. */
 const VENDOR_HOST = /googletagmanager\.com|clarity\.ms|static\.cloudflareinsights\.com|plausible\./;

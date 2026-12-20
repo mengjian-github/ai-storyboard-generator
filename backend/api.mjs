@@ -410,14 +410,26 @@ export async function handleApi(request, env) {
         const value = data.props?.[key];
         if (['workspace','quality','pricing','pricing_page','creator','studio','pdf','png','csv','json','storyboard-maker','script-to-storyboard','ai-storyboard-generator'].includes(value)) props[key] = value;
       }
+      // page_view's first-page flag: how the owner's visit count is measured (owner-accounts.md, Events).
+      if (data.props?.entrance === true) props.entrance = true;
       const route = ['/', '/script-to-storyboard/', '/storyboard-maker/', '/pricing/', '/contact/', '/privacy/', '/cookies/', '/terms/', '/refund/'].find(r => r === data.path);
-      if (!route || !['page_view','task_start','task_complete','task_error','price_view','paywall_shown','cta_click','export','download','proof_view','review_prompt_shown','file_selected','example_ready','stylesheet_error','stylesheet_recovered'].includes(name)) return json({ error: 'unsupported_event' }, 400);
-      const consented = env.ANALYTICS_MODE === "session" && typeof data.sid === "string" && /^[a-f0-9]{16}$/.test(data.sid);
-      if (!consented || request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1") return json({ ok: true });
-      if (["purchase", "refund", "checkout_started", "first_paid_use"].includes(name)) return json({ error: "forbidden" }, 403);
+      // purchase, refund, checkout_started, checkout_completed, checkout_error, checkout_expired,
+      // payment_failed and first_paid_use are written only by this Worker (webhooks and the checkout
+      // funnel): the browser route refuses them with a 400 and stores nothing (owner-accounts.md, Events).
+      if (["purchase", "refund", "checkout_started", "checkout_completed", "checkout_error", "checkout_expired", "payment_failed", "first_paid_use"].includes(name)) return json({ error: "server_written_event" }, 400);
+      if (!route || !['page_view','task_start','task_complete','task_error','price_view','paywall_shown','paywall_closed','cta_click','export','download','proof_view','review_prompt_shown','file_selected','example_ready','stylesheet_error','stylesheet_recovered','project_reopen','sample_share_created','sample_share_available','sample_share_opened'].includes(name)) return json({ error: 'unsupported_event' }, 400);
+      // Consent: the kit only mints a 16-hex sid after the visitor allows analytics, so a valid sid is
+      // the server-side proof of opt-in — never inferred from use or sign-in. "aggregate" mode counts
+      // without a sid; this site's config is "session", which a missing var must never silence.
+      const sessionMode = env.ANALYTICS_MODE !== "aggregate";
+      const sid = typeof data.sid === "string" && /^[a-f0-9]{16}$/.test(data.sid) ? data.sid : "";
+      const dnt = request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1";
+      if (dnt || (sessionMode && !sid)) return json({ ok: true, stored: false });
+      // QA's own harness marks its rows (owner-accounts.md, Events): probe rows stay for QA to read.
+      if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit") || data.props?.probe === 1 || data.props?.probe === true) props.probe = 1;
       if (env.DB) {
         await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
-          .bind(randomId(), name, route, JSON.stringify(props), new Date().toISOString(), consented ? data.sid : null).run();
+          .bind(randomId(), name, route, JSON.stringify(props), new Date().toISOString(), sid || null).run();
       }
       return json({ ok: true });
     }

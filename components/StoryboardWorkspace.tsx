@@ -7,6 +7,7 @@ import { parseScript, blankShot, makeProject, isProject, totalSeconds, formatTim
 import { artSvg } from "@/lib/shot-art";
 import { exportPng, exportPdf, exportCsv, exportJson, downloadBlob } from "@/lib/storyboard-export";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
+import { track } from "@/lib/shipsite-events";
 
 type Mode = "home" | "script" | "maker";
 type State = "idle" | "working" | "success" | "error";
@@ -39,7 +40,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   const key = `sb:${mode}`;
   const total = project ? totalSeconds(project.shots) : 0;
 
-  useEffect(() => { let live = true; get<Project>(key).then(p => { if (live && p && isProject(p)) { setProject(p); setState("success"); setRestored(true); } }).catch(() => {}); return () => { live = false; }; }, [key]);
+  useEffect(() => { let live = true; get<Project>(key).then(p => { if (live && p && isProject(p)) { setProject(p); setState("success"); setRestored(true); track("project_reopen", { tool: toolId }); } }).catch(() => {}); return () => { live = false; }; }, [key, toolId]);
   useEffect(() => { if (!project) return; const id = setTimeout(() => { set(key, project).catch(() => {}); }, 400); return () => clearTimeout(id); }, [project, key]);
   const film = useRef<HTMLVideoElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -138,7 +139,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   };
   const importProject = async (f: File | undefined) => {
     setInvite(false);
-    if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) { fail(t.invalidProject); return; } setProject(p); setSelected(0); setState("success"); setError(""); setRestored(false); } catch { fail(t.invalidProject); }
+    if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) { fail(t.invalidProject); return; } setProject(p); setSelected(0); setState("success"); setError(""); setRestored(false); track("project_reopen", { tool: toolId }); } catch { fail(t.invalidProject); }
   };
   const updateShot = (i: number, patch: Partial<Shot>) => setProject(p => p ? { ...p, shots: p.shots.map((s, k) => k === i ? { ...s, ...patch } : s), updatedAt: new Date().toISOString() } : p);
   const move = (i: number, dir: -1 | 1) => setProject(p => { if (!p) return p; const j = i + dir; if (j < 0 || j >= p.shots.length) return p; const shots = [...p.shots]; [shots[i], shots[j]] = [shots[j], shots[i]]; return { ...p, shots, updatedAt: new Date().toISOString() }; });
