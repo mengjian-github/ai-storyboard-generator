@@ -8,6 +8,9 @@ import { createCheckoutSession } from "./checkout.mjs";
 import { processStripeEvent, PaymentError } from "./payments.mjs";
 import { verifyRelay, productionHostname, PRODUCTION_HOSTNAME } from "./relay.mjs";
 
+// The exact project this site's payments and relay belong to.
+const PRODUCTION_PROJECT = "prj_b34ea8c6-357";
+
 const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
 });
@@ -343,33 +346,34 @@ export async function handleApi(request, env) {
       // whose signature did not verify.
       let verified = { ok: false, error: "invalid_signature", status: 400 };
       if (relay) {
-        // The relay credential must match the exact configured project and the
-        // production hostname before anything it sends is honoured: wrong
-        // project or a non-production host is rejected here, never echoed.
-        if (project !== "prj_b34ea8c6-357" || url.hostname !== "aistoryboardgenerator.net") {
-          return json({ error: "wrong_destination" }, 400);
-        }
+        // The relay credential is checked first — signature and freshness are
+        // unchanged — and only then does the destination matter: a forged or
+        // stale signature never sees a project or host verdict.
         verified = await verifyRelay(payload, signature, env);
         if (!verified.ok) return json({ error: verified.error }, verified.status);
+        // Authenticated: the signed body must name this configured project and
+        // the verified production hostname, and that host must be the request
+        // URL's host — otherwise 403. Nothing is written or echoed on a match
+        // failure.
+        let signedBody = null;
+        try { signedBody = JSON.parse(payload); } catch { signedBody = null; }
+        const verifiedHost = productionHostname(env) || PRODUCTION_HOSTNAME;
+        const bodyProject = typeof signedBody?.project === "string" ? signedBody.project : "";
+        const bodyHost = typeof signedBody?.host === "string" ? signedBody.host : "";
+        if (project !== PRODUCTION_PROJECT || bodyProject !== project ||
+            bodyHost !== verifiedHost || bodyHost !== url.hostname) {
+          return json({ error: "wrong_destination" }, 403);
+        }
       } else if (!(await stripeSignatureValid(payload, signature, env.PAYMENT_WEBHOOK_SECRET))) {
         return json({ error: "invalid_signature" }, 400);
       }
       let event;
       try { event = JSON.parse(payload); } catch { return json({ error: "invalid_json" }, 400); }
-      // Destination is already enforced above (exact configured project and
-      // production hostname, before any relay work); nothing here echoes input.
+      // A probe answers only for the authenticated relay whose signed body
+      // named this exact configured project and the verified production
+      // hostname — the checks above. The header carries the request host (now
+      // known to be that verified hostname), never a value from the body.
       if (event?.type === "shipsite.relay.probe") {
-        // Probe answers only for the authenticated relay (path /api/pay/relay,
-        // whose signature check passed above), the exact configured project and
-        // the exact production hostname. The response header carries the
-        // hostname taken from the verified request URL, never the body's value.
-        // Destination was verified above: the request host is the production
-        // hostname and the project matches exactly, so the verified hostname is
-        // what the response reports — never a value from the body.
-        // The destination guard above already enforced the exact configured
-        // project and the production hostname before the signature was even
-        // checked, and the signature passed for this authenticated relay path.
-        // Report only that verified request host — never a body value.
         return new Response(null, { status: 204, headers: { "X-Shipsite-Relay-Host": url.hostname } });
       }
       try {

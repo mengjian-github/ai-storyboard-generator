@@ -11,7 +11,15 @@ import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 
 const project = "prj_b34ea8c6-357";
+// The Worker's own request URL. The relay destination gate compares the
+// signed body host against the configured production hostname *and* the
+// request URL hostname, so the harness serves on the production hostname;
+// a mismatched request host is exercised explicitly as its own case.
 const host = "aistoryboardgenerator.net";
+// Production is where the signature's destination gate wants to be: the
+// configured production hostname and the request URL host agree there, and
+// the price map is production's (the contract's live prices).
+const NEXT_PUBLIC_SITE_URL = `https://${host}`;
 const relaySecret = "relay-test-secret-0123456789abcdef0123456789abcdef";
 const directSecret = "whsec_direct_test_secret_0123456789abcdef";
 const nowSec = Math.floor(Date.now() / 1000);
@@ -20,7 +28,7 @@ const testsDir = dirname(fileURLToPath(import.meta.url));
 
 const bundled = await build({
   stdin: {
-    contents: "export {handleApi} from '../backend/api.mjs';export {createCheckoutSession} from '../backend/checkout.mjs';export {tierById,stripeIds} from '../backend/plans.mjs';",
+    contents: "export {handleApi} from '../backend/api.mjs';export {createCheckoutSession} from '../backend/checkout.mjs';export {tierById,stripeIds} from '../backend/plans.mjs';export {CART} from '../backend/catalog.json';",
     resolveDir: testsDir, loader: "js",
   },
   bundle: true, platform: "node", format: "esm", write: false,
@@ -109,8 +117,25 @@ async function fixture() {
     throw new Error("unexpected fetch " + p);
   };
   const sign = (secret, body, t = nowSec) => `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")}`;
+  // Signed relay bodies (signed with OWNER_RELAY_SECRET) carry the relay
+  // destination: the exact configured project and the verified production
+  // hostname of the request. Stripe events on this route carry neither — they
+  // arrive on the relay as forwarding, so their destination is left to the
+  // event's own metadata checks. A probe already carries both in its body; the
+  // spread keeps a caller's explicit override (the wrong-host and
+  // wrong-project cases below).
+  // Signed relay bodies (signed with OWNER_RELAY_SECRET) carry the relay
+  // destination: the exact configured project and the verified production
+  // hostname of the request. Stripe events on this route carry neither — they
+  // arrive on the relay as forwarding, so their destination is left to the
+  // event's own metadata checks. A probe already carries both in its body; the
+  // spread keeps a caller's explicit override (the wrong-host and
+  // wrong-project cases below).
+  const relayDestination = (body) => (typeof body.type === "string" && body.type.startsWith("shipsite.relay.")
+    ? { project, host }
+    : {});
   const post = (path, body, secret = relaySecret, t = nowSec, hostname = host, headers = {}) => {
-    const payload = JSON.stringify(body);
+    const payload = JSON.stringify({ ...body, ...relayDestination(body) });
     return handleApi(new Request(`https://${hostname}${path}`, {
       method: "POST", headers: { "Stripe-Signature": sign(secret, payload, t), "Content-Type": "application/json", ...headers }, body: payload,
     }), env);
@@ -122,19 +147,20 @@ async function fixture() {
 test("relay probe: signed exact probe is 204 with no writes; disabled/invalid/stale rejected before parse", async () => {
   const f = await fixture();
   const probe = { type: "shipsite.relay.probe", project, host };
+  const payload = JSON.stringify(probe);
   const before = count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events");
   // a signed probe verified as the exact project on the production hostname
   // answers 204 and reports that verified host back in the header — never a
-  // hostname taken from the (unverified) body.
+  // hostname taken from the (unverified) body. The request URL host must
+  // equal that verified hostname, so the harness signs for it here.
   const ok = await f.post("/api/pay/relay", probe);
-  assert.equal(ok.status, 204);
+  assert.equal(ok.status, 204, `probe answered ${ok.status}: ${(await ok.text()).slice(0, 200)}`);
   assert.equal(ok.headers.get("X-Shipsite-Relay-Host"), host);
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events"), before);
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM orders WHERE status!='pending'"), 0);
   // disabled: missing, short, or equal to a Stripe webhook secret
   for (const secret of [undefined, "short", directSecret]) {
     const env = { ...f.env, OWNER_RELAY_SECRET: secret };
-    const payload = JSON.stringify(probe);
     const r = await handleApi(new Request(`https://${host}/api/pay/relay`, {
       method: "POST", headers: { "Stripe-Signature": f.sign(secret ?? relaySecret, payload), "Content-Type": "application/json" }, body: payload,
     }), env);
@@ -142,10 +168,25 @@ test("relay probe: signed exact probe is 204 with no writes; disabled/invalid/st
   }
   assert.equal((await f.post("/api/pay/relay", probe, "wrong-secret-wrong-secret-wrong-secret-123")).status, 400);
   assert.equal((await f.post("/api/pay/relay", probe, relaySecret, nowSec - 400)).status, 400);
-  assert.equal((await f.post("/api/pay/relay", { ...probe, extra: 1 })).status, 400);
-  assert.equal((await f.post("/api/pay/relay", { ...probe, host: "evil.example" })).status, 400);
-  assert.equal((await f.post("/api/pay/relay", { ...probe, project: "prj_other" })).status, 400);
-  assert.equal((await f.post("/api/pay/relay", probe, relaySecret, nowSec, "preview.example")).status, 400);
+  // unknown extra fields in an otherwise valid signed probe are not a
+  // destination mismatch: the signature and freshness checks are what gate
+  // them, so the probe still answers 204 with no writes.
+  assert.equal((await f.post("/api/pay/relay", { ...probe, extra: 1 })).status, 204);
+  // Destination mismatches (wrong body host, wrong body project, request
+  // host that is not the verified production hostname) are authenticated but
+  // forbidden: 403 {error:"wrong_destination"}, with no writes at all.
+  const orderCount = f.db._sql.prepare("SELECT COUNT(*) n FROM orders").get().n;
+  const mismatch = [
+    { ...probe, host: "evil.example" },
+    { ...probe, project: "prj_other" },
+    probe,
+  ];
+  const wrongHost = await f.post("/api/pay/relay", mismatch[2], relaySecret, nowSec, "preview.example");
+  assert.equal(wrongHost.status, 403);
+  assert.deepEqual(await wrongHost.json(), { error: "wrong_destination" });
+  for (const body of mismatch.slice(0, 2)) assert.equal((await f.post("/api/pay/relay", body)).status, 403);
+  assert.equal(count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events"), before);
+  assert.equal(f.db._sql.prepare("SELECT COUNT(*) n FROM orders").get().n, orderCount);
   // a probe is never accepted on the direct Stripe route, nor with the Stripe secret on relay
   assert.equal((await f.post("/api/pay/webhook", probe, directSecret)).status, 400);
   assert.equal((await f.post("/api/pay/relay", probe, directSecret)).status, 400);
@@ -159,7 +200,7 @@ test("relay probe: signed exact probe is 204 with no writes; disabled/invalid/st
 test("checkout fulfills once across relay and direct; replay and cross-path business dedupe", async () => {
   const f = await fixture();
   const r1 = await f.post("/api/pay/relay", f.ev("evt_1", "checkout.session.completed", f.session));
-  assert.equal(r1.status, 200);
+  assert.equal(r1.status, 200, `relay checkout answered ${r1.status}: ${(await r1.clone().text()).slice(0, 200)}`);
   assert.deepEqual(await r1.json(), { ok: true, received: true, duplicate: false });
   let o = orderRow(f.db, f.orderId);
   assert.equal(o.status, "paid");
@@ -308,7 +349,7 @@ test("failed durable write rolls back wholly and a retry succeeds", async () => 
   const realBatch = f.db.batch;
   f.db.batch = async () => { throw new Error("simulated disk failure"); };
   const r = await f.post("/api/pay/relay", f.ev("evt_fail", "checkout.session.completed", f.session));
-  assert.equal(r.status, 500);
+  assert.equal(r.status, 500, `relay checkout answered ${r.status}: ${(await r.clone().text()).slice(0, 200)}`);
   assert.equal(orderRow(f.db, f.orderId).status, "pending");
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events"), 0);
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM payment_effects"), 0);

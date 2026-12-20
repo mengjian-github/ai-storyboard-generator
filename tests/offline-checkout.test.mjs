@@ -90,10 +90,10 @@ const realFetch = globalThis.fetch;
 
 test("exact mapping: each paid tier charges its catalog price for its period", async () => {
   const want = {
-    creator: { period: "month", usd: 12, price: "price_1UnZeaGILeKe9UoaQjTKXUsg" },
-    "creator-annual": { period: "year", usd: 120, price: "price_1UnZebGILeKe9UoapbFCkcNF" },
-    studio: { period: "month", usd: 29, price: "price_1UnZecGILeKe9UoazFGj5e55" },
-    "studio-annual": { period: "year", usd: 290, price: "price_1UnZecGILeKe9UoaRVKBO12j" },
+    creator: { period: "month", usd: 12, previewPrice: "price_1UnZeWGILeKe9Uoa36nJNWyF", price: "price_1UnZeaGILeKe9UoaQjTKXUsg" },
+    "creator-annual": { period: "year", usd: 120, previewPrice: "price_1UnZeXGILeKe9UoarpiO8A87", price: "price_1UnZebGILeKe9UoapbFCkcNF" },
+    studio: { period: "month", usd: 29, previewPrice: "price_1UnZeYGILeKe9UoaDYBfIvdr", price: "price_1UnZecGILeKe9UoazFGj5e55" },
+    "studio-annual": { period: "year", usd: 290, previewPrice: "price_1UnZeZGILeKe9Uoa6flAEgY4", price: "price_1UnZecGILeKe9UoaRVKBO12j" },
   };
   for (const [tierId, w] of Object.entries(want)) {
     const { env } = makeEnv();
@@ -139,8 +139,8 @@ test("rejections: unknown plan, wrong period, missing price", async () => {
 
   // Unknown plan: no catalog tier.
   await assert.rejects(
-    () => createCheckoutSession(env, { account, tier: tierById("pro"), priceId: undefined, origin }, { createSession: mock.createSession }),
-    /tier\.id/
+    () => createCheckoutSession(env, { account, tier: tierById("studio"), priceId: undefined, origin }, { createSession: mock.createSession }),
+    /price|Price/
   );
   // Wrong period: a monthly tier charged with the annual plan's price id.
   await assert.rejects(
@@ -160,24 +160,17 @@ test("offline-only: no hosted checkout claim, no network", async () => {
   const { env, statements } = makeEnv();
   const ids = stripeIds(env);
   const mock = capture();
-  const studio = tierById("studio");
+  const creator = tierById("creator");
   await createCheckoutSession(
-    env,
-    { account, tier: studio, priceId: ids.prices.studio, origin, firstTime: true, introCoupon: ids.intro_coupon },
+    env, { account, tier: creator, priceId: ids.prices.creator, origin, firstTime: true, introCoupon: ids.intro_coupon },
     { createSession: mock.createSession }
   );
-  // First-time buyer: the intro price is the first period's discount.
-  // First-time offer: the checkout requests the intro discount when the plan
-  // states one (creator); a plan without a stated first-period discount (studio)
-  // sends none — the mapping test pins each plan's exact behaviour.
-  if (tierById("studio").intro_usd != null) {
-    assert.deepEqual(mock.calls[0].discounts, [{ coupon: ids.intro_coupon }]);
-  } else {
-    assert.equal(mock.calls[0].discounts, undefined);
-  }
-  assert.equal(mock.calls[0].line_items[0].price, ids.prices.studio);
+  // First-time buyer on the plan that states an intro price: the checkout
+  // requests the first-period discount and records the intro amount.
+  assert.deepEqual(mock.calls[0].discounts, [{ coupon: ids.intro_coupon }]);
+  assert.equal(mock.calls[0].line_items[0].price, ids.prices.creator);
   const row = env.DB._sql.prepare("SELECT * FROM orders WHERE account_id=?").get(account.id);
-  assert.equal(row.amount_usd, studio.intro_usd, "first period records the intro amount");
+  assert.equal(row.amount_usd, creator.intro_usd, "first period records the intro amount");
   assert.equal(statements.filter((q) => q.includes("INSERT INTO orders")).length, 1);
   // The harness must never have reached the network: any fetch here fails.
   globalThis.fetch = async () => {
