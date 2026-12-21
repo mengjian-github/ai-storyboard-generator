@@ -357,6 +357,15 @@ export async function handleApi(request, env) {
         // The relay credential is checked first — signature and freshness are
         // unchanged — and only then does the destination matter: a forged or
         // stale signature never sees a project or host verdict.
+        // The relay credential is never the provider's: a request signed with
+        // one of this site's Stripe webhook secrets is refused on this route
+        // (503, the same answer as a disabled relay) and never reaches the
+        // destination checks or the probe answer.
+        for (const providerSecret of [env.PAYMENT_WEBHOOK_SECRET, env.PAYMENT_LIVE_WEBHOOK_SECRET, env.PAYMENT_TEST_WEBHOOK_SECRET]) {
+          if (providerSecret && await stripeSignatureValid(payload, signature, providerSecret)) {
+            return json({ error: "relay_disabled" }, 503);
+          }
+        }
         verified = await verifyRelay(payload, signature, env);
         if (!verified.ok) return json({ error: verified.error }, verified.status);
         // Authenticated: the signed body must name this configured project and
@@ -390,6 +399,11 @@ export async function handleApi(request, env) {
       // hostname — the checks above. The header carries that verified
       // hostname, never a value from the (unverified) body or request.
       if (event?.type === "shipsite.relay.probe") {
+        // Only the authenticated relay whose signed body named this exact
+        // project and this verified host answers a probe. The direct webhook
+        // is not the relay's destination: a probe sent there is refused with
+        // 400 before anything is written and without a relay receipt.
+        if (!relay || !relayVerifiedHost) return json({ error: "relay_probe_not_accepted" }, 400);
         return new Response(null, { status: 204, headers: { "X-Shipsite-Relay-Host": relayVerifiedHost } });
       }
       try {
