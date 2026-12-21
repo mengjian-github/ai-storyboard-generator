@@ -34,7 +34,7 @@ export default function StoryboardMakerPage({ route, content, config }: PageProp
         <HeroTool id="workspace" title={content.h1}>
           <StoryboardWorkspace mode="maker" t={t} toolId="maker" />
         </HeroTool>
-        <Section id="three-shot-reveal" title={reveal.title}>
+        <Section id="three-shot-example" title={reveal.title}>
           <p>{reveal.intro}</p>
           <Cards>
             {reveal.frames.map((item, i) => (
@@ -47,8 +47,9 @@ export default function StoryboardMakerPage({ route, content, config }: PageProp
           </Cards>
           <p>{reveal.preview}</p>
         </Section>
-        <PageSections content={content} faqTitle={t.faq} />
-        <Closing id="back" title={t.backToTool} line={inline(content.heroText)} action={<a className="ss-primary ss-closing-link" href="#workspace">{t.addShot}</a>} />
+        {/* The page's earlier section names stay as jump targets: the board, the handoff files and the plans note now sit on these sections. */}
+        <PageSections content={content} faqTitle={t.faq} anchorAliases={{ "blank-cards": "image-board", "export-files": "handoff-check", faq: "plans" }} />
+        <Closing id="return-to-workspace" title={t.backToTool} line={inline(content.heroText)} action={<a className="ss-primary ss-closing-link" href="#workspace">{t.addShot}</a>} />
       </main>
       <SiteFooter config={config} />
     </>
