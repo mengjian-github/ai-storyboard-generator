@@ -86,6 +86,68 @@
       ]
     },
     {
+      "id": "treatment-example",
+      "title": "A treatment with no scene headings",
+      "body": "This script to storyboard AI also takes plain prose: with no scene headings to find, its local rules read each paragraph as one beat, so a storyboard from a treatment comes out as numbered shot cards with their source lines."
+    },
+    {
+      "id": "treatment-merged",
+      "title": "Which paragraphs merge and which split",
+      "body": "The cards above show exactly how the paragraphs of that treatment were grouped.",
+      "steps": [
+        {
+          "title": "Sentences in one paragraph stay together",
+          "body": "The second paragraph holds two sentences about the clock and the bag, and they stay on one card because nothing separates them."
+        },
+        {
+          "title": "A blank line starts a new card",
+          "body": "The gap between the platform paragraph and the clock paragraph is what makes two cards; delete it and the two beats become one longer shot."
+        },
+        {
+          "title": "No scene label appears",
+          "body": "None of these cards carries a scene name, because the treatment text has no heading for the rules to read."
+        }
+      ]
+    },
+    {
+      "id": "treatment-rewrite",
+      "title": "How to rewrite paragraphs for a cleaner breakdown",
+      "body": "When a card is too busy, it is usually quicker to turn a script into a storyboard by reshaping the paragraphs than to repair each card afterwards.",
+      "steps": [
+        {
+          "title": "One visible action per paragraph",
+          "body": "Give each paragraph a single thing the camera can see, such as Mara turning the bag, and leave what she feels out of it."
+        },
+        {
+          "title": "Use blank lines as your cuts",
+          "body": "Put a blank line wherever you want a new shot; two actions that need different frames belong in two paragraphs."
+        },
+        {
+          "title": "Add a heading when the location really changes",
+          "body": "If the scene moves from the platform into the carriage and that change matters, add an `INT.` or `EXT.` heading on its own line so the card gets a scene label."
+        }
+      ]
+    },
+    {
+      "id": "treatment-check",
+      "title": "Three things to check before exporting the shot list",
+      "body": "Run these three checks on the cards before you send the shot list to anyone.",
+      "steps": [
+        {
+          "title": "The source line range on each card",
+          "body": "Each card links back to the line or lines it came from; open the link and confirm the text above the card matches the beat you intended."
+        },
+        {
+          "title": "Which image carries a two-sentence paragraph",
+          "body": "A paragraph with two sentences stays on one card, so decide which of the two actions that single image has to show."
+        },
+        {
+          "title": "The camera and duration you changed by hand",
+          "body": "The starting camera and duration are estimates; check any you edited and make sure the number of seconds still fits the action."
+        }
+      ]
+    },
+    {
       "id": "plans",
       "title": "Cloud shot images",
       "body": "Cloud AI shot images are paid only, with no free trial or credits. Each sends your input to the site's server with your consent; if this month's allowance is used, continue with the free workspace or [compare paid plans](/pricing/).",

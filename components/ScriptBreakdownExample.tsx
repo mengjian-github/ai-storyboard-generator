@@ -14,7 +14,7 @@ Ivo pockets the key.
 EXT. STATION - DAWN
 Ivo tests the key in a red door.`;
 
-function sourceLabel(start: number, end: number) {
+export function sourceLabel(start: number, end: number) {
   return start === end ? `Source line ${start}` : `Source lines ${start}–${end}`;
 }
 
