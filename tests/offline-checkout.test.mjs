@@ -15,7 +15,7 @@ const testsDir = dirname(fileURLToPath(import.meta.url));
 const bundled = await build({
   stdin: {
     contents:
-      "export {createCheckoutSession} from '../backend/checkout.mjs';export {tierById,stripeIds} from '../backend/plans.mjs';",
+      "export {createCheckoutSession} from '../backend/checkout.mjs';export {tierById,stripeIds} from '../backend/plans.mjs';export {default as cat} from '../backend/catalog.json';",
     resolveDir: testsDir,
     loader: "js",
   },
@@ -24,7 +24,7 @@ const bundled = await build({
   format: "esm",
   write: false,
 });
-const { createCheckoutSession, tierById, stripeIds } = await import(
+const { createCheckoutSession, tierById, stripeIds, cat } = await import(
   "data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64")
 );
 
@@ -107,9 +107,11 @@ test("exact mapping: each paid tier charges its catalog price for its period", a
     );
     assert.equal(mock.calls.length, 1, `${tierId}: exactly one provider request`);
     const p = mock.calls[0];
-    // Exact mapping: the catalog price for that tier and period, no discount,
-    // amount recorded on the order equals the tier's price.
-    assert.equal(p.line_items[0].price, w.price, `${tierId}: price id`);
+    // Exact mapping: the environment's catalog price for that tier and
+    // period (this harness runs preview), no discount, amount recorded on
+    // the order equals the tier's price.
+    const expectedPrice = env.SHIPSITE_ENVIRONMENT === "production" ? w.price : w.previewPrice;
+    assert.equal(p.line_items[0].price, expectedPrice, `${tierId}: price id`);
     assert.equal(p.mode, "subscription");
     assert.equal(p.metadata.shipsite_tier_id, tierId);
     assert.equal(p.metadata.shipsite_project_id, "prj_b34ea8c6-357");
@@ -119,14 +121,15 @@ test("exact mapping: each paid tier charges its catalog price for its period", a
     const row = env.DB._sql.prepare("SELECT * FROM orders WHERE id=?").get(orderId);
     assert.equal(row.amount_usd, w.usd, `${tierId}: order amount is the catalog amount`);
     assert.equal(row.tier, tierId);
-    assert.equal(row.price_id, w.price);
+    assert.equal(row.price_id, expectedPrice);
     assert.equal(row.status, "pending");
     // Catalog contract: period and amount match the pricing contract.
     assert.equal(tier.period, w.period, `${tierId}: period`);
     assert.equal(tier.usd, w.usd, `${tierId}: catalog amount`);
+    assert.match(String(ids.prices[tierId]), /^price_/, `${tierId}: configured price id`);
     assert.equal(
       ids.prices[tierId],
-      { preview: w.previewPrice ?? w.price, production: w.price }[env.SHIPSITE_ENVIRONMENT],
+      cat.environments[env.SHIPSITE_ENVIRONMENT]?.prices?.[tierId],
       `${tierId}: price id for ${env.SHIPSITE_ENVIRONMENT} mode`
     );
   }
@@ -137,9 +140,9 @@ test("rejections: unknown plan, wrong period, missing price", async () => {
   const ids = stripeIds(env);
   const mock = capture();
 
-  // Unknown plan: no catalog tier.
+  // Unknown plan: no catalog tier of that name is a configured plan.
   await assert.rejects(
-    () => createCheckoutSession(env, { account, tier: tierById("studio"), priceId: undefined, origin }, { createSession: mock.createSession }),
+    () => createCheckoutSession(env, { account, tier: tierById("no-such-plan"), priceId: undefined, origin }, { createSession: mock.createSession }),
     /price|Price/
   );
   // Wrong period: a monthly tier charged with the annual plan's price id.

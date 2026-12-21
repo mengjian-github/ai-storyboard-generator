@@ -28,7 +28,7 @@ const testsDir = dirname(fileURLToPath(import.meta.url));
 
 const bundled = await build({
   stdin: {
-    contents: "export {handleApi} from '../backend/api.mjs';export {createCheckoutSession} from '../backend/checkout.mjs';export {tierById,stripeIds} from '../backend/plans.mjs';export {CART} from '../backend/catalog.json';",
+    contents: "export {handleApi} from '../backend/api.mjs';export {createCheckoutSession} from '../backend/checkout.mjs';export {tierById,stripeIds} from '../backend/plans.mjs';export {default as CART} from '../backend/catalog.json';",
     resolveDir: testsDir, loader: "js",
   },
   bundle: true, platform: "node", format: "esm", write: false,
@@ -76,7 +76,11 @@ async function fixture() {
   const env = {
     DB: db, SHIPSITE_PROJECT_ID: project, SHIPSITE_ENVIRONMENT: "production",
     PAYMENT_SECRET_KEY: "sk_live_fixture_0123456789abcdef", OWNER_RELAY_SECRET: relaySecret,
-    PAYMENT_WEBHOOK_SECRET: directSecret, NEXT_PUBLIC_SITE_URL: "https://" + host,
+    PAYMENT_WEBHOOK_SECRET: directSecret,
+    // The relay refuses a secret equal to either Stripe webhook secret; the
+    // direct secret is wired here so the fixture's 503 case proves it.
+    PAYMENT_LIVE_WEBHOOK_SECRET: directSecret,
+    NEXT_PUBLIC_SITE_URL: "https://" + host,
     ANALYTICS_MODE: "session",
   };
   db._sql.prepare("INSERT INTO accounts (id,email,name,created_at,stripe_customer_id) VALUES ('acc1','buyer@example.com','Buyer',?,'cus_1')")
@@ -135,7 +139,9 @@ async function fixture() {
     ? { project, host }
     : {});
   const post = (path, body, secret = relaySecret, t = nowSec, hostname = host, headers = {}) => {
-    const payload = JSON.stringify({ ...body, ...relayDestination(body) });
+    // Destination defaults first, then the caller's body: the wrong-host and
+    // wrong-project cases must keep their explicit override.
+    const payload = JSON.stringify({ ...relayDestination(body), ...body });
     return handleApi(new Request(`https://${hostname}${path}`, {
       method: "POST", headers: { "Stripe-Signature": sign(secret, payload, t), "Content-Type": "application/json", ...headers }, body: payload,
     }), env);

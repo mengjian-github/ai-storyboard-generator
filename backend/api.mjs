@@ -343,6 +343,10 @@ export async function handleApi(request, env) {
     if (path === "/api/pay/relay" || path === "/api/pay/webhook") {
       if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
       const relay = path === "/api/pay/relay";
+      // The verified destination hostname, set only after the signed body
+      // names this exact configured project and this host. The 204 answer
+      // reports it; nothing unverified is ever echoed.
+      let relayVerifiedHost = "";
       const payload = await request.text();
       const signature = request.headers.get("Stripe-Signature");
       // Verified signature: a probe may only reach us with the exact signature
@@ -362,11 +366,19 @@ export async function handleApi(request, env) {
         let signedBody = null;
         try { signedBody = JSON.parse(payload); } catch { signedBody = null; }
         const verifiedHost = productionHostname(env) || PRODUCTION_HOSTNAME;
-        const bodyProject = typeof signedBody?.project === "string" ? signedBody.project : "";
-        const bodyHost = typeof signedBody?.host === "string" ? signedBody.host : "";
-        if (project !== PRODUCTION_PROJECT || bodyProject !== project ||
-            bodyHost !== verifiedHost || bodyHost !== url.hostname) {
-          return json({ error: "wrong_destination" }, 403);
+        // Destination check: only for this site's own relay probe messages.
+        // Forwarded provider events keep their legacy handling below.
+        if (typeof signedBody?.type === "string" && signedBody.type.startsWith("shipsite.relay.")) {
+          const bodyProject = typeof signedBody?.project === "string" ? signedBody.project : "";
+          const bodyHost = typeof signedBody?.host === "string" ? signedBody.host : "";
+          if (project !== PRODUCTION_PROJECT || bodyProject !== project ||
+              bodyHost !== verifiedHost || bodyHost !== url.hostname) {
+            // The request's own host is part of the destination: a signed
+            // probe addressed anywhere but this site's production hostname is
+            // refused before the body's claims are believed.
+            return json({ error: "wrong_destination" }, 403);
+          }
+          relayVerifiedHost = verifiedHost;
         }
       } else if (!(await stripeSignatureValid(payload, signature, env.PAYMENT_WEBHOOK_SECRET))) {
         return json({ error: "invalid_signature" }, 400);
@@ -375,10 +387,10 @@ export async function handleApi(request, env) {
       try { event = JSON.parse(payload); } catch { return json({ error: "invalid_json" }, 400); }
       // A probe answers only for the authenticated relay whose signed body
       // named this exact configured project and the verified production
-      // hostname — the checks above. The header carries the request host (now
-      // known to be that verified hostname), never a value from the body.
+      // hostname — the checks above. The header carries that verified
+      // hostname, never a value from the (unverified) body or request.
       if (event?.type === "shipsite.relay.probe") {
-        return new Response(null, { status: 204, headers: { "X-Shipsite-Relay-Host": url.hostname } });
+        return new Response(null, { status: 204, headers: { "X-Shipsite-Relay-Host": relayVerifiedHost } });
       }
       try {
         const result = await processStripeEvent(env, event, { relay });
@@ -493,6 +505,7 @@ export async function handleApi(request, env) {
   } catch (error) {
     const code = error?.code;
     if (code === "payment_keys_missing") return json({ error: "payment_keys_missing" }, 503);
+    if (code === "checkout_invalid") return json({ error: String(error.message).slice(0, 200) }, 400);
     if (error?.status && error.status < 500) return json({ error: "provider_error", message: String(error.message).slice(0, 200) }, 502);
     if (error?.status && error.status >= 500) return json({ error: error.message }, error.status);
     return json({ error: "server_error" }, 500);

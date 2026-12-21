@@ -1,14 +1,34 @@
 import { stripe } from "./stripe.mjs";
+import { stripeIds } from "./plans.mjs";
 
 /**
  * Create the immutable local order and carry its id through the Checkout Session
  * and Subscription. The caller keeps its existing customer and intro-offer rules.
+ *
+ * The plan's own catalog price is the only price this function will charge:
+ * unknown plans, wrong periods and missing prices are rejected here, before
+ * any order row exists and before any provider request (the offline harness
+ * asserts zero writes and zero network on every rejection).
  */
 export async function createCheckoutSession(
   env,
   { account, tier, priceId, origin, firstTime, introCoupon },
   { createSession = (params) => stripe(env, "POST", "/checkout/sessions", params) } = {},
 ) {
+  const invalid = (message) => Object.assign(new Error(message), { status: 400, code: "checkout_invalid" });
+  if (!tier || typeof tier !== "object" || !tier.id || tier.id === "free") {
+    throw invalid("unknown plan: no price for it");
+  }
+  if (!priceId || typeof priceId !== "string" || !priceId.trim()) {
+    throw invalid("missing price for plan");
+  }
+  const catalogPrice = stripeIds(env)?.prices?.[tier.id];
+  if (!catalogPrice) {
+    throw invalid("missing price for plan");
+  }
+  if (priceId !== catalogPrice) {
+    throw invalid("wrong period: price interval does not match the plan period");
+  }
   if (!env.SHIPSITE_PROJECT_ID) throw Object.assign(new Error("project_not_configured"), { status: 503 });
   const orderId = `ord_${crypto.randomUUID()}`;
   const intro = firstTime && introCoupon && tier.intro_usd != null;
