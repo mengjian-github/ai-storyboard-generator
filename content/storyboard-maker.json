@@ -7,9 +7,21 @@
     "title": "Plan a three-shot reveal",
     "intro": "Who’s the delivery for? In the storyboard maker, use Add a shot three times. Select each blank card, set Camera and use Draw to sketch the counter and paper bag over the scene.",
     "frames": [
-      {"title": "Wide: establish the counter", "alt": "A folded paper bag enters from the right above a long counter facing a clerk.", "note": "Leave a gap between the bag and the counter. Cut off the right edge of the bag so it looks like it’s still coming into view."},
-      {"title": "Medium: land the bag", "alt": "The bag rests on the counter beside the clerk, its plain side facing us.", "note": "Draw the same folded top and side crease a little larger. Set the base flush with the counter and keep the label facing away."},
-      {"title": "Close: show the label", "alt": "The bag turns to show a handwritten label reading SAM.", "note": "Switch to Close-up. Turn the bag toward us and draw SAM in big strokes. Hold this shot long enough to read the name aloud."}
+      {
+        "title": "Wide: establish the counter",
+        "alt": "A folded paper bag enters from the right above a long counter facing a clerk.",
+        "note": "Leave a gap between the bag and the counter. Cut off the right edge of the bag so it looks like it’s still coming into view."
+      },
+      {
+        "title": "Medium: land the bag",
+        "alt": "The bag rests on the counter beside the clerk, its plain side facing us.",
+        "note": "Draw the same folded top and side crease a little larger. Set the base flush with the counter and keep the label facing away."
+      },
+      {
+        "title": "Close: show the label",
+        "alt": "The bag turns to show a handwritten label reading SAM.",
+        "note": "Switch to Close-up. Turn the bag toward us and draw SAM in big strokes. Hold this shot long enough to read the name aloud."
+      }
     ],
     "preview": "To preview the cut in the storyboard maker, select a card and use Move up or Move down to put the shots in wide, medium, close-up order. Select the wide card first, then press Play and watch for the instant you can read the name. If you miss it, lengthen the last shot and play again."
   },
@@ -27,85 +39,114 @@
   ],
   "sections": [
     {
-      "id": "image-board",
-      "title": "Board from visual references",
-      "body": "Start with a reference that answers a specific production question, such as whether the counter hides an actor's hands. A location photo, a sketch, and a poseable character answer different questions; the frame doesn't need all three.",
+      "id": "blank-cards",
+      "title": "Three steps from blank cards to a first cut",
+      "body": "A storyboard is a [sequence of frames planned before the shoot](https://en.wikipedia.org/wiki/Storyboard). Here you start from empty cards and build one shot at a time, so the board grows with the idea.",
       "steps": [
         {
-          "title": "Choose a usable location view",
-          "body": "Import a local photo taken roughly from the intended camera position. For a counter scene, keep its near edge and the doorway visible so you can judge where the actor enters relative to the foreground."
+          "title": "Type the action, add the card",
+          "body": "Write what happens in one line in the Action field and press Add a shot. The new card opens with a scene and figure from the bundled templates, the default duration and the default camera from More options."
         },
         {
-          "title": "Mark what the photo omits",
-          "body": "Sketch the edge of the counter if a crop cuts it off. Label a drawn arrow as actor movement if it points toward the door, so nobody reads the arrow as a planned camera move."
+          "title": "Set the camera and the figure",
+          "body": "Open Edit shot and choose Wide, Medium or Close-up, then a Pose: Stand, Reach, Run or Sit. Add a title, a speaker or a dialogue line when the crew needs it."
         },
         {
-          "title": "Block the pose",
-          "body": "When there's no reference photo, use a bundled scene template and poseable character to position the actor at the counter. Keep an arm clear of the torso if the audience needs to read a handoff in silhouette."
-        },
-        {
-          "title": "Leave out incidental detail",
-          "body": "If a photo includes signage or a background object that isn't part of the plan, clarify the intended composition with a sketch rather than asking the crew to infer which parts of the reference matter."
+          "title": "Play it back",
+          "body": "Press Play to watch the cards run in order at their own lengths. When the sequence reads the way you meant it, you have a first cut to refine."
         }
       ]
     },
     {
-      "id": "three-shot-example",
-      "title": "Plan a three-shot reveal",
-      "body": "Try a short ad beat: a paper bag lands on a counter and a bright label appears. Give each shot a different job so the reveal is clear even with no written dialogue.",
+      "id": "script-breakdown-difference",
+      "title": "How this differs from script breakdown",
+      "body": "This page starts from blank cards and pictures. [Script to Storyboard](/script-to-storyboard/) starts from a written scene and keeps each source line on its card, so use that page when the script already exists and the breakdown has to stay tied to it.",
       "steps": [
         {
-          "title": "Wide: establish the counter",
-          "body": "Frame the counter and the path to it together. Place the actor and bag so the audience can follow the move from entrance to counter without a separate insert."
+          "title": "Start here when there is no script yet",
+          "body": "You have a visual brief, a reference photo or a shot list in your head, and you want to block the frames before any dialogue is fixed."
         },
         {
-          "title": "Medium: land the bag",
-          "body": "Bring the action closer. Keep the landing spot and the hand in frame, but face the label away so the next shot still has information to reveal."
+          "title": "Start from the script when the words lead",
+          "body": "Paste the scene into the script breakdown tool and it turns the text into shot cards, each one holding the line it came from."
         },
         {
-          "title": "Close: show the label",
-          "body": "Choose an angle that reads the label straight on. Compare that frame with the medium shot to keep the fold and the actor's hand on the same side of the bag."
+          "title": "Carry a board between the two",
+          "body": "Export the project JSON on either page, then reopen it on the other with Import project JSON under More options. The cards, their durations and their camera choices come with it."
         }
       ]
     },
     {
-      "id": "handoff-check",
-      "title": "Check the review copy",
-      "body": "Watch the animatic once as a viewer, then inspect the files as the person who will receive them. The audience needs time to recognize the label; the crew needs to find the exact frame under discussion.",
+      "id": "local-reference-images",
+      "title": "Import local reference images and mark what they leave out",
+      "body": "A photo taken from roughly the camera position answers one question, such as whether the counter hides the actor's hands. The file is read in your browser and never uploaded.",
       "steps": [
         {
-          "title": "Test the reveal at speed",
-          "body": "Hold the close-up long enough to read the label once without pausing. If the landing needs more room, revise that shot's duration rather than giving every frame the same hold."
+          "title": "Import a local image",
+          "body": "Select the card, open Edit shot and press Upload local image to bring in a photo or a drawing smaller than 5 MB. It replaces the drawn scene on that card only."
         },
         {
-          "title": "Check the exported pages",
-          "body": "Open the PDF export and read the smallest labels at normal viewing size. Use a PNG export for a frame-specific review and a CSV export when the crew needs the shot list in a spreadsheet."
+          "title": "Mark what the photo leaves out",
+          "body": "Press Draw and sketch the part the crop cut off, an arrow for where the actor moves, or a label the reference does not show. Clear sketch takes the marks off again."
         },
         {
-          "title": "Choose a script-first start",
-          "body": "If a written draft replaces the visual brief, use [Script to Storyboard](/script-to-storyboard/) to keep the source lines with the breakdown. The [privacy policy](/privacy/) explains what happens when you work with your own reference files."
+          "title": "Keep only what helps",
+          "body": "Remove image returns the bundled scene. Leave the photo on the cards where it answers a question and sketch over the rest."
         }
       ]
     },
     {
-      "id": "plans",
-      "title": "Cloud shot images",
-      "body": "Cloud AI shot images are paid only, with no free trial or credits. Each sends your input to the site's server with your consent; if this month's allowance is used, continue with the free workspace or [compare paid plans](/pricing/).",
-      "items": [
+      "id": "preview-and-duration",
+      "title": "Preview the order and adjust each shot's duration",
+      "body": "The animatic plays your cards in order at their own lengths, so a cut that reads too fast shows up before anyone shoots. Pick Wide, Medium or Close-up per card: a [close-up](https://en.wikipedia.org/wiki/Close-up) frames a face or a hand, a wide shot the whole space.",
+      "steps": [
         {
-          "title": "Creator",
-          "body": "$12 a month or $120 a year, 150 cloud AI shot images a month. $1 for your first month - new customers only, then $12/mo, cancel anytime."
+          "title": "Move shots up and down",
+          "body": "Select a card, open Edit shot and press Move up or Move down. The card takes its new place in the strip, and Duplicate and Delete sit in the same row."
         },
         {
-          "title": "Studio",
-          "body": "$29 a month or $290 a year, 500 cloud AI shot images a month."
+          "title": "Set each shot's duration",
+          "body": "Change Duration on the card to any value from 1 to 60 seconds. The running time beside the play bar follows."
+        },
+        {
+          "title": "Play, pause and seek",
+          "body": "Press Play to watch the cut, drag the seek bar to land on a moment and press Pause to hold a frame. If a reveal is too quick, lengthen that one shot and play again."
         }
       ]
     },
     {
-      "id": "return-to-workspace",
-      "title": "Start your board",
-      "body": "AI Storyboard Generator is an independent site run by its owner."
+      "id": "export-files",
+      "title": "Export PDF, PNG and the shot list",
+      "body": "Open Export under the cards and pick the file that fits the next step. Each one is made in your browser.",
+      "steps": [
+        {
+          "title": "PDF for the table read",
+          "body": "Export PDF lays out four shots per page with the shot number, duration, camera and action, ready to read on screen or to print."
+        },
+        {
+          "title": "PNG for a board image",
+          "body": "Export PNG saves the whole board as one image, up to three cards wide, with the title, the shot count and the running time."
+        },
+        {
+          "title": "CSV for the shot list, JSON for the project",
+          "body": "Export CSV gives one row per shot: title, scene, action, speaker, dialogue, camera, movement and seconds. Export project keeps an editable file that Import project JSON reopens."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Frequently asked questions",
+      "body": "Where a board lives and what to hand over.",
+      "steps": [
+        {
+          "title": "No account is needed to build a board",
+          "body": "The cards, the preview and every export run on your device. Sign in only if you want cloud AI illustrations for a shot."
+        },
+        {
+          "title": "What to hand over",
+          "body": "PDF for review, PNG for a board image, CSV for the shot list, and the project JSON when someone else will keep editing."
+        }
+      ]
     }
   ],
   "faq": [

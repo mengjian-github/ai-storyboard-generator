@@ -15,8 +15,12 @@ function Table({ table }: { table: NonNullable<PageSection["table"]> }) {
   );
 }
 
-/** Renders a page's approved sections in their stored order, then its FAQ. */
+/** Renders a page's approved sections in their stored order, then its FAQ.
+ *  A page whose own sections end with an FAQ section (id "faq") gets the
+ *  entries inside that section, so the heading is printed once. */
 export function PageSections({ compact, content, faqTitle, reading, sectionExtras }: { compact?: boolean; content: PageContent; faqTitle: string; reading?: boolean; sectionExtras?: Record<string, ReactNode> }) {
+  const faq = content.faq?.length ? content.faq.map((f) => ({ question: f.question, answer: inline(f.answer) })) : null;
+  const ownsFaq = !!faq && content.sections.some((s) => s.id === "faq");
   return (
     <>
       {content.sections.map((s) => (
@@ -34,11 +38,12 @@ export function PageSections({ compact, content, faqTitle, reading, sectionExtra
           })}
           {s.table ? <Table table={s.table} /> : null}
           {s.image ? <figure className="ss-figure"><img src={s.image.src} alt={s.image.alt} loading="lazy" />{s.image.caption ? <figcaption>{s.image.caption}</figcaption> : null}</figure> : null}
+          {faq && s.id === "faq" ? <Faq items={faq} /> : null}
         </Section>
       ))}
-      {content.faq?.length ? (
+      {faq && !ownsFaq ? (
         <Section id="faq" title={faqTitle}>
-          <Faq items={content.faq.map((f) => ({ question: f.question, answer: inline(f.answer) }))} />
+          <Faq items={faq} />
         </Section>
       ) : null}
     </>
