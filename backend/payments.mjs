@@ -118,6 +118,15 @@ function envStatement(sql, binds) {
   return { sql, binds };
 }
 
+// Server event writers take the version from the validated environment only
+// (owner-accounts.md, Events): a browser's claim is never trusted, and with no
+// configured version the field is omitted rather than guessed.
+function withEventVersion(env, props) {
+  const v = typeof env?.SHIPSITE_EVENT_VERSION === "string" ? env.SHIPSITE_EVENT_VERSION.trim() : "";
+  if (!/^ver_[a-zA-Z0-9_.-]{1,124}$/.test(v)) return props;
+  return { ...props, site_version_id: v };
+}
+
 async function commitEvent(env, event, { orderId = null, updates = [], effects = [] } = {}) {
   const statements = [envStatement(
     "INSERT INTO payment_effects (id,event_id,order_id,created_at) VALUES (?1,?2,?3,?4) ON CONFLICT(id) DO NOTHING",
@@ -137,7 +146,7 @@ async function commitEvent(env, event, { orderId = null, updates = [], effects =
        SELECT ?1,?2,'/api/pay/webhook',?3,?4,NULL
        WHERE EXISTS (SELECT 1 FROM payment_effects pe WHERE pe.id=?5 AND pe.event_id=?6)
        ON CONFLICT(id) DO NOTHING`,
-      [`${effect.name}:${effect.id}`, effect.name, JSON.stringify(effect.props), now(), effect.id, event.id],
+      [`${effect.name}:${effect.id}`, effect.name, JSON.stringify(withEventVersion(env, effect.props)), now(), effect.id, event.id],
     ));
   }
   statements.push(envStatement(

@@ -60,8 +60,12 @@ const CRAWLER = /bot\b|bots\b|crawl|spider|slurp|curl\/|wget|python-requests|pyt
 async function recordEvent(env, name, props, path = "/api/") {
   if (!env.DB) return;
   try {
+    // Server-written events name the version from the environment only (owner-accounts.md, Events): a browser
+    // claim never reaches this writer, and with no configured version the field is omitted rather than guessed.
+    const version = typeof env.SHIPSITE_EVENT_VERSION === "string" && /^ver_[a-zA-Z0-9_.-]{1,124}$/.test(env.SHIPSITE_EVENT_VERSION) ? env.SHIPSITE_EVENT_VERSION : "";
+    const body = version ? { ...props, site_version_id: version } : props;
     await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)")
-      .bind(randomId(), name, path, JSON.stringify(props), new Date().toISOString()).run();
+      .bind(randomId(), name, path, JSON.stringify(body), new Date().toISOString()).run();
   } catch {}
 }
 
@@ -416,6 +420,9 @@ export async function handleApi(request, env) {
       }
       // page_view's first-page flag: how the owner's visit count is measured (owner-accounts.md, Events).
       if (data.props?.entrance === true) props.entrance = true;
+      // A browser's version claim is never stored. The written version comes only from this
+      // Worker's validated SHIPSITE_EVENT_VERSION (owner-accounts.md, Events), applied after
+      // the INSERT below; with no configured version the field is omitted rather than guessed.
       const route = ['/', '/script-to-storyboard/', '/storyboard-maker/', '/pricing/', '/contact/', '/privacy/', '/cookies/', '/terms/', '/refund/'].find(r => r === data.path);
       // purchase, refund, checkout_started, checkout_completed, checkout_error, checkout_expired,
       // payment_failed and first_paid_use are written only by this Worker (webhooks and the checkout
@@ -431,9 +438,20 @@ export async function handleApi(request, env) {
       if (dnt || (sessionMode && !sid)) return json({ ok: true, stored: false });
       // QA's own harness marks its rows (owner-accounts.md, Events): probe rows stay for QA to read.
       if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit") || data.props?.probe === 1 || data.props?.probe === true) props.probe = 1;
+      let eventId = "";
       if (env.DB) {
+        eventId = randomId();
         await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
-          .bind(randomId(), name, route, JSON.stringify(props), new Date().toISOString(), sid || null).run();
+          .bind(eventId, name, route, JSON.stringify(props), new Date().toISOString(), sid || null).run();
+        // Stamp the worker's validated version onto the row. The kit entrance flag already
+        // sits in props (kept in the platform's validated shape above), beside this version.
+        const eventVersion = typeof env.SHIPSITE_EVENT_VERSION === "string" && /^ver_[a-zA-Z0-9_.-]{1,124}$/.test(env.SHIPSITE_EVENT_VERSION.trim()) ? env.SHIPSITE_EVENT_VERSION.trim() : "";
+        if (eventVersion) {
+          try {
+            await env.DB.prepare("UPDATE shipsite_events SET props = json_set(props, '$.site_version_id', ?) WHERE id = ?")
+              .bind(eventVersion, eventId).run();
+          } catch { /* event is already recorded; the version is best-effort */ }
+        }
       }
       return json({ ok: true });
     }
