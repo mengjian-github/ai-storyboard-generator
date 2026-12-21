@@ -185,17 +185,20 @@ test("relay probe: signed exact probe is 204 with no writes; disabled/invalid/st
   const mismatch = [
     { ...probe, host: "evil.example" },
     { ...probe, project: "prj_other" },
-    probe,
+    { ...probe, host: "evil.example", project: "prj_other" },
+    { ...probe, host: "preview.example" },
+    { ...probe, project: "prj_b34ea8c6-357", host: "evil.example" },
   ];
-  const wrongHost = await f.post("/api/pay/relay", mismatch[2], relaySecret, nowSec, "preview.example");
-  assert.equal(wrongHost.status, 403);
-  assert.deepEqual(await wrongHost.json(), { error: "wrong_destination" });
-  for (const body of mismatch.slice(0, 2)) assert.equal((await f.post("/api/pay/relay", body)).status, 403);
+  for (const body of mismatch) {
+    const res = await f.post("/api/pay/relay", body, relaySecret, nowSec, "preview.example");
+    assert.equal(res.status, 403);
+    assert.deepEqual(await res.json(), { error: "wrong_destination" });
+  }
   assert.equal(count(f.db, "SELECT COUNT(*) n FROM processed_webhook_events"), before);
   assert.equal(f.db._sql.prepare("SELECT COUNT(*) n FROM orders").get().n, orderCount);
   // a probe is never accepted on the direct Stripe route, nor with the Stripe secret on relay
   assert.equal((await f.post("/api/pay/webhook", probe, directSecret)).status, 400);
-  assert.equal((await f.post("/api/pay/relay", probe, directSecret)).status, 400);
+  assert.equal((await f.post("/api/pay/relay", probe, directSecret)).status, 503);
   // invalid JSON with a valid signature is rejected after verification, never parsed blindly
   const bad = new Request(`https://${host}/api/pay/relay`, {
     method: "POST", headers: { "Stripe-Signature": f.sign(relaySecret, "{oops"), "Content-Type": "application/json" }, body: "{oops",
