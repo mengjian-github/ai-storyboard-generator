@@ -132,24 +132,17 @@
           "body": "Export CSV gives one row per shot: title, scene, action, speaker, dialogue, camera, movement and seconds. Export project keeps an editable file that Import project JSON reopens."
         }
       ]
-    },
-    {
-      "id": "faq",
-      "title": "Frequently asked questions",
-      "body": "Where a board lives and what to hand over.",
-      "steps": [
-        {
-          "title": "No account is needed to build a board",
-          "body": "The cards, the preview and every export run on your device. Sign in only if you want cloud AI illustrations for a shot."
-        },
-        {
-          "title": "What to hand over",
-          "body": "PDF for review, PNG for a board image, CSV for the shot list, and the project JSON when someone else will keep editing."
-        }
-      ]
     }
   ],
   "faq": [
+    {
+      "question": "No account is needed to build a board",
+      "answer": "The cards, the preview and every export run on your device. Sign in only if you want cloud AI illustrations for a shot."
+    },
+    {
+      "question": "What to hand over",
+      "answer": "PDF for review, PNG for a board image, CSV for the shot list, and the project JSON when someone else will keep editing."
+    },
     {
       "question": "What should I keep before clearing browser data?",
       "answer": "Export the editable project as JSON before clearing browser data. Local autosave belongs to the current browser, so keep the downloaded project file somewhere you can find it again."
@@ -168,6 +161,22 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "No account is needed to build a board",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The cards, the preview and every export run on your device. Sign in only if you want cloud AI illustrations for a shot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What to hand over",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "PDF for review, PNG for a board image, CSV for the shot list, and the project JSON when someone else will keep editing."
+            }
+          },
           {
             "@type": "Question",
             "name": "What should I keep before clearing browser data?",
