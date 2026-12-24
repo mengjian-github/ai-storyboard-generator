@@ -18,6 +18,14 @@ const redirect = (location, status = 302, headers = {}) => new Response(null, { 
 const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 const randomId = (n = 16) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha256 = async (text) => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
+const sameText = (a, b) => {
+  const x = new TextEncoder().encode(String(a));
+  const y = new TextEncoder().encode(String(b));
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+};
 const now = () => new Date().toISOString();
 const MONTH = 30 * 24 * 3600;
 
@@ -47,6 +55,52 @@ function keptPath(raw, origin) {
     }
     return target.pathname + target.search;
   } catch { return null; }
+}
+// ---- one Google sign-in attempt -------------------------------------------
+// The start route gives the browser a signed, host-only, HttpOnly proof that
+// carries the attempt's state, a digest of its nonce, the time it was issued
+// and where to return. It is signed with the site's own client secret, so the
+// callback can trust what it holds, refuse it once it is older than ten
+// minutes, and match the ID token's nonce to the request this same browser
+// started.
+const OAUTH_TTL_MS = 600 * 1000;
+async function oauthProof(env, state, nonceHash, issued, backEnc) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.GOOGLE_CLIENT_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signed = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${state}.${issued}.${nonceHash}.${backEnc}`));
+  return `${state}.${issued}.${nonceHash}.${backEnc}.${hex(new Uint8Array(signed))}`;
+}
+async function oauthAttempt(request, env) {
+  if (!env.GOOGLE_CLIENT_SECRET) return null;
+  const parts = (cookies(request).shipsite_oauth ?? "").split(".");
+  const signature = parts.pop() ?? "";
+  const [state, issued, nonceHash, ...rest] = parts;
+  const backEnc = rest.join(".");
+  if (!state || !nonceHash || !/^\d+$/.test(issued ?? "")) return null;
+  const age = Date.now() - Number(issued);
+  if (age < -5000 || age > OAUTH_TTL_MS) return null;
+  const expected = await oauthProof(env, state, nonceHash, issued, backEnc);
+  if (!sameText(signature, expected.slice(expected.lastIndexOf(".") + 1))) return null;
+  try { return { state, nonceHash, back: decodeURIComponent(backEnc) }; } catch { return null; }
+}
+function idTokenClaims(token) {
+  const parts = String(token ?? "").split(".");
+  if (parts.length !== 3) return null;
+  const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+  try {
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4)), (c) => c.charCodeAt(0))));
+  } catch { return null; }
+}
+// The checks Google asks for on an ID token that came straight from the token
+// endpoint over HTTPS with the client secret (signature validation is optional
+// on that channel): issuer, audience, expiry, and the nonce this attempt sent.
+// https://developers.google.com/identity/openid-connect/openid-connect#validatinganidtoken
+async function idTokenValid(claims, env, nonceHash) {
+  return Boolean(claims && typeof claims === "object")
+    && (claims.iss === "https://accounts.google.com" || claims.iss === "accounts.google.com")
+    && claims.aud === env.GOOGLE_CLIENT_ID
+    && typeof claims.exp === "number" && claims.exp * 1000 > Date.now()
+    && typeof claims.nonce === "string" && sameText(await sha256(claims.nonce), nonceHash)
+    && typeof claims.sub === "string" && claims.sub.length > 0;
 }
 const isBrowser = (request) => {
   const mode = request.headers.get("sec-fetch-mode");
@@ -151,28 +205,39 @@ export async function handleApi(request, env) {
     }
     if (path === "/api/auth/google/start" && method === "GET") {
       if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return redirect("/?signin=unavailable");
+      // The client is registered for the domain without "www.": a visitor who
+      // starts on www continues on the domain that receives the callback, so
+      // the proof cookie and the callback stay on one host.
+      if (url.hostname.startsWith("www.")) {
+        const canonical = new URL(url);
+        canonical.hostname = url.hostname.slice(4);
+        return redirect(canonical.href, 302);
+      }
       const back = keptPath(url.searchParams.get("returnTo") ?? url.searchParams.get("from") ?? "/", origin) ?? "/";
       const state = randomId();
+      const nonce = randomId();
+      const issued = String(Date.now());
+      const backEnc = encodeURIComponent(back);
       const params = new URLSearchParams({
         client_id: env.GOOGLE_CLIENT_ID,
         redirect_uri: `${origin}/api/auth/google/callback`,
         response_type: "code",
         scope: "openid email profile",
+        nonce,
         state,
         prompt: "select_account",
       });
       return redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`, 302, {
-        "Set-Cookie": cookie("shipsite_oauth", `${state}:${encodeURIComponent(back)}`, 600),
+        "Set-Cookie": cookie("shipsite_oauth", await oauthProof(env, state, await sha256(nonce), issued, backEnc), 600),
       });
     }
     if (path === "/api/auth/google/callback" && method === "GET") {
-      const jar = cookies(request);
-      const [state, back] = (jar.shipsite_oauth ?? "").split(":");
-      const target = keptPath(decodeURIComponent(back ?? "/"), origin) ?? "/";
       const clear = cookie("shipsite_oauth", "", 0);
-      if (!state || url.searchParams.get("state") !== state || url.searchParams.get("error")) {
+      const attempt = await oauthAttempt(request, env);
+      if (!attempt || !sameText(url.searchParams.get("state") ?? "", attempt.state) || url.searchParams.get("error")) {
         return redirect("/?signin=failed", 302, { "Set-Cookie": clear });
       }
+      const target = keptPath(attempt.back, origin) ?? "/";
       const code = url.searchParams.get("code");
       if (!code || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return redirect("/?signin=failed", 302, { "Set-Cookie": clear });
       const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -184,10 +249,12 @@ export async function handleApi(request, env) {
         }),
       });
       const tokens = await tokenRes.json().catch(() => ({}));
-      if (!tokenRes.ok || !tokens.access_token) return redirect("/?signin=failed", 302, { "Set-Cookie": clear });
+      const claims = idTokenClaims(tokens.id_token);
+      if (!tokenRes.ok || !tokens.access_token || !(await idTokenValid(claims, env, attempt.nonceHash))) return redirect("/?signin=failed", 302, { "Set-Cookie": clear });
       const profileRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${tokens.access_token}` } });
       const profile = await profileRes.json().catch(() => ({}));
-      if (!profileRes.ok || !profile.email) return redirect("/?signin=failed", 302, { "Set-Cookie": clear });
+      // The profile the access token describes must be the account the ID token names.
+      if (!profileRes.ok || !profile.email || profile.sub !== claims.sub) return redirect("/?signin=failed", 302, { "Set-Cookie": clear });
       if (!env.DB) return redirect("/?signin=unavailable", 302, { "Set-Cookie": clear });
       const email = String(profile.email).toLowerCase();
       let account = await env.DB.prepare("SELECT * FROM accounts WHERE email=?1").bind(email).first();
