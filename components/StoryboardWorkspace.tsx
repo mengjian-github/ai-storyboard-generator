@@ -8,6 +8,7 @@ import { artSvg } from "@/lib/shot-art";
 import { exportPng, exportPdf, exportCsv, exportJson, downloadBlob } from "@/lib/storyboard-export";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/shipsite-events";
+import { MeasurementChoice } from "@/components/site/MeasurementChoice";
 
 type Mode = "home" | "script" | "maker";
 type State = "idle" | "working" | "success" | "error";
@@ -152,6 +153,10 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
       if (state === "error") { setError(""); setExportFailure(false); }
       setStatus(formatMessage(t.exporting, { format: kind.toUpperCase() }));
       const blob = kind === "png" ? await exportPng(project) : kind === "pdf" ? await exportPdf(project) : kind === "csv" ? exportCsv(project) : exportJson(project);
+      // First-party "export": the kit reports a press of data-shipsite-export on submit,
+      // not the download that follows a successful render. Report the real export here,
+      // once, with the format the visitor asked for (owner-accounts.md, Events).
+      track("export", { tool: toolId, format: kind, bytes: blob.size });
       const ext = kind === "json" ? "json" : kind; downloadBlob(blob, `${(project.title || "storyboard").replace(/[^\w-]+/g, "-").toLowerCase()}.${ext}`);
       if (state === "error") setState("success");
       setStatus(t.exported); setTimeout(() => setStatus(current => current === t.exported ? "" : current), 2500);
@@ -248,6 +253,9 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
         </details>
         {!project?.shots.length && <div className="sb-playbar"><button type="button" disabled aria-describedby="play-help">{t.play}</button><span id="play-help">Create shot cards to play the animatic.</span></div>}
         <p className="sb-privacy">{t.privacyNote}</p>
+        {/* Session measurement is opt-in; this sits beside the tool it measures and never blocks it,
+            the tool's own actions or checkout. Allow, decline and withdrawal share one control. */}
+        <div className="sb-consent"><MeasurementChoice /></div>
       </div>}
       result={state === "working" ? (
         <div className="sb-working" role="status" aria-live="polite">

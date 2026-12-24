@@ -128,3 +128,39 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
 }
 
 @media(max-width:760px) and (max-height:600px){.sb-grid .sb-card{align-self:start;gap:6px}}
+
+/* Consent row styling for the session measurement opt-in (MeasurementChoice).
+   Small, quiet, and it never blocks the tool beside it. */
+.sb-consent { display: block; }
+.ss-consent {
+  border-top: 1px solid var(--color-line, #e6e6e9);
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text-muted, #5b5b66);
+  max-width: 46rem;
+}
+.ss-consent p { margin: 0 0 6px; }
+.ss-consent p:last-child { margin-bottom: 0; }
+.ss-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ss-consent-actions button,
+.ss-consent button {
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line, #c9c9d1);
+  background: var(--color-surface, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+.ss-consent-actions button:hover,
+.ss-consent button:hover { border-color: var(--color-text, #1b1b22); }
+.ss-consent[data-consent="yes"] button { font-weight: 600; }
