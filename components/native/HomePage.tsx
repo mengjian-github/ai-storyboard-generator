@@ -1,4 +1,3 @@
-import { MeasurementChoice } from "@/components/site/MeasurementChoice";
 import type { NativeRouteProps as PageProps } from "./registry";
 import { HeroTool, Closing, inline, Section } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -17,7 +16,6 @@ export default function HomePage({ route, content, config }: PageProps) {
         <HeroTool id="workspace" title={content.h1}>
           <StoryboardWorkspace mode="home" t={t} toolId="board" />
         </HeroTool>
-        <div className="ss-container"><MeasurementChoice /></div>
         <Section title="Check the sample shot by shot">
           <figure data-shipsite-proof="sample">
             <figcaption>Run this script above with the default settings. Compare each card’s framing and action with the original lines.</figcaption>

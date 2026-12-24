@@ -150,7 +150,7 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
   align-items: center;
 }
 .ss-consent-actions button,
-.ss-consent button {
+.sb-consent .ss-consent button {
   font: inherit;
   font-size: 0.8125rem;
   line-height: 1.2;
@@ -162,5 +162,26 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
   cursor: pointer;
 }
 .ss-consent-actions button:hover,
-.ss-consent button:hover { border-color: var(--color-text, #1b1b22); }
+.sb-consent .ss-consent button:hover { border-color: var(--color-text, #1b1b22); }
 .ss-consent[data-consent="yes"] button { font-weight: 600; }
+/* Quiet links: first-screen secondary actions beside the input (finding 2). */
+.sb-input-actions .quiet,
+.sb-more summary,
+.sb-consent button {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  min-height: 24px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sb-input-actions .quiet:hover,
+.sb-more summary:hover,
+.sb-consent button:hover {
+  color: var(--ink);
+}
