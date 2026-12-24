@@ -149,12 +149,14 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
   gap: 8px;
   align-items: center;
 }
+/* Consent buttons meet the 40px touch minimum (post-launch finding 1). */
 .ss-consent-actions button,
 .sb-consent .ss-consent button {
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.2;
-  padding: 6px 12px;
+  padding: 9px 16px;
+  min-height: 40px;
   border-radius: 6px;
   border: 1px solid var(--color-line, #c9c9d1);
   background: var(--color-surface, #fff);
@@ -166,8 +168,7 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
 .ss-consent[data-consent="yes"] button { font-weight: 600; }
 /* Quiet links: first-screen secondary actions beside the input (finding 2). */
 .sb-input-actions .quiet,
-.sb-more summary,
-.sb-consent button {
+.sb-more summary {
   appearance: none;
   background: none;
   border: 0;
@@ -181,7 +182,6 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
   text-underline-offset: 3px;
 }
 .sb-input-actions .quiet:hover,
-.sb-more summary:hover,
-.sb-consent button:hover {
+.sb-more summary:hover {
   color: var(--ink);
 }

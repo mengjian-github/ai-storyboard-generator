@@ -221,13 +221,12 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
         )}
         <div className="sb-input-actions">
           <PrimaryAction onClick={runPrimary} aria-disabled={!ready && mode !== "maker"} data-tool-run data-tool-primary data-jtbd-action={mode}>{primaryLabel}</PrimaryAction>
-          {!project && <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>}
         </div>
         {state === "error" && !exportFailure && error && <p role="alert">{error}</p>}
         <details className="sb-more">
           <summary>{t.moreOptions}</summary>
           {project && <button type="button" className="quiet" onClick={clearAll}>{t.startOver}</button>}
-          {project && <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>}
+          <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>
           <div className="sb-more-grid">
             <Field label={t.defaultDuration}><input type="number" min={1} max={30} value={defDuration} onChange={e => {setTunedDuration(true);setDefDuration(Math.max(1, Math.min(30, Number(e.target.value) || 3)))}} /></Field>
             <Field label={t.defaultCamera}><select value={defCamera} onChange={e => {setTunedCamera(true);setDefCamera(e.target.value as Camera)}}>{CAMERAS.map(c => <option key={c} value={c}>{t[c]}</option>)}</select></Field>
