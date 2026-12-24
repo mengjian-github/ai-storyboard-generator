@@ -128,9 +128,27 @@ async function sessionFor(request, env) {
   if (!env.DB) return null;
   const token = cookies(request).shipsite_session;
   if (!token) return null;
-  const row = await env.DB.prepare(
-    "SELECT s.id AS session_id, s.token_hash, s.user_sub, s.user_email, s.user_name, s.user_picture, s.account_id, s.expires_at, a.email, a.name AS account_name, a.stripe_customer_id FROM shipsite_sessions s LEFT JOIN accounts a ON a.id = s.account_id WHERE s.token_hash=?1 AND s.expires_at > ?2",
-  ).bind(await sha256(token), now()).first();
+  // Both the platform auth module (id, token_hash, user_sub, user_email,
+  // expires_at) and this site's callback (plus user_name, user_picture,
+  // account_id) write shipsite_sessions rows; read the columns the table has,
+  // so a session written by either stays valid.
+  let columns = null;
+  try {
+    const info = await env.DB.prepare("PRAGMA table_info(shipsite_sessions)").all();
+    columns = new Set((info.results ?? []).map((column) => column.name));
+  } catch { columns = null; }
+  const has = (name) => !columns || columns.has(name);
+  const selects = ["s.id AS session_id", "s.token_hash", "s.user_sub", "s.user_email", "s.expires_at"];
+  selects.push(has("user_name") ? "s.user_name" : "NULL AS user_name");
+  selects.push(has("user_picture") ? "s.user_picture" : "NULL AS user_picture");
+  selects.push(has("account_id") ? "s.account_id" : "NULL AS account_id");
+  let sql;
+  if (has("account_id")) {
+    sql = `SELECT ${selects.join(", ")}, a.email, a.name AS account_name, a.stripe_customer_id FROM shipsite_sessions s LEFT JOIN accounts a ON a.id = s.account_id WHERE s.token_hash=?1 AND s.expires_at > ?2`;
+  } else {
+    sql = `SELECT ${selects.join(", ")}, s.user_email AS email, NULL AS account_name, NULL AS stripe_customer_id FROM shipsite_sessions s WHERE s.token_hash=?1 AND s.expires_at > ?2`;
+  }
+  const row = await env.DB.prepare(sql).bind(await sha256(token), now()).first();
   return row ?? null;
 }
 // QA-injected sessions may have no account row yet; create it on first use.
@@ -148,7 +166,10 @@ async function ensureAccount(env, session) {
       .bind(id, email, session.user_name ?? session.account_name ?? null, now()).run();
     account = { id, email, name: session.user_name ?? null, stripe_customer_id: null };
   }
-  await env.DB.prepare("UPDATE shipsite_sessions SET account_id=?1 WHERE id=?2").bind(account.id, session.session_id).run();
+  try {
+    await env.DB.prepare("UPDATE shipsite_sessions SET account_id=?1 WHERE id=?2").bind(account.id, session.session_id).run();
+  } catch { /* a platform-only sessions table has no account_id column. */ }
+  session.account_id = account.id;
   return account;
 }
 async function entitlement(env, accountId) {
@@ -279,7 +300,10 @@ export async function handleApi(request, env) {
     if (path === "/api/auth/me" && method === "GET") {
       const session = await sessionFor(request, env);
       if (!session) return json({ signedIn: false }, 401);
-      const ent = await entitlement(env, session.account_id);
+      // A platform-written session row carries no account_id; resolve the
+      // account by its email so the plan and entitlement still apply.
+      const account = await ensureAccount(env, session);
+      const ent = await entitlement(env, account?.id ?? session.account_id);
       return json({
         signedIn: true,
         user: { email: session.user_email ?? session.email, name: session.user_name ?? session.account_name ?? null, picture: session.user_picture ?? null },

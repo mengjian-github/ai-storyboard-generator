@@ -344,3 +344,16 @@ export async function processStripeEvent(env, event, options = {}) {
   }
   return { received: true, replay: false };
 }
+
+// Shared fulfillment for both entry points: /api/pay/webhook (verified with
+// STRIPE_WEBHOOK_SECRET in backend/api.mjs) and the signed /api/pay/relay
+// (verified by lib/shipsite-relay.mjs with OWNER_RELAY_SECRET). `event` is an
+// ALREADY VERIFIED Stripe event; no signature or relay-secret check happens
+// here. Dedupe is shared: processed_webhook_events (by event id) and
+// payment_effects (by order/business effect id) cover both handlers, so a
+// retry through either path grants once. Returns { received: true } only
+// after the DB writes commit; throws or returns false on failure.
+export async function fulfillStripeEvent(event, env) {
+  const outcome = await processStripeEvent(env, event);
+  return outcome?.received ? { received: true } : false;
+}
