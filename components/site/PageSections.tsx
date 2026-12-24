@@ -26,7 +26,13 @@ export function PageSections({ compact, content, faqTitle, reading, sectionExtra
       {content.sections.map((s) => (
         <Fragment key={s.id}>
           {/* A second, earlier jump target for a section whose link name predates its id: an empty block, so the spacing between sections is unchanged. */}
-          {anchorAliases?.[s.id] ? <div id={anchorAliases[s.id]} /> : null}
+          {anchorAliases?.[s.id] ? (
+          <>
+            <div id={anchorAliases[s.id]} />
+            {/* The FAQ carries the page's frozen section ids: an anchor the alias maps to must also land on it, not on an empty block above. */}
+            {s.id === "faq" ? <div id={s.id} /> : null}
+          </>
+        ) : null}
           <Section id={s.id} title={s.title} lead={inline(s.body)} className={reading ? "ss-reading" : undefined}>
             {sectionExtras?.[s.id]}
             {[s.steps, s.items].map((entries, index) => {
@@ -47,6 +53,8 @@ export function PageSections({ compact, content, faqTitle, reading, sectionExtra
       ))}
       {faq && !ownsFaq ? (
         <Section id="faq" title={faqTitle}>
+          {/* An alias that maps to the FAQ lands on the FAQ itself, not on a zero-height block above it. */}
+          {anchorAliases?.faq ? <div id={anchorAliases.faq} /> : null}
           <Faq items={faq} />
         </Section>
       ) : null}
