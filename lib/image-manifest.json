@@ -1,1 +1,28 @@
-{}
+{
+  "/images/coverage.png": {
+    "width": 1280,
+    "height": 380,
+    "variants": [
+      {
+        "src": "/images/derived/coverage.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/coverage.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/coverage.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/coverage.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  }
+}

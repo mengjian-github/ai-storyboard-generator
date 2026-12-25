@@ -129,6 +129,9 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   const fail = (msg: string, fromExport = false) => { setStatus(""); setExportFailure(fromExport); setError(msg); setState("error"); };
   const [tunedDuration,setTunedDuration]=useState(false), [tunedCamera,setTunedCamera]=useState(false), [over,setOver]=useState(false);
   const [invite, setInvite] = useState(false);
+  // Sample data stays outside the customer's totals: a board from a sample, or
+  // the exported files that come from it untouched, are not counted as usage.
+  const [sample, setSample] = useState(false);
   const generate = useCallback(async (text: string) => {
     if (!text.trim()) { fail(t.needScript); sourceRef.current?.focus(); return; }
     setError(""); setState("working"); setProgress(10); setStage(t.workingStage); setPlaying(false); setElapsed(0);
@@ -138,17 +141,18 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     await new Promise(r => requestAnimationFrame(() => r(null)));
     setProgress(80); setStage(t.drawing);
     const p = makeProject(mode === "script" ? "script" : "board", shots, text.split("\n")[0]?.slice(0, 60) || t.projectTitle);
-    setInvite(shots.length > 0 && ![SAMPLE_SCRIPT, SAMPLE_LANTERN].some(sample => sample.trim() === text.trim()));
+    const isSampleText = ![SAMPLE_SCRIPT, SAMPLE_LANTERN].some(sample => sample.trim() === text.trim());
+    setInvite(shots.length > 0 && isSampleText); setSample(!isSampleText);
     setProject(p); setSelected(0); setProgress(100); setState("success"); setRestored(false);
   }, [t, defDuration, defCamera, mode,tunedDuration,tunedCamera]);
   const addShot = useCallback(() => {
     const s = {...blankShot(action.trim()), duration:defDuration, camera:defCamera};
     setProject(p => { const base = p ?? makeProject("maker", [], t.projectTitle); const shots = [...base.shots, { ...s, title: `Shot ${base.shots.length + 1}` }]; return { ...base, shots, updatedAt: new Date().toISOString() }; });
-    setSelected(project ? project.shots.length : 0); setAction(""); setState("success"); setError(""); setRestored(false);
+    setSelected(project ? project.shots.length : 0); setAction(""); setState("success"); setError(""); setRestored(false); setSample(false);
   }, [action, project, t, defDuration, defCamera]);
   const runPrimary = () => { if (mode === "maker") addShot(); else generate(source); };
   const trySample = () => {
-    setInvite(false);
+    setInvite(false); setSample(true);
     if (mode === "maker") { const p = makeProject("maker", [blankShot("A door opens."), blankShot("A figure steps inside."), blankShot("The room is empty.")], t.projectTitle); p.shots.forEach((s, i) => s.title = `Shot ${i + 1}`); setProject(p); setSelected(0); setState("success"); setRestored(false); }
     else { const text = mode === "script" ? SAMPLE_SCRIPT : SAMPLE_LANTERN; setSource(text); generate(text); }
   };
@@ -158,7 +162,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   };
   const importProject = async (f: File | undefined) => {
     setInvite(false);
-    if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) { fail(t.invalidProject); return; } setProject(p); setSelected(0); setState("success"); setError(""); setRestored(false); track("project_reopen", { tool: toolId }); } catch { fail(t.invalidProject); }
+    if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) { fail(t.invalidProject); return; } setProject(p); setSelected(0); setState("success"); setError(""); setRestored(false); setSample(false); track("project_reopen", { tool: toolId }); } catch { fail(t.invalidProject); }
   };
   // Answer on arrival: a first-time visitor sees the tool's own result without
   // hunting for a button — but only when no saved project was restored above.
@@ -169,10 +173,10 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     const id = setTimeout(() => { get<Project>(key).then(p => { if (!(p && isProject(p))) trySample(); }).catch(() => {}); }, 800);
     return () => clearTimeout(id);
   }, [key]);
-  const updateShot = (i: number, patch: Partial<Shot>) => setProject(p => p ? { ...p, shots: p.shots.map((s, k) => k === i ? { ...s, ...patch } : s), updatedAt: new Date().toISOString() } : p);
-  const move = (i: number, dir: -1 | 1) => setProject(p => { if (!p) return p; const j = i + dir; if (j < 0 || j >= p.shots.length) return p; const shots = [...p.shots]; [shots[i], shots[j]] = [shots[j], shots[i]]; return { ...p, shots, updatedAt: new Date().toISOString() }; });
-  const remove = (i: number) => setProject(p => { if (!p) return p; const shots = p.shots.filter((_, k) => k !== i); setSelected(Math.max(0, Math.min(i, shots.length - 1))); return { ...p, shots, updatedAt: new Date().toISOString() }; });
-  const duplicate = (i: number) => setProject(p => { if (!p) return p; const shots = [...p.shots]; shots.splice(i + 1, 0, { ...p.shots[i], id: `shot-${Date.now()}` }); return { ...p, shots, updatedAt: new Date().toISOString() }; });
+  const updateShot = (i: number, patch: Partial<Shot>) => setProject(p => { if (!p) return p; setSample(false); return { ...p, shots: p.shots.map((s, k) => k === i ? { ...s, ...patch } : s), updatedAt: new Date().toISOString() }; })
+  const move = (i: number, dir: -1 | 1) => setProject(p => { if (!p) return p; setSample(false); const j = i + dir; if (j < 0 || j >= p.shots.length) return p; const shots = [...p.shots]; [shots[i], shots[j]] = [shots[j], shots[i]]; return { ...p, shots, updatedAt: new Date().toISOString() }; });
+  const remove = (i: number) => setProject(p => { if (!p) return p; setSample(false); const shots = p.shots.filter((_, k) => k !== i); setSelected(Math.max(0, Math.min(i, shots.length - 1))); return { ...p, shots, updatedAt: new Date().toISOString() }; });
+  const duplicate = (i: number) => setProject(p => { if (!p) return p; setSample(false); const shots = [...p.shots]; shots.splice(i + 1, 0, { ...p.shots[i], id: `shot-${Date.now()}` }); return { ...p, shots, updatedAt: new Date().toISOString() }; });
   const clearAll = async () => { setInvite(false); setProject(null); setState("idle"); setPlaying(false); setElapsed(0); await del(key).catch(() => {}); };
   const doExport = async (kind: "png" | "pdf" | "csv" | "json") => {
     if (!project || !project.shots.length) { fail(t.noShots); return; }
@@ -183,7 +187,9 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
       // First-party "export": the kit reports a press of data-shipsite-export on submit,
       // not the download that follows a successful render. Report the real export here,
       // once, with the format the visitor asked for (owner-accounts.md, Events).
-      track("export", { tool: toolId, format: kind, bytes: blob.size });
+      // Sample results stay outside the customer's totals: a board replayed
+      // from the site's own example is not counted as usage.
+      if (!sample) track("export", { tool: toolId, format: kind, bytes: blob.size });
       const ext = kind === "json" ? "json" : kind; downloadBlob(blob, `${(project.title || "storyboard").replace(/[^\w-]+/g, "-").toLowerCase()}.${ext}`);
       if (state === "error") setState("success");
       setStatus(t.exported); setTimeout(() => setStatus(current => current === t.exported ? "" : current), 2500);
@@ -253,7 +259,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
         <details className="sb-more">
           <summary>{t.moreOptions}</summary>
           {project && <button type="button" className="quiet" onClick={clearAll}>{t.startOver}</button>}
-          <button type="button" className="quiet" onClick={trySample}>{t.trySample}</button>
+          <button type="button" className="quiet" data-shipsite-sample="" onClick={trySample}>{t.trySample}</button>
           <div className="sb-more-grid">
             <Field label={t.defaultDuration}><input type="number" min={1} max={30} value={defDuration} onChange={e => {setTunedDuration(true);setDefDuration(Math.max(1, Math.min(30, Number(e.target.value) || 3)))}} /></Field>
             <Field label={t.defaultCamera}><select value={defCamera} onChange={e => {setTunedCamera(true);setDefCamera(e.target.value as Camera)}}>{CAMERAS.map(c => <option key={c} value={c}>{t[c]}</option>)}</select></Field>
@@ -285,7 +291,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
           <div role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t.working}><span style={{ width: `${progress}%` }} /></div>
         </div>
       ) : project && project.shots.length > 0 ? (
-        <div className="sb-result" data-tool-output>
+        <div className="sb-result" data-tool-output data-shipsite-sample={sample || undefined}>
           <div className="sb-playbar">
             <button type="button" className={playing ? "playing" : ""} onClick={() => { if (elapsed >= total) setElapsed(0); setPlaying(p => !p); }} aria-label={playing ? t.pause : t.play} aria-pressed={playing}>{playing ? t.pause : t.play}</button>
             <input type="range" min={0} max={Math.max(1, total)} step={0.1} value={elapsed} onChange={e => { setElapsed(Number(e.target.value)); setPlaying(false); }} aria-label={t.seek} aria-valuetext={formatTime(elapsed)} />

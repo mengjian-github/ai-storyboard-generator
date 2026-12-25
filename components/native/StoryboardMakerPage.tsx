@@ -34,7 +34,7 @@ export default function StoryboardMakerPage({ route, content, config }: PageProp
         <HeroTool id="workspace" title={content.h1}>
           <StoryboardWorkspace mode="maker" t={t} toolId="maker" />
         </HeroTool>
-        <Section id="three-shot-example" title={reveal.title}>
+        <Section id="three-shot-example" title={reveal.title} className="sb-reveal">
           <p>{reveal.intro}</p>
           <Cards>
             {reveal.frames.map((item, i) => (

@@ -17,7 +17,7 @@ export default function HomePage({ route, content, config }: PageProps) {
           <StoryboardWorkspace mode="home" t={t} toolId="board" />
         </HeroTool>
         <Section title="Check the sample shot by shot">
-          <figure data-shipsite-proof="sample">
+          <figure data-shipsite-proof="sample" data-shipsite-sample="">
             <figcaption>Run this script above with the default settings. Compare each card’s framing and action with the original lines.</figcaption>
             <p style={{whiteSpace: "pre-line"}}>{SAMPLE_LANTERN}</p>
             <div className="ss-scroll"><table>
