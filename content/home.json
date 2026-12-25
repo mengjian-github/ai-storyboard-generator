@@ -33,7 +33,45 @@
           "title": "Check where each shot came from",
           "body": "Use the source lines to spot a reply assigned to the wrong speaker or an action that belongs outside rather than inside. The [script breakdown workflow](/script-to-storyboard/) works through an attribution check in detail."
         }
-      ]
+      ],
+      "table": {
+        "caption": "What the first pass does with each line of script",
+        "columns": [
+          "You write",
+          "The parser reads",
+          "The shot card shows"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "INT. WORKSHOP - NIGHT",
+              "A scene boundary",
+              "Shot 1 opens the scene, named Workshop"
+            ]
+          },
+          {
+            "cells": [
+              "MARA",
+              "A speaker cue",
+              "Her next line is tagged Mara"
+            ]
+          },
+          {
+            "cells": [
+              "The dialogue under her name",
+              "Speech, kept apart from action",
+              "A dialogue field you can edit"
+            ]
+          },
+          {
+            "cells": [
+              "A plain action paragraph",
+              "Editable action",
+              "The action text and its source line"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "choose-coverage",

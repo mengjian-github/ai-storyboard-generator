@@ -37,12 +37,50 @@
           "title": "Decide where to cut",
           "body": "Read the numbered shot cards as an assembly draft. If Mara's line plays better over Ivo taking the key, keep both beats in your plan but decide which image the audience should see while she speaks."
         }
-      ]
+      ],
+      "table": {
+        "caption": "The same excerpt as shot cards",
+        "columns": [
+          "Script line",
+          "Card",
+          "What the card keeps"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "INT. STATION CAFE - DAWN",
+              "Shot 1",
+              "The scene heading, as the card's source line"
+            ]
+          },
+          {
+            "cells": [
+              "MARA",
+              "Shot 2",
+              "Speaker Mara, the line kept as dialogue"
+            ]
+          },
+          {
+            "cells": [
+              "The beat of the key and the door",
+              "Shot 3",
+              "Action text, objects in context"
+            ]
+          },
+          {
+            "cells": [
+              "EXT. STATION - DAWN",
+              "Shot 4",
+              "A new scene; the red-door action outside"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "check-attribution",
       "title": "Who speaks, and who takes the key?",
-      "body": "Check the source lines to confirm that MARA speaks the request and Ivo acts on it. Here, all-caps names become speakers, dialogue stays separate from action, and each card points back to the lines that created it.",
+      "body": "Check the source lines to confirm that MARA speaks the request and Ivo acts on it. Here, all-caps names become speakers, dialogue stays separate from action, and each card points back to the lines that created it. For the wider craft of planning frames, StudioBinder's [step-by-step storyboard guide](https://www.studiobinder.com/blog/how-to-make-storyboard/) walks the same checks at scene level.",
       "steps": [
         {
           "title": "Read past the capital letters",
@@ -56,7 +94,38 @@
           "title": "Separate intention from evidence",
           "body": "If the script says Ivo is nervous, decide what the camera can actually show: a pause before the key turns, for example. Put that visible beat on the card without rewriting what the source line says."
         }
-      ]
+      ],
+      "table": {
+        "caption": "Three lines that look like dialogue, checked",
+        "columns": [
+          "Line looks like",
+          "What the check says",
+          "What stays on the card"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "KEY alone in caps",
+              "A prop detail, not speech",
+              "The detail stays with the action"
+            ]
+          },
+          {
+            "cells": [
+              "without turning",
+              "A delivery note, not words",
+              "Visible behavior with the action; the words stay in dialogue"
+            ]
+          },
+          {
+            "cells": [
+              "Ivo is nervous",
+              "An intention, not evidence",
+              "A visible beat: the pause before the key turns"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "revision-and-handoff",
@@ -83,7 +152,38 @@
           "title": "Keep a visual alternative",
           "body": "For a beat that has no script description yet, work out the blocking in the [blank-card Storyboard Maker](/storyboard-maker/). Before sharing material, see the [privacy policy](/privacy/) for the distinction between device and cloud work."
         }
-      ]
+      ],
+      "table": {
+        "caption": "Exports and what each is for",
+        "columns": [
+          "Export",
+          "Use it for",
+          "Order on the board"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Multi-page PDF",
+              "A read-through",
+              "Story order"
+            ]
+          },
+          {
+            "cells": [
+              "PNG",
+              "Discussing one frame",
+              "Story order"
+            ]
+          },
+          {
+            "cells": [
+              "Shot-list CSV",
+              "A shooting-order pass in a spreadsheet",
+              "Story order"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "treatment-example",

@@ -185,3 +185,7 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
 .sb-more summary:hover {
   color: var(--ink);
 }
+
+/* One measure for every paragraph of reading text inside a page's sections,
+   whatever block width the block itself takes (QA page-order: one measure). */
+main .ss-section .ss-container :where(p) { max-inline-size: 46rem; }
