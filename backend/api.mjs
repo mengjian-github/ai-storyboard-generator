@@ -5,7 +5,7 @@
 import { PLANS, PUBLIC_SALES, tierById, stripeIds, stripeKey, isLiveKey } from "./plans.mjs";
 import { stripe } from "./stripe.mjs";
 import { createCheckoutSession } from "./checkout.mjs";
-import { processStripeEvent, PaymentError } from "./payments.mjs";
+import { fulfillStripeEvent, PaymentError } from "./payments.mjs";
 import { verifyRelay, productionHostname, PRODUCTION_HOSTNAME } from "./relay.mjs";
 
 // The exact project this site's payments and relay belong to.
@@ -385,7 +385,7 @@ export async function handleApi(request, env) {
       try { cs = await stripe(env, "GET", `/checkout/sessions/${sessionId}`); } catch { return redirect("/pricing/?checkout=failed"); }
       if (cs.metadata?.shipsite_project_id !== project) return redirect("/pricing/?checkout=failed");
       if (cs.payment_status === "paid") {
-        await processStripeEvent(env, { id: `return:${cs.id}`, type: "checkout.session.completed",
+        await fulfillStripeEvent({ id: `return:${cs.id}`, type: "checkout.session.completed",
           livemode: cs.livemode, data: { object: cs } });
         return redirect("/pricing/?checkout=success");
       }
@@ -497,13 +497,16 @@ export async function handleApi(request, env) {
         if (!relay || !relayVerifiedHost) return json({ error: "relay_probe_not_accepted" }, 400);
         return new Response(null, { status: 204, headers: { "X-Shipsite-Relay-Host": relayVerifiedHost } });
       }
+      // An already verified Stripe event: fulfillStripeEvent never re-checks a
+      // signature or the relay secret here, and it commits the grant before it
+      // answers, so the direct webhook and the signed relay share one path.
       try {
-        const result = await processStripeEvent(env, event, { relay });
-        return json({
-          ok: true,
-          ...(relay && result.received === true && !result.ignored ? { received: true } : {}),
-          duplicate: result.replay === true,
-        });
+      const { received, replay, deduped, ignored } = await fulfillStripeEvent(event, env, { relay });
+      return json({
+        ok: true,
+        ...(relay && received === true && !ignored ? { received: true } : {}),
+        duplicate: replay === true,
+      });
       } catch (error) {
         if (error instanceof PaymentError) return json({ error: error.message }, error.status);
         throw error;

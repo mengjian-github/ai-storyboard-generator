@@ -128,6 +128,14 @@ function withEventVersion(env, props) {
 }
 
 async function commitEvent(env, event, { orderId = null, updates = [], effects = [] } = {}) {
+  // Business-effect dedupe across both entry points: if this event's named
+  // business effect was already granted by another event (the twin delivery or
+  // the other path), the writes below stay harmless and we report deduped.
+  let deduped = false;
+  for (const effect of effects) {
+    if (!effect.name) continue;
+    if (await env.DB.prepare("SELECT 1 AS x FROM payment_effects WHERE id=?1").bind(effect.id).first()) deduped = true;
+  }
   const statements = [envStatement(
     "INSERT INTO payment_effects (id,event_id,order_id,created_at) VALUES (?1,?2,?3,?4) ON CONFLICT(id) DO NOTHING",
     [eventEffect(event), event.id, orderId, now()],
@@ -159,9 +167,10 @@ async function commitEvent(env, event, { orderId = null, updates = [], effects =
   } catch (error) {
     // A concurrent delivery can win the unique processed-event insert. D1
     // rolls back our entire batch, so only acknowledge a committed winner.
-    if (await env.DB.prepare("SELECT id FROM processed_webhook_events WHERE id=?1").bind(event.id).first()) return;
+    if (await env.DB.prepare("SELECT id FROM processed_webhook_events WHERE id=?1").bind(event.id).first()) return { deduped: true };
     throw new PaymentError("durable_write_failed", 500);
   }
+  return { deduped };
 }
 
 async function processCheckout(env, event, session) {
@@ -174,7 +183,7 @@ async function processCheckout(env, event, session) {
   const email = String(session.customer_details?.email ?? session.customer_email ?? order.buyer_email ?? order.account_email ?? "").toLowerCase() || null;
   const fallbackEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const businessId = `order:${order.id}:activation`;
-  await commitEvent(env, event, {
+  return await commitEvent(env, event, {
     orderId: order.id,
     updates: [{
       sql: `UPDATE orders SET status=CASE WHEN provider_event_created IS NULL OR (status='incomplete' AND provider_event_created<=?12) THEN 'paid' ELSE status END,tier=?1,amount_usd=?2,customer_id=COALESCE(?3,customer_id),
@@ -199,7 +208,7 @@ async function processSubscription(env, event, subscription) {
   const status = deleted ? "canceled" : active ? "paid" : subscription.status;
   // A subscription snapshot is not a payment. Checkout owns initial revenue.
   const businessId = `subscription:${subscription.id}:${status}:${periodEnd}`;
-  await commitEvent(env, event, {
+  return await commitEvent(env, event, {
     orderId: order.id,
     updates: [{
       sql: `UPDATE orders SET status=?1,tier=?2,customer_id=COALESCE(?3,customer_id),subscription_id=?4,
@@ -273,7 +282,7 @@ async function processRenewal(env, event, invoice) {
   if (order.price_id && priceId && priceId !== order.price_id) throw new PaymentError("price_mismatch");
   const periodEnd = line?.period?.end ? new Date(line.period.end * 1000).toISOString() : order.period_end;
   const businessId = `invoice:${invoice.id}`;
-  await commitEvent(env, event, {
+  const outcome = await commitEvent(env, event, {
     orderId: order.id,
     updates: [{
       sql: `UPDATE orders SET status='paid',invoice_id=?1,period_end=COALESCE(?2,period_end),project_id=?3,provider_event_created=?4
@@ -282,7 +291,7 @@ async function processRenewal(env, event, invoice) {
     }],
     effects: [{ id: businessId, name: "purchase", props: { tier: order.tier, amount_usd: cents(amount), project } }],
   });
-  return { ignored: false };
+  return { ignored: false, deduped: outcome?.deduped === true };
 }
 
 async function processRefund(env, event, object, retrieve) {
@@ -307,7 +316,7 @@ async function processRefund(env, event, object, retrieve) {
     }
     effects.push({ id: `refund:${refund.id}`, name: "refund", props: { tier: order.tier, amount_usd: cents(amount), project } });
   }
-  await commitEvent(env, event, { orderId: order.id, updates, effects });
+  return await commitEvent(env, event, { orderId: order.id, updates, effects });
 }
 
 export async function processStripeEvent(env, event, options = {}) {
@@ -316,33 +325,33 @@ export async function processStripeEvent(env, event, options = {}) {
   requireMode(event, env);
   const seen = await env.DB.prepare("SELECT id FROM processed_webhook_events WHERE id=?1").bind(event.id).first();
   if (seen) return { received: true, replay: true };
+  let out;
   const retrieve = options.retrieve ?? ((path) => stripe(env, "GET", path));
   const object = event.data.object;
   switch (event.type) {
     case "checkout.session.completed":
-      await processCheckout(env, event, object);
+      out = await processCheckout(env, event, object);
       break;
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
-      await processSubscription(env, event, object);
+      out = await processSubscription(env, event, object);
       break;
     case "invoice.paid":
     case "invoice.payment_succeeded": {
-      const outcome = await processRenewal(env, event, object);
-      if (outcome.ignored) return { received: true, ignored: true };
+      out = await processRenewal(env, event, object);
+      if (out?.ignored) return { received: true, ignored: true };
       break;
     }
     case "charge.refunded":
     case "refund.created":
     case "refund.updated":
-      await processRefund(env, event, object, retrieve);
+      out = await processRefund(env, event, object, retrieve);
       break;
     default:
       return { received: true, ignored: true };
-      break;
   }
-  return { received: true, replay: false };
+  return { received: true, replay: false, deduped: out?.deduped === true };
 }
 
 // Shared fulfillment for both entry points: /api/pay/webhook (verified with
@@ -355,5 +364,11 @@ export async function processStripeEvent(env, event, options = {}) {
 // after the DB writes commit; throws or returns false on failure.
 export async function fulfillStripeEvent(event, env) {
   const outcome = await processStripeEvent(env, event);
-  return outcome?.received ? { received: true } : false;
+  if (!outcome?.received) return false;
+  return {
+    received: true,
+    replay: outcome.replay === true,
+    deduped: outcome.deduped === true,
+    ignored: outcome.ignored === true,
+  };
 }
