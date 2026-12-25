@@ -133,7 +133,45 @@
           "title": "Carry a board between the two",
           "body": "Export the project JSON on either page, then reopen it on the other with Import project JSON under More options. The cards, their durations and their camera choices come with it."
         }
-      ]
+      ],
+      "table": {
+        "caption": "Which page to start from",
+        "columns": [
+          "",
+          "Storyboard Maker (this page)",
+          "Script to Storyboard"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Starting point",
+              "Blank cards and your own drawings",
+              "A written script already exists"
+            ]
+          },
+          {
+            "cells": [
+              "Each card keeps",
+              "An action line and a drawing",
+              "The source line it was cut from"
+            ]
+          },
+          {
+            "cells": [
+              "Best when",
+              "You film without a script first",
+              "The script is written and approved"
+            ]
+          },
+          {
+            "cells": [
+              "Move a board across",
+              "Export project JSON, then Import project JSON under More options — cards, durations and camera choices come with it",
+              "Same export/import on either page"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "local-reference-images",
