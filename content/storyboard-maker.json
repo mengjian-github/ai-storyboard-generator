@@ -55,7 +55,66 @@
           "title": "Play it back",
           "body": "Press Play to watch the cards run in order at their own lengths. When the sequence reads the way you meant it, you have a first cut to refine."
         }
-      ]
+      ],
+      "table": {
+        "caption": "What each shot card field gives the tool",
+        "columns": [
+          "Card field",
+          "What to put in it",
+          "Default it starts from"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Action",
+              "The one line of what happens in the shot",
+              "Blank — you write it"
+            ]
+          },
+          {
+            "cells": [
+              "Scene",
+              "The location the card's drawing stands in",
+              "A bundled template scene"
+            ]
+          },
+          {
+            "cells": [
+              "Figure",
+              "Who is in the shot, and their Pose",
+              "A bundled figure; Stand, Reach, Run or Sit"
+            ]
+          },
+          {
+            "cells": [
+              "Camera",
+              "Wide, Medium or Close-up framing",
+              "From More options"
+            ]
+          },
+          {
+            "cells": [
+              "Duration",
+              "How long the card holds on playback",
+              "The default shot length"
+            ]
+          },
+          {
+            "cells": [
+              "Title / Speaker / Dialogue",
+              "Optional labels the crew reads",
+              "Empty"
+            ]
+          },
+          {
+            "cells": [
+              "Framing note",
+              "e.g. leave a gap between the bag and the counter",
+              "Empty"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "script-breakdown-difference",

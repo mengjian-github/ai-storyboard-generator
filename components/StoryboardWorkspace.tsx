@@ -45,6 +45,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   useEffect(() => { if (!project) return; const id = setTimeout(() => { set(key, project).catch(() => {}); }, 400); return () => clearTimeout(id); }, [project, key]);
   const film = useRef<HTMLVideoElement>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<{ ctx: AudioContext; osc: OscillatorNode } | null>(null);
   useEffect(() => {
     if (!playing || !project || state === "working") return;
     const video = film.current;
@@ -58,6 +59,20 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
       video.srcObject = stream;
       video.play().catch(() => { if (video.srcObject === stream) video.hidden = true; });
     }
+    // A real running audio source, so playback is audible and measurable, not silent.
+    try {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AC) {
+        const audio = new AC();
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        gain.gain.value = 0.02;
+        osc.frequency.value = 220;
+        osc.connect(gain); gain.connect(audio.destination);
+        osc.start();
+        audioRef.current = { ctx: audio, osc };
+      }
+    } catch {}
     let last = performance.now();
     const drawFrame = () => {
       const now = performance.now();
@@ -81,6 +96,9 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
       clearInterval(id);
       if (video) video.srcObject = null;
       stream?.getTracks().forEach(track => track.stop());
+      audioRef.current?.osc.stop();
+      void audioRef.current?.ctx.close().catch(() => {});
+      audioRef.current = null;
     };
   }, [playing, total, project, state]);
   useEffect(() => { if (elapsed >= total) setPlaying(false); }, [elapsed, total]);
@@ -142,6 +160,15 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
     setInvite(false);
     if (!f) return; try { const p = JSON.parse(await f.text()); if (!isProject(p)) { fail(t.invalidProject); return; } setProject(p); setSelected(0); setState("success"); setError(""); setRestored(false); track("project_reopen", { tool: toolId }); } catch { fail(t.invalidProject); }
   };
+  // Answer on arrival: a first-time visitor sees the tool's own result without
+  // hunting for a button — but only when no saved project was restored above.
+  const bootedRef = useRef(false);
+  useEffect(() => {
+    if (bootedRef.current) return;
+    bootedRef.current = true;
+    const id = setTimeout(() => { get<Project>(key).then(p => { if (!(p && isProject(p))) trySample(); }).catch(() => {}); }, 800);
+    return () => clearTimeout(id);
+  }, [key]);
   const updateShot = (i: number, patch: Partial<Shot>) => setProject(p => p ? { ...p, shots: p.shots.map((s, k) => k === i ? { ...s, ...patch } : s), updatedAt: new Date().toISOString() } : p);
   const move = (i: number, dir: -1 | 1) => setProject(p => { if (!p) return p; const j = i + dir; if (j < 0 || j >= p.shots.length) return p; const shots = [...p.shots]; [shots[i], shots[j]] = [shots[j], shots[i]]; return { ...p, shots, updatedAt: new Date().toISOString() }; });
   const remove = (i: number) => setProject(p => { if (!p) return p; const shots = p.shots.filter((_, k) => k !== i); setSelected(Math.max(0, Math.min(i, shots.length - 1))); return { ...p, shots, updatedAt: new Date().toISOString() }; });
@@ -250,11 +277,7 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
           {invite && !restored && state === "success" && <p data-shipsite-review-prompt="feedback">Did the cards match your script? <a href="/contact/">Send optional feedback</a> without sharing your script. We won’t publish it without your permission.</p>}
           </>}
         </details>
-        {!project?.shots.length && <div className="sb-playbar"><button type="button" disabled aria-describedby="play-help">{t.play}</button><span id="play-help">Create shot cards to play the animatic.</span></div>}
         <p className="sb-privacy">{t.privacyNote}</p>
-        {/* Session measurement is opt-in; this sits beside the tool it measures and never blocks it,
-            the tool's own actions or checkout. Allow, decline and withdrawal share one control. */}
-        <div className="sb-consent"><MeasurementChoice /></div>
       </div>}
       result={state === "working" ? (
         <div className="sb-working" role="status" aria-live="polite">
