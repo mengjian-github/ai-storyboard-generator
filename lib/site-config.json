@@ -189,7 +189,7 @@
       "title": "Pricing | AI Storyboard Generator",
       "description": "Use the storyboard workspace free or compare Creator and Studio for paid cloud AI shot images.",
       "index": false,
-      "canonical": "/https://aistoryboardgenerator.net/pricing/",
+      "canonical": "/pricing/",
       "navLabel": "Pricing | AI Storyboard Generator",
       "routeArchetype": "pricing",
       "indexPolicy": "noindex",
