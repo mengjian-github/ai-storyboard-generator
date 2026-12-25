@@ -94,7 +94,12 @@
           "title": "Keep an alternate in mind",
           "body": "If a location can't accommodate the wide shot, work out which details could establish it instead. A glimpse of the door sign followed by a view across the bench may be enough."
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/coverage.png",
+        "alt": "Three storyboard frames of a lantern-shop scene: a wide frame placing the bench and door, a medium frame across the counter, and a close frame of the lit lantern.",
+        "caption": "The same scene covered three ways: wide to set the shop, medium for the exchange, close for the lantern that ends the scene."
+      }
     },
     {
       "id": "compose-frames",
@@ -117,7 +122,17 @@
           "title": "Watch the eyeline",
           "body": "Put neighboring panels side by side in your review. If both speakers appear to look in the same direction, check whether a change in viewpoint makes the conversation read as intended."
         }
-      ]
+      ],
+      "table": {
+        "caption": "The staging questions a rough panel can settle",
+        "columns": ["Panel mark", "Question it settles", "Good enough when"],
+        "rows": [
+          { "cells": ["Posed characters", "Who is in the frame and who turns away", "A step between the two people stays visible"] },
+          { "cells": ["Composition preset + arrow", "Where the eye travels inside the frame", "The arrow stays clear of faces and props the crew must recognize"] },
+          { "cells": ["Location photo", "Whether the real bench blocks the exit view", "The photo answers the blocking question on its own"] },
+          { "cells": ["Side-by-side panels", "Whether the conversation reads across the cut", "Both speakers no longer look the same way"] }
+        ]
+      }
     },
     {
       "id": "edit-preview-export",

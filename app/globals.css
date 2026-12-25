@@ -186,6 +186,15 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
   color: var(--ink);
 }
 
-/* One measure for every paragraph of reading text inside a page's sections,
-   whatever block width the block itself takes (QA page-order: one measure). */
-main .ss-section .ss-container :where(p) { max-inline-size: 46rem; }
+/* One measure for every paragraph of reading text and one width for every
+   heading inside a page's sections, whatever block width the block itself
+   takes (QA page-order: one measure for text, one for headings). */
+main .ss-section :is(p, h2, h3) { max-inline-size: 46rem; }
+
+/* Post-launch rhythm fixes: one section-gap token everywhere, one column line
+   for the paired three-track grids, and the script comparison stacked so the
+   short original script leads above the shot cards. */
+main :where(.ss-hero) + .ss-section:not(.ss-band) { padding-block-start: 0; }
+main .ss-section + .ss-section { padding-block-start: 0; }
+.ss-section.sb-reveal > .ss-container, .ss-section#blank-cards > .ss-container { grid-column: feature; inline-size: min(100%, var(--ss-measure)); margin-inline: auto; }
+.sb-script-comparison { grid-template-columns: minmax(0, 1fr); }
