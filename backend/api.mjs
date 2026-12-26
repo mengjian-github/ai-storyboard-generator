@@ -414,6 +414,37 @@ export async function handleApi(request, env) {
         account: session ? { email: session.user_email ?? session.email } : null,
       });
     }
+    if (path === "/api/pay/restore" && (method === "GET" || method === "POST")) {
+      // Guest sales: a signed-in account claims the entitlement a guest order
+      // recorded under the same verified email. Nothing is granted from a
+      // return URL — the session must already be verified, and the paid email
+      // is matched server-side against this account's own email.
+      const session = await sessionFor(request, env);
+      if (!session) {
+        if (method === "GET" && isBrowser(request)) return redirect(`/api/auth/google/start?returnTo=${encodeURIComponent("/api/pay/restore")}`);
+        return json({ error: "login_required" }, 401);
+      }
+      const account = await ensureAccount(env, session);
+      if (!account) return json({ error: "login_required" }, 401);
+      const email = String(account.email ?? "").toLowerCase();
+      const paid = email
+        ? await env.DB.prepare("SELECT * FROM orders WHERE status IN ('paid','active') AND (account_id=?1 OR (account_id IS NULL AND buyer_email=?2)) ORDER BY created_at DESC LIMIT 8").bind(account.id, email).all()
+        : await env.DB.prepare("SELECT * FROM orders WHERE status IN ('paid','active') AND account_id=?1 ORDER BY created_at DESC LIMIT 8").bind(account.id).all();
+      let restored = null;
+      for (const order of paid.results ?? []) {
+        if (order.period_end && order.period_end <= now()) continue;
+        // Bind the guest order to this account so the entitlement follows the
+        // verified identity on any other device; an order already owned by
+        // another account is never taken over.
+        if (order.account_id !== account.id) {
+          await env.DB.prepare("UPDATE orders SET account_id=?1 WHERE id=?2 AND account_id IS NULL").bind(account.id, order.id).run();
+        }
+        restored = { plan: order.tier, order_id: order.id, period_end: order.period_end ?? null };
+        break;
+      }
+      if (method === "GET" && isBrowser(request)) return redirect(restored ? "/pricing/?restored=1" : "/pricing/?restored=0");
+      return json({ restored: Boolean(restored), plan: restored?.plan ?? null });
+    }
     if (path === "/api/pay/portal" && method === "GET") {
       const session = await sessionFor(request, env);
       if (!session) {
