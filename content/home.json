@@ -102,6 +102,25 @@
       }
     },
     {
+      "id": "generator-or-maker",
+      "title": "Choose a storyboard generator or a blank storyboard maker",
+      "body": "A storyboard generator builds a first shot sequence from script text, while a manual storyboard maker starts from panels you arrange yourself. Pick based on whether your scene is already written or still being blocked visually.",
+      "items": [
+        {
+          "title": "Start from written pages",
+          "body": "If you have Fountain or plain-text script pages, paste them into the storyboard generator above or follow the [script to storyboard workflow](/script-to-storyboard/) to check speaker attribution and scene breaks card by card."
+        },
+        {
+          "title": "Start from staging ideas",
+          "body": "If you already know the blocking and have reference photos or sketches, open the [storyboard maker](/storyboard-maker/) to arrange panels, test camera framing and build a shot list without writing a script first."
+        },
+        {
+          "title": "Combine both on one scene",
+          "body": "Generate a rough pass from the script, delete redundant cards, then refine framing and timing in the board before exporting PDF, PNG or CSV for your crew."
+        }
+      ]
+    },
+    {
       "id": "compose-frames",
       "title": "Block the frame",
       "body": "A rough panel is useful when it settles a specific question about staging. Choose the simplest mark that makes that decision clear to the person who will film it.",
