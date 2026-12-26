@@ -196,14 +196,14 @@ main .ss-section :is(p, h2, h3) { max-inline-size: 48rem; }
 main .ss-section .ss-head > * { max-inline-size: 48rem; }
 /* The hero's short intro line reads on the same measure as the rest of the
    page instead of spanning the full hero width. */
-main .ss-hero :is(p, .ss-lead) { max-inline-size: 48rem; }
+main .ss-hero :is(p, .ss-lead) { max-inline-size: 55rem; }
 
 /* Post-launch rhythm fixes: one section-gap token everywhere, one column line
    for the paired three-track grids, and the script comparison stacked so the
    short original script leads above the shot cards. */
 main :where(.ss-hero) + .ss-section:not(.ss-band) { padding-block-start: 0; }
-main .ss-section + .ss-section { padding-block-start: 0; }
-.ss-section.sb-reveal > .ss-container, .ss-section#blank-cards > .ss-container { grid-column: feature; inline-size: min(100%, var(--ss-measure)); margin-inline: auto; }
+main .ss-section + .ss-section:not(.ss-band) { padding-block-start: 0; }
+.ss-section.sb-reveal > .ss-container, .ss-section#blank-cards > .ss-container, .ss-section#script-breakdown-difference > .ss-container { grid-column: feature; inline-size: min(100%, var(--ss-measure)); margin-inline: auto; }
 .sb-script-comparison { grid-template-columns: minmax(0, 1fr); }
 /* The first-screen tool keeps the page's subject: a generous roomy panel
    (post-launch finding: the tool held only 34% of the first screen). */
