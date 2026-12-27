@@ -189,14 +189,17 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
 /* One measure for every paragraph of reading text and one width for every
    heading inside a page's sections, whatever block width the block itself
    takes (QA page-order: one measure for text, one for headings). */
-main .ss-section :is(p, h2, h3) { max-inline-size: 48rem; }
+main .ss-section :is(p, h2, h3) { max-inline-size: 52rem; }
 /* Section heads (eyebrow, h2, lead) share the same measure, so the right
    edges of heading and lead match the body text instead of the block's own
    880px head width. */
-main .ss-section .ss-head > * { max-inline-size: 48rem; }
+main .ss-section .ss-head { max-inline-size: 64rem; }
+main .ss-section .ss-head > * { max-inline-size: 64rem; }
 /* The hero's short intro line reads on the same measure as the rest of the
    page instead of spanning the full hero width. */
-main .ss-hero :is(p, .ss-lead) { max-inline-size: 55rem; }
+/* Page-hero titles read at display size (44px was flat over 18px copy). */
+main .ss-legal-hero h1 { font-size: var(--step-5); }
+main .ss-hero :is(p, .ss-lead) { max-inline-size: 64rem; }
 
 /* Post-launch rhythm fixes: one section-gap token everywhere, one column line
    for the paired three-track grids, and the script comparison stacked so the
