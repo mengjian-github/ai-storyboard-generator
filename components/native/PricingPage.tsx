@@ -72,7 +72,21 @@ export function PricingPage({ content, config, route }: PageProps) {
       <SiteHeader config={config} />
       <main id="main">
         <Section level={1} title={content.h1} lead={content.heroText} className="ss-legal-hero" />
-        <Section id="plans" title={sections.find((s) => s.id === "plans")?.title}>
+        <Section
+          id="plans"
+          title={sections.find((s) => s.id === "plans")?.title}
+          lead={sections.find((s) => s.id === "plans")?.body}
+          aside={
+            <dl>
+              <dt>{t.free}</dt>
+              <dd>$0 — local editing and exports, no account</dd>
+              <dt>{t.creator}</dt>
+              <dd>$1 first month, then $12/mo — 150 cloud AI shot images/mo</dd>
+              <dt>{t.studio}</dt>
+              <dd>$29/mo — 500 cloud AI shot images/mo</dd>
+            </dl>
+          }
+        >
           <IllustrationAvailability />
           <PlanGrid t={t} />
           <p>Already subscribed? <a href="/api/pay/portal" data-shipsite-billing-portal="">Manage or cancel subscription</a>. Paid as a guest? <a href="/api/pay/restore" data-shipsite-restore-purchase="">Restore your purchase</a> after signing in. Cancel to stop renewal and keep access through the paid period. For an unused allowance, <a href="/contact/">request a refund</a> within 14 days of the charge. See the <a href="/refund/">refund policy and exceptions</a>.</p>
