@@ -11,7 +11,9 @@ function env() {
   const db = new DatabaseSync(":memory:");
   db.exec(`
     CREATE TABLE shipsite_sessions (id TEXT PRIMARY KEY, token_hash TEXT UNIQUE, user_sub TEXT, user_email TEXT, user_name TEXT, user_picture TEXT, account_id TEXT, expires_at TEXT);
-    CREATE TABLE accounts (id TEXT PRIMARY KEY, email TEXT, name TEXT, stripe_customer_id TEXT);
+    CREATE TABLE accounts (id TEXT PRIMARY KEY, email TEXT, name TEXT, stripe_customer_id TEXT, created_at TEXT);
+    CREATE TABLE orders (id TEXT PRIMARY KEY, account_id TEXT, tier TEXT, amount_usd REAL, status TEXT, provider_ref TEXT, created_at TEXT, subscription_id TEXT, customer_id TEXT, payment_intent TEXT, invoice_id TEXT, period_end TEXT);
+    CREATE TABLE shipsite_usage (account_id TEXT, period TEXT, name TEXT, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (account_id, period, name));
   `);
   return { DB: wrap(db), SHIPSITE_PROJECT_ID: "prj_test" };
 }
@@ -23,7 +25,7 @@ function wrap(db) {
       if (!st) { st = db.prepare(q.replace(/\?(\d+)/g, "?")); cache.set(q, st); }
       return {
         bind: (...b) => ({ first: () => st.get(...b) ?? null, all: () => ({ results: st.all(...b) }), run: () => st.run(...b) }),
-        first: () => null, run: () => st.run(),
+        first: () => null, all: () => ({ results: st.all() }), run: (...b) => st.run(...b),
       };
     },
     exec: (s) => db.exec(s),
