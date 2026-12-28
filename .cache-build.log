@@ -1,0 +1,55 @@
+
+> shipsite-site-template@1.0.0 prebuild
+> node scripts/copy-pdf-assets.mjs && node scripts/prepare-media-assets.mjs && node scripts/optimize-images.mjs && node scripts/emit-static-assets.mjs
+
+PDF engine resources skipped: no PDF.js imports in this site
+Media runtime skipped: no media-transcription imports
+optimize-images: 1 images, 4 derivatives
+optimize-images: share card /images/derived/share/brand/logo.10c74957.1200x630.png from /brand/logo.svg (unchanged)
+emit-static-assets: 1 cached file (/__shipsite/static/recipe.5f633e2cca088be7.css)
+
+> shipsite-site-template@1.0.0 build
+> next build
+
+▲ Next.js 16.4.5 (Turbopack)
+✓ Running next.config.ts took 41ms
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+- Experiments (use with caution):
+  · cpus: 2
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.6s
+  Running TypeScript ...
+  Finished TypeScript in 6.3s ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/16) ...
+  Generating static pages using 2 workers (4/16) 
+  Generating static pages using 2 workers (8/16) 
+  Generating static pages using 2 workers (12/16) 
+✓ Generating static pages using 2 workers (16/16) in 795ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├   /[...path]
+│ ├ ● /script-to-storyboard
+│ ├ ● /storyboard-maker
+│ ├ ● /privacy
+│ └ ● [+5 more paths]
+├ ○ /icon.svg
+├ ○ /llms-full.txt
+├ ○ /llms.txt
+├ ○ /robots.txt
+└ ○ /sitemap.xml
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+
+> shipsite-site-template@1.0.0 postbuild
+> node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs
+
+flatten-rsc-payloads: 0 prefetch payloads moved to the names the router requests
+generate-csp-manifest: 11 routes, 78 inline script hashes, 16 hosts
