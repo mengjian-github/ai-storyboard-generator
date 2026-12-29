@@ -205,13 +205,18 @@ async function processSubscription(env, event, subscription) {
   const periodEnd = periodEndOf(subscription) ?? order.period_end;
   const active = ["active", "trialing"].includes(subscription.status);
   const deleted = event.type === "customer.subscription.deleted" || subscription.status === "canceled";
-  const status = deleted ? "canceled" : active ? "paid" : subscription.status;
-  // A subscription snapshot is not a payment. Checkout owns initial revenue.
-  const businessId = `subscription:${subscription.id}:${status}:${periodEnd}`;
+  // A subscription snapshot is not a payment: an active or trialing status
+  // alone never turns an order into 'paid'. Only a verified paid checkout
+  // session (processCheckout) or a verified paid invoice (processRenewal)
+  // grants, each checked against project, mode, buyer, order, price, period,
+  // currency and amount. A snapshot here records the subscription's own state
+  // (null keeps the order's existing status) and a real cancellation.
+  const status = deleted ? "canceled" : active ? null : subscription.status;
+  const businessId = `subscription:${subscription.id}:${status ?? "snapshot"}:${periodEnd}`;
   return await commitEvent(env, event, {
     orderId: order.id,
     updates: [{
-      sql: `UPDATE orders SET status=?1,tier=?2,customer_id=COALESCE(?3,customer_id),subscription_id=?4,
+      sql: `UPDATE orders SET status=CASE WHEN ?1 IS NULL THEN status ELSE ?1 END,tier=?2,customer_id=COALESCE(?3,customer_id),subscription_id=?4,
         invoice_id=COALESCE(?5,invoice_id),period_end=?6,project_id=?7,provider_event_created=?8
         WHERE id=?9 AND status NOT IN ('refunded','canceled') AND (provider_event_created IS NULL OR provider_event_created<=?8) AND ${EVENT_GUARD}`,
       binds: [status, order.tier, idOf(subscription.customer), subscription.id, idOf(subscription.latest_invoice), periodEnd, project, Number(event.created) || 0, order.id],
