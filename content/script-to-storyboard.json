@@ -270,23 +270,23 @@
     {
       "id": "plans",
       "title": "Cloud shot images",
-      "body": "The local script to storyboard workflow gives you an editable board and exports without a cloud illustration. If you need a paid shot image, check availability before planning a review around it. The separate cloud option asks for consent to send a prompt to the server. There are no free cloud trials or credits. Keep working with local frames when your allowance runs out, or [compare paid plans](/pricing/) if a new allowance would help.",
+      "body": "The local script to storyboard workflow gives you an editable board and exports without a cloud illustration. If you need a paid shot image, check availability before planning a review around it. The separate cloud option asks for consent to send a prompt to the server. There are no free cloud trials or credits: Creator plans include 150 cloud AI shot images a month and Studio plans 500. Keep working with local frames when your allowance runs out, or [compare paid plans](/pricing/) if a new allowance would help.",
       "items": [
         {
           "title": "Creator",
-          "body": "$12 a month, 150 cloud AI shot images a month. $1 for your first month - new customers only, then $12/mo, cancel anytime."
+          "body": "$12 a month. $1 for your first month - new customers only, then $12/mo, cancel anytime."
         },
         {
           "title": "Creator (yearly)",
-          "body": "$120 a year, 150 cloud AI shot images a month."
+          "body": "$120 a year, billed once - save 17% against paying monthly."
         },
         {
           "title": "Studio",
-          "body": "$29 a month, 500 cloud AI shot images a month."
+          "body": "$29 a month, for boards with more frames to illustrate."
         },
         {
           "title": "Studio (yearly)",
-          "body": "$290 a year, 500 cloud AI shot images a month."
+          "body": "$290 a year, billed once - save 17% against paying monthly."
         }
       ]
     },
