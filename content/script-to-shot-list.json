@@ -17,23 +17,31 @@
   "sections": [
     {
       "id": "tool",
-      "title": "Paste the script, read the rows",
-      "body": "The tool on this page takes your pasted script and returns the shot list directly beneath it. Each beat the parser finds becomes one numbered row: the scene it belongs to, its shot number, a proposed camera value, the action or subject of the shot, the speaker where there is dialogue, and the spoken line itself. Every row stays editable — fix a scene name, change a shot size, reword an action — and the editable worked example sits just below the tool so you can check the output against real input before pasting your own draft. When you are happy with the rows, export them as CSV and the file downloads locally.",
+      "title": "From script to shot list in one scene",
+      "body": "To go from script to shot list, paste a short scene into the workspace above and choose Create the shot list. Each numbered row gives you a place to check the action, the speaker and the proposed framing against your text. Open Edit on one row to change the camera, movement, action or dialogue. Use Export CSV to keep a copy before you change the source and generate a new breakdown.",
       "items": [
         {
-          "title": "Start here",
-          "body": "Scroll to the tool, paste your script or load the sample, and read the numbered rows it returns. The list is the deliverable: nothing else on the page has to happen before the CSV is useful."
+          "title": "Try a ten-second scene",
+          "body": "Start with a sentence about an object changing hands. On its own line, type INT. REPAIR SHOP - DAY. Under it, type Jo slides the watch across the counter. Leave one blank line. Type KAI in capitals and put Is it running? on the next line. You now have two different jobs to cover, a physical action and a spoken question."
+        },
+        {
+          "title": "Check your first two rows",
+          "body": "The first row should mention the watch. The next should name KAI as the speaker and keep the question as dialogue. Both rows belong to the repair shop. If you see one long action instead, check where the line breaks landed before adjusting any camera settings."
+        },
+        {
+          "title": "Make a choice you can see",
+          "body": "Open the first row and change the camera to Close. Set its duration to three seconds. Read the scene aloud while counting those three seconds. Can you tell that the watch has stopped before Kai speaks? If a tight view hides the handoff, try a wider shot and plan an extra insert in the spreadsheet."
         }
       ]
     },
     {
       "id": "what-the-parser-reads",
-      "title": "What the parser reads from your script",
-      "body": "The in-browser parser works on four kinds of lines, and knowing them tells you exactly what shape of list you will get back. It is deliberately simple: it is not reading your script for meaning, it is recognising layout, so anything that arrives in one of these shapes is captured, and anything that does not still becomes a row you can fix by hand.",
+      "title": "Where one beat ends and the next begins",
+      "body": "The script to shot list converter uses line breaks, headings and character cues to separate beats. Compare the following patterns with your input if you expected two shots and got one. A word in capital letters can change how the next line is classified.",
       "items": [
         {
           "title": "Scene headings on their own line",
-          "body": "A line such as `INT. STATION CAFE - DAWN` standing alone opens a new scene. Every row after it inherits that scene name until the next heading appears, so the scene column of your shot list is filled from the headings you paste — not guessed."
+          "body": "A line such as INT. STATION CAFE - DAWN standing alone opens a new scene. Every row after it inherits that scene name until the next heading appears, so the scene column of your shot list is filled from the headings you paste — not guessed."
         },
         {
           "title": "A character name above dialogue",
@@ -44,60 +52,80 @@
           "body": "A plain paragraph that is neither a heading nor a character cue becomes an action row — the visible beat the camera will cover. Action stays separate from dialogue, so a crew member scanning the list can see at a glance which rows describe what is seen and which are spoken."
         },
         {
-          "title": "Everything else falls back to editable action",
-          "body": "A paragraph the rules cannot classify does not disappear: it becomes an action row you can retitle, reassign or split by hand. Each row also keeps its source line, so you can always check which script lines produced it — the source column travels with the row into the exported CSV as well."
+          "title": "Notice where a paragraph becomes a shot",
+          "body": "If a line turns up as action, compare it with the recorded source. Retitle the row to describe what you want to film. When two visible beats belong in separate rows, add a blank line to your input and create the list again. Save earlier edits first."
         }
       ]
     },
     {
       "id": "sample-headed-script",
-      "title": "Worked sample 1: a headed script beside its rows",
-      "body": "This excerpt is an original two-scene short-film script. The rows beside it are the parser's real output, rendered from the same code that runs in the tool on this page — not a hand-typed mock-up. Read the left column as the paste, the right column as what comes back.",
+      "title": "Script to shot list example with scene headings",
+      "body": "This script to shot list example uses two scenes. Pick a row in the output and follow the source link to the corresponding lines in the excerpt. Trace the key through both scenes. Which shot shows who held it last? That question can reveal a missing insert sooner than a count of rows.",
       "items": [
         {
           "title": "What matched exactly",
-          "body": "Both `INT.` and `EXT.` headings were picked up, so the scene column is populated for every row. Mara's cue produced a dialogue row with her name in the speaker column, and the action paragraphs became one action row each. The shot numbers run continuously across the scene change rather than restarting, so the crew reads one ordered list."
+          "body": "Both INT. and EXT. headings were picked up, so the scene column is populated for every row. Mara's cue produced a dialogue row with her name in the speaker column, and the action paragraphs became one action row each. The shot numbers run continuously across the scene change rather than restarting, so the crew reads one ordered list."
         },
         {
           "title": "What the parser proposed but did not decide",
           "body": "The camera column is a proposal, not a fact: the rules suggest a starting value per row, and you confirm or change it. A close-up on Mara delivering the request is a shooting decision that belongs to you, not to a text parser — the list gives you the row and a plausible default, and you edit from there."
         },
         {
-          "title": "Deciding how many rows a scene needs",
-          "body": "The parser makes one row per beat it finds; it does not decide how you would actually shoot a scene. If you would cover the cafe action in a single wide plus an insert, merge or re-mark the rows yourself. The rule of thumb: the list after your pass should match the shots you intend to set up on the day, not the paragraphs on the page. If a beat needs a drawn frame as well as a line on the list, the same engine drives the script to storyboard page, where each beat becomes an editable panel."
+          "title": "Decide where a cut earns its place",
+          "body": "Suppose Mara hands over a key. A wide shot can establish who is near the door. A separate insert can show which key changed hands. Those are different setups even when the script fits the whole exchange on one line. To split them, rewrite the action as two paragraphs before generating, or add the extra setup to a copy of your CSV. If the key is incidental, leave the action in the wide shot."
         }
       ]
     },
     {
       "id": "sample-unheaded-script",
       "title": "Worked sample 2: a script with no scene headings",
-      "body": "Many drafts arrive as prose — a treatment, a beat sheet, or a scene written without standard headings. The parser still returns a useful first pass. Here is a short unheaded script and, below it, the parser's actual output for it.",
+      "body": "Moving from script to shot list gets trickier with a treatment or a beat sheet. In the passage below, blank lines carry most of the structure. Check where each row begins and ends before choosing a frame size.",
       "items": [
         {
           "title": "How plain paragraphs became rows",
           "body": "With no headings to find, each paragraph became one row in reading order, and the action/subject column carries the paragraph text. Blank lines are what separate beats here: delete a blank line and two paragraphs merge into one longer row; add one and a single paragraph splits."
         },
         {
-          "title": "What you must set by hand",
-          "body": "Three things stay empty or generic in this mode, and filling them is what makes the list shootable. First, scene names: with no headings the parser cannot know where one location ends and another begins, so you type `EXT. ROOFTOP - NIGHT` (or whatever applies) into the scene column. Second, shot size: wide, medium or close is your call per row. Third, camera: the proposed values are starting points, and on prose drafts they carry less signal than in a headed script because there is no formatting telling the parser where speech begins. Budget ten minutes of hand-editing for a page of prose and the list comes out usable."
+          "title": "Supply the missing location",
+          "body": "Check whether the opening rows have a scene value. For a draft without headings, put EXT. ROOFTOP - NIGHT above the relevant passage in the input. Save any edited rows first and build the list again. If the words are final and you just need a location label for the crew, fill that column in the exported spreadsheet. The row editor changes framing and action, while scene names come from the input."
+        },
+        {
+          "title": "Compare two readings",
+          "body": "Read the first paragraph once as a continuous take. Then imagine the first cut takes you to a detail the audience must notice. Separate that detail with a blank line and compare how the number of rows changes. The useful version is the one that gives the crew a clear reason to set up the camera again."
         }
       ]
     },
     {
       "id": "export",
-      "title": "How the list leaves the page",
-      "body": "When the rows look right, export them as CSV. The file carries these exact columns: shot, title, scene, action, speaker, dialogue, camera, movement, duration_s, source. The shot column holds the continuous row number, the title a short label for the beat, and the source column the script line each row came from, so the crew can trace any row back to the page. Parsing and CSV export both run in the visitor's browser — nothing is uploaded and no metered calls are made — and the workspace is free to use, with no sign-in, no daily count and no watermark on the exported file.",
+      "title": "Check the CSV before the crew sees it",
+      "body": "For a script to shot list handoff, keep a copy of the script with the CSV. The ten columns are shot, title, scene, action, speaker, dialogue, camera, movement, duration_s and source. The source connects a planned setup with the line that suggested it. You can build and export a list locally without signing in.",
       "items": [
         {
-          "title": "Opens in ordinary software",
-          "body": "The CSV opens in any ordinary spreadsheet application, so a 1st AD or a co-writer needs nothing beyond what they already have installed. It prints cleanly, sorts by any column, and survives email."
+          "title": "Check the file against your edit",
+          "body": "Open the downloaded CSV and find the row with the watch. If you used the example above, look for close in the camera field and 3 under duration_s. Compare the action you edited with the source field. The latter keeps the script text, even if you rewrite what the audience should see."
+        },
+        {
+          "title": "Keep story order recoverable",
+          "body": "Save an untouched copy in reading order. In a second copy, add a setup column and group rows you could film without moving lights or equipment. Sort the complete rows together. Retain the shot number so the editor can put the action back in story order after you group the locations."
+        },
+        {
+          "title": "Check a line with punctuation",
+          "body": "If the speaker says Wait, listen, that comma belongs inside the dialogue. Use a CSV import with double quotes as the text qualifier. Check the source field as well. It can span several lines, so counting lines in a text editor will not tell you how many shots you have."
+        },
+        {
+          "title": "Estimate screen time separately",
+          "body": "Add the duration_s column to estimate the length of the cut. Four shots of three seconds give a twelve-second cut before transitions. They tell you little about the hours required to shoot it. A lighting change can take longer than every shot in that cut combined. Put setup time in its own column."
+        },
+        {
+          "title": "Hand off a revision",
+          "body": "Give each export a revision date in its filename. A new action at the beginning of a scene can move every later shot number. Compare the source text and the scene name on both versions before transferring a note such as ‘need a second angle’ to the new sheet. For an insert added after export, keep the original row number in a separate column. That way the revision can still be traced to the script everyone read."
         }
       ]
     },
     {
       "id": "limits",
       "title": "What this list is — and is not",
-      "body": "Honest limits, in one place, so you know what a first pass buys you and what it does not.",
+      "body": "Treat the first script to shot list pass as a reading of the page. On a second pass, decide what the viewer needs to know at the end of each shot. One pass can follow a rule. The other needs your knowledge of the story.",
       "items": [
         {
           "title": "A rules-based first pass, not generated artwork",
@@ -108,15 +136,19 @@
           "body": "Every camera, movement and duration value in the list is an editable proposal. Treat them as placeholders to react to during your shooting pass, not as decisions the tool has made for you."
         },
         {
-          "title": "Wrong attribution is fixed, not accepted",
-          "body": "If a row shows the wrong speaker — an all-caps word that is not a name, or a name separated from its line by pasting glitches — correct the row in the list rather than accepting it. Same for a wrong scene: fix the scene label on the affected rows. The source column tells you instantly which script lines produced the bad row, so the fix is quick and the exported CSV carries your correction, not the error."
+          "title": "Correct the right field",
+          "body": "A stray capitalized label can become a speaker. Open Edit and repair the speaker and dialogue together. When a whole stretch of rows has the wrong location, fix the scene heading in your input instead. Export the previous list first so you can recover choices you already made."
+        },
+        {
+          "title": "Plan for continuity across separate takes",
+          "body": "Go back to the repair shop and look at the watch. In the wide shot, Jo pushes it toward Kai with the face up. In the closer view, would Kai see the dial or the strap? Write down which way the crown points and which hand enters the picture first. Add those observations to the action field of the relevant rows while the scene is fresh. Your crew can then reset the prop between setups without replaying the first take."
         }
       ]
     },
     {
       "id": "troubleshooting",
-      "title": "Troubleshooting the first pass",
-      "body": "Most bad first passes come from formatting, not from the script's content. These are the fixes that come up most often.",
+      "title": "Repair a breakdown that lost a beat",
+      "body": "If a script to shot list conversion skips a line you care about, look for the text in the neighboring rows before adding it again. An unexpected line break can attach the words to a previous speech or cause a new line to be read as action.",
       "items": [
         {
           "title": "Dialogue merged into action",
@@ -127,12 +159,16 @@
           "body": "If rows from your second location carry the first scene's name, the second heading was not on a line by itself. Scene headings must stand alone; inline mentions of locations inside an action paragraph do not create scenes."
         },
         {
-          "title": "A run-together paragraph made one giant row",
-          "body": "Prose pasted from a PDF often loses its blank lines, so several beats arrive as one paragraph and become one row. Add blank lines between beats in the input, or split the row by hand in the list — whichever is faster for the size of the correction."
+          "title": "One paragraph became a long row",
+          "body": "Pasted text can lose blank lines. Compare your input with the last line included in the unexpected row. Separate the next physical action with a blank line and try the short passage on its own before rebuilding the entire scene."
         },
         {
-          "title": "Shot numbers restart unexpectedly",
-          "body": "They do not: numbering runs continuously through the list. If your crew expects per-scene numbering, sort or re-label in the spreadsheet after export rather than in the tool."
+          "title": "The crew numbers each scene separately",
+          "body": "The tool keeps one sequence across scenes. Leave that sequence intact and add a second column in the spreadsheet for production labels. For example, keep shots 7 and 8 in story order while labeling their setups 3A and 3B."
+        },
+        {
+          "title": "Rows look alike after changing defaults",
+          "body": "If you changed the default camera or duration before generating, compare two rows with different actions. Adjust each camera and duration individually where they need to differ. Use a close view for a key detail and a wider one to show the distance between two people. Watch for repeated framing that hides a change in the scene."
         }
       ]
     }
