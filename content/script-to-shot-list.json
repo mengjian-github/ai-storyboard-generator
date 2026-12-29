@@ -1,0 +1,154 @@
+{
+  "title": "Script to Shot List | AI Storyboard Generator",
+  "description": "Turn a pasted script into a numbered shot list: scene, shot number, camera, action and dialogue, then export the rows as CSV in your browser.",
+  "h1": "Script to shot list",
+  "heroText": "Paste a screenplay — or an unheaded prose draft — and get a production shot list: numbered rows with scene, shot number, camera, action, speaker and dialogue, ready to hand to the crew. This page builds the written list, not drawn frames; for drawn panels, the script to storyboard workflow covers that job. Parsing and export run in your browser, with no sign-in and no daily count, and your script never leaves your device.",
+  "ctas": [
+    {
+      "label": "Build the shot list",
+      "href": "/script-to-shot-list/#tool",
+      "primary": true
+    },
+    {
+      "label": "Try the sample script",
+      "href": "/script-to-shot-list/#tool"
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Paste the script, read the rows",
+      "body": "The tool on this page takes your pasted script and returns the shot list directly beneath it. Each beat the parser finds becomes one numbered row: the scene it belongs to, its shot number, a proposed camera value, the action or subject of the shot, the speaker where there is dialogue, and the spoken line itself. Every row stays editable — fix a scene name, change a shot size, reword an action — and the editable worked example sits just below the tool so you can check the output against real input before pasting your own draft. When you are happy with the rows, export them as CSV and the file downloads locally.",
+      "items": [
+        {
+          "title": "Start here",
+          "body": "Scroll to the tool, paste your script or load the sample, and read the numbered rows it returns. The list is the deliverable: nothing else on the page has to happen before the CSV is useful."
+        }
+      ]
+    },
+    {
+      "id": "what-the-parser-reads",
+      "title": "What the parser reads from your script",
+      "body": "The in-browser parser works on four kinds of lines, and knowing them tells you exactly what shape of list you will get back. It is deliberately simple: it is not reading your script for meaning, it is recognising layout, so anything that arrives in one of these shapes is captured, and anything that does not still becomes a row you can fix by hand.",
+      "items": [
+        {
+          "title": "Scene headings on their own line",
+          "body": "A line such as `INT. STATION CAFE - DAWN` standing alone opens a new scene. Every row after it inherits that scene name until the next heading appears, so the scene column of your shot list is filled from the headings you paste — not guessed."
+        },
+        {
+          "title": "A character name above dialogue",
+          "body": "A name on its own line directly above a paragraph of speech is read as the speaker, and the paragraph below it becomes that row's dialogue. This is the same all-caps cue convention screenplays already use, so a properly formatted script needs no extra marking."
+        },
+        {
+          "title": "Action paragraphs",
+          "body": "A plain paragraph that is neither a heading nor a character cue becomes an action row — the visible beat the camera will cover. Action stays separate from dialogue, so a crew member scanning the list can see at a glance which rows describe what is seen and which are spoken."
+        },
+        {
+          "title": "Everything else falls back to editable action",
+          "body": "A paragraph the rules cannot classify does not disappear: it becomes an action row you can retitle, reassign or split by hand. Each row also keeps its source line, so you can always check which script lines produced it — the source column travels with the row into the exported CSV as well."
+        }
+      ]
+    },
+    {
+      "id": "sample-headed-script",
+      "title": "Worked sample 1: a headed script beside its rows",
+      "body": "This excerpt is an original two-scene short-film script. The rows beside it are the parser's real output, rendered from the same code that runs in the tool on this page — not a hand-typed mock-up. Read the left column as the paste, the right column as what comes back.",
+      "items": [
+        {
+          "title": "What matched exactly",
+          "body": "Both `INT.` and `EXT.` headings were picked up, so the scene column is populated for every row. Mara's cue produced a dialogue row with her name in the speaker column, and the action paragraphs became one action row each. The shot numbers run continuously across the scene change rather than restarting, so the crew reads one ordered list."
+        },
+        {
+          "title": "What the parser proposed but did not decide",
+          "body": "The camera column is a proposal, not a fact: the rules suggest a starting value per row, and you confirm or change it. A close-up on Mara delivering the request is a shooting decision that belongs to you, not to a text parser — the list gives you the row and a plausible default, and you edit from there."
+        },
+        {
+          "title": "Deciding how many rows a scene needs",
+          "body": "The parser makes one row per beat it finds; it does not decide how you would actually shoot a scene. If you would cover the cafe action in a single wide plus an insert, merge or re-mark the rows yourself. The rule of thumb: the list after your pass should match the shots you intend to set up on the day, not the paragraphs on the page. If a beat needs a drawn frame as well as a line on the list, the same engine drives the script to storyboard page, where each beat becomes an editable panel."
+        }
+      ]
+    },
+    {
+      "id": "sample-unheaded-script",
+      "title": "Worked sample 2: a script with no scene headings",
+      "body": "Many drafts arrive as prose — a treatment, a beat sheet, or a scene written without standard headings. The parser still returns a useful first pass. Here is a short unheaded script and, below it, the parser's actual output for it.",
+      "items": [
+        {
+          "title": "How plain paragraphs became rows",
+          "body": "With no headings to find, each paragraph became one row in reading order, and the action/subject column carries the paragraph text. Blank lines are what separate beats here: delete a blank line and two paragraphs merge into one longer row; add one and a single paragraph splits."
+        },
+        {
+          "title": "What you must set by hand",
+          "body": "Three things stay empty or generic in this mode, and filling them is what makes the list shootable. First, scene names: with no headings the parser cannot know where one location ends and another begins, so you type `EXT. ROOFTOP - NIGHT` (or whatever applies) into the scene column. Second, shot size: wide, medium or close is your call per row. Third, camera: the proposed values are starting points, and on prose drafts they carry less signal than in a headed script because there is no formatting telling the parser where speech begins. Budget ten minutes of hand-editing for a page of prose and the list comes out usable."
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "title": "How the list leaves the page",
+      "body": "When the rows look right, export them as CSV. The file carries these exact columns: shot, title, scene, action, speaker, dialogue, camera, movement, duration_s, source. The shot column holds the continuous row number, the title a short label for the beat, and the source column the script line each row came from, so the crew can trace any row back to the page. Parsing and CSV export both run in the visitor's browser — nothing is uploaded and no metered calls are made — and the workspace is free to use, with no sign-in, no daily count and no watermark on the exported file.",
+      "items": [
+        {
+          "title": "Opens in ordinary software",
+          "body": "The CSV opens in any ordinary spreadsheet application, so a 1st AD or a co-writer needs nothing beyond what they already have installed. It prints cleanly, sorts by any column, and survives email."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this list is — and is not",
+      "body": "Honest limits, in one place, so you know what a first pass buys you and what it does not.",
+      "items": [
+        {
+          "title": "A rules-based first pass, not generated artwork",
+          "body": "This list is produced by layout rules, not by an image model, and this page produces no artwork at all. The deliverable is text rows. If you want drawn panels next to the rows, that is the storyboard maker's job, on its own page."
+        },
+        {
+          "title": "Camera and framing values are proposals",
+          "body": "Every camera, movement and duration value in the list is an editable proposal. Treat them as placeholders to react to during your shooting pass, not as decisions the tool has made for you."
+        },
+        {
+          "title": "Wrong attribution is fixed, not accepted",
+          "body": "If a row shows the wrong speaker — an all-caps word that is not a name, or a name separated from its line by pasting glitches — correct the row in the list rather than accepting it. Same for a wrong scene: fix the scene label on the affected rows. The source column tells you instantly which script lines produced the bad row, so the fix is quick and the exported CSV carries your correction, not the error."
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting the first pass",
+      "body": "Most bad first passes come from formatting, not from the script's content. These are the fixes that come up most often.",
+      "items": [
+        {
+          "title": "Dialogue merged into action",
+          "body": "If a spoken line landed in the action column, the character cue probably was not on its own line — perhaps the name and the speech share a paragraph after a copy-paste. Put the name alone on its own line with a blank line before it, and re-run."
+        },
+        {
+          "title": "One scene swallowed the next",
+          "body": "If rows from your second location carry the first scene's name, the second heading was not on a line by itself. Scene headings must stand alone; inline mentions of locations inside an action paragraph do not create scenes."
+        },
+        {
+          "title": "A run-together paragraph made one giant row",
+          "body": "Prose pasted from a PDF often loses its blank lines, so several beats arrive as one paragraph and become one row. Add blank lines between beats in the input, or split the row by hand in the list — whichever is faster for the size of the correction."
+        },
+        {
+          "title": "Shot numbers restart unexpectedly",
+          "body": "They do not: numbering runs continuously through the list. If your crew expects per-scene numbering, sort or re-label in the spreadsheet after export rather than in the tool."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What does a shot list contain, and how are the rows ordered?",
+      "answer": "Each row gives the scene, the shot number, a proposed camera value, the action or subject, the speaker, and the dialogue where there is any. Rows appear in the order of the beats in your script — reading order, continuing across scene changes — which is story order for the read-through; you reorder for shooting in the spreadsheet afterwards if you need to."
+    },
+    {
+      "question": "What is in the CSV file?",
+      "answer": "One line per shot row, with the columns shot, title, scene, action, speaker, dialogue, camera, movement, duration_s and source. It is a plain CSV that opens in any ordinary spreadsheet software, and it carries no watermark."
+    },
+    {
+      "question": "When should I use storyboard panels instead of the list?",
+      "answer": "Use this page when the crew needs the written plan: what is shot, who speaks, in what order. Use the storyboard maker when a beat needs a drawn frame to discuss composition or blocking, or the script to storyboard workflow when you want drawn panels generated from the same pasted script."
+    }
+  ]
+}

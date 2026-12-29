@@ -1,4 +1,5 @@
 import type { NativeRouteProps as PageProps } from "./registry";
+import Link from "next/link";
 import { HeroTool, Closing, Section, Cards, inline } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { PageSections } from "@/components/site/PageSections";
@@ -50,6 +51,11 @@ export default function StoryboardMakerPage({ route, content, config }: PageProp
         {/* The page's earlier section names stay as jump targets: the board, the handoff files and the plans note now sit on these sections. */}
         <PageSections content={content} faqTitle={t.faq} anchorAliases={{ "blank-cards": "image-board", "export-files": "handoff-check", faq: "plans" }} />
         <Closing id="return-to-workspace" title={t.backToTool} line={inline(content.heroText)} action={<a className="ss-primary ss-closing-link" href="#workspace">{t.addShot}</a>} />
+        <Section className="ss-related-pages" title="Related page">
+          <p>
+            Need a written list for the crew instead of drawn panels? <Link href="/script-to-shot-list/">Turn a pasted script into a numbered shot list</Link> and export the rows as CSV.
+          </p>
+        </Section>
       </main>
       <SiteFooter config={config} />
     </>

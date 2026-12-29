@@ -211,3 +211,13 @@ main .ss-section + .ss-section:not(.ss-band) { padding-block-start: 0; }
 /* The first-screen tool keeps the page's subject: a generous roomy panel
    (post-launch finding: the tool held only 34% of the first screen). */
 .ss-hero-tool .ss-tool { min-height: clamp(430px, 55svh, 540px); }
+
+/* The header now carries four page links, which need about 1050px beside the
+   wordmark and Sign in; under the frame's 68rem header width they were squeezed
+   until every link broke mid-word at 1024px. Collapse them into the frame's own
+   menu at that width, whatever the number of links. */
+@container ss-nav (width < 68rem) {
+  .ss-header-row > .ss-header-nav { display: none; }
+  .ss-header-row > .ss-header-nav + .ss-header-actions { margin-inline-start: auto; }
+  .ss-header-row > .ss-header-nav + .ss-header-actions .ss-header-menu { display: block; }
+}

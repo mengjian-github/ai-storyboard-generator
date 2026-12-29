@@ -11,6 +11,7 @@ import { PricingPage } from "./PricingPage";
 import { PrivacyPage } from "./PrivacyPage";
 import { RefundPage } from "./RefundPage";
 import ScriptToStoryboardPage from "./ScriptToStoryboardPage";
+import ScriptToShotListPage from "./ScriptToShotListPage";
 import StoryboardMakerPage from "./StoryboardMakerPage";
 import { TermsPage } from "./TermsPage";
 
@@ -32,6 +33,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,
   "/script-to-storyboard/": ScriptToStoryboardPage,
+  "/script-to-shot-list/": ScriptToShotListPage,
   "/storyboard-maker/": StoryboardMakerPage,
   "/terms/": TermsPage,
 };
