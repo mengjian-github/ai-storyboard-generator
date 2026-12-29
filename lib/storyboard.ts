@@ -73,8 +73,8 @@ export function titleFor(action: string, dialogue: string, scene: string, n: num
 }
 
 export function parseScript(source: string, mode: Project["mode"] = "board"): Shot[] {
-  const text = source.replace(/\r\n?/g, "\n").trim();
-  if (!text) return [];
+  const text = source.replace(/\r\n?/g, "\n");
+  if (!text.trim()) return [];
   const lines = text.split("\n");
   const shots: Shot[] = [];
   let scene = "";
@@ -89,18 +89,19 @@ export function parseScript(source: string, mode: Project["mode"] = "board"): Sh
     sourceLineBuf.push(lineNumber);
   };
   const flush = () => {
-    const action = actionBuf.join(" ").trim();
+    // Scene context persists across beats. Only newly read lines can create another shot.
+    if (!sourceLineBuf.length) return;
     const dialogue = dialogueBuf.join(" ").trim();
-    if (!action && !dialogue && !scene) return;
-    const src = sourceBuf.join("\n").trim() || scene;
+    const action = actionBuf.join(" ").trim() || (dialogue ? "" : pendingSpeaker);
+    const src = sourceBuf.join("\n").trim();
     const body = action || dialogue;
     const n = shots.length;
     shots.push({
       id: uid(),
-      title: titleFor(action, dialogue, scene, n + 1),
+      title: body ? titleFor(action, dialogue, scene, n + 1) : scene,
       action,
       dialogue,
-      speaker: speaker || pendingSpeaker,
+      speaker: dialogue ? speaker || pendingSpeaker : "",
       source: src,
       sourceStartLine: sourceLineBuf[0],
       sourceEndLine: sourceLineBuf[sourceLineBuf.length - 1],
@@ -115,7 +116,11 @@ export function parseScript(source: string, mode: Project["mode"] = "board"): Sh
   for (const [lineIndex, raw] of lines.entries()) {
     const lineNumber = lineIndex + 1;
     const line = raw.trim();
-    if (!line) { flush(); continue; }
+    if (!line) {
+      // A blank after the slug line belongs to the next beat, not a separate shot.
+      if (actionBuf.length || dialogueBuf.length || pendingSpeaker) flush();
+      continue;
+    }
     if (HEADING.test(line)) { flush(); scene = line; recordSource(line, lineNumber); continue; }
     if (SPEAKER.test(line) && !/[.!?]$/.test(line) && line.length <= 30) {
       if (actionBuf.length || dialogueBuf.length) flush();

@@ -38,10 +38,12 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   const imgRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sourceRef = useRef<HTMLTextAreaElement>(null);
+  const touched = useRef(false);
+  const takeControl = () => { touched.current = true; };
   const key = `sb:${mode}`;
   const total = project ? totalSeconds(project.shots) : 0;
 
-  useEffect(() => { let live = true; get<Project>(key).then(p => { if (live && p && isProject(p)) { setProject(p); setState("success"); setRestored(true); track("project_reopen", { tool: toolId }); } }).catch(() => {}); return () => { live = false; }; }, [key, toolId]);
+  useEffect(() => { let live = true; get<Project>(key).then(p => { if (live && !touched.current && p && isProject(p)) { setProject(p); setState("success"); setRestored(true); track("project_reopen", { tool: toolId }); } }).catch(() => {}); return () => { live = false; }; }, [key, toolId]);
   useEffect(() => { if (!project) return; const id = setTimeout(() => { set(key, project).catch(() => {}); }, 400); return () => clearTimeout(id); }, [project, key]);
   const film = useRef<HTMLVideoElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -166,12 +168,15 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
   };
   // Answer on arrival: a first-time visitor sees the tool's own result without
   // hunting for a button — but only when no saved project was restored above.
-  const bootedRef = useRef(false);
   useEffect(() => {
-    if (bootedRef.current) return;
-    bootedRef.current = true;
-    const id = setTimeout(() => { get<Project>(key).then(p => { if (!(p && isProject(p))) trySample(); }).catch(() => {}); }, 800);
-    return () => clearTimeout(id);
+    let live = true;
+    const id = setTimeout(() => {
+      if (touched.current) return;
+      get<Project>(key).then(p => {
+        if (live && !touched.current && !(p && isProject(p))) trySample();
+      }).catch(() => {});
+    }, 800);
+    return () => { live = false; clearTimeout(id); };
   }, [key]);
   const updateShot = (i: number, patch: Partial<Shot>) => setProject(p => { if (!p) return p; setSample(false); return { ...p, shots: p.shots.map((s, k) => k === i ? { ...s, ...patch } : s), updatedAt: new Date().toISOString() }; })
   const move = (i: number, dir: -1 | 1) => setProject(p => { if (!p) return p; setSample(false); const j = i + dir; if (j < 0 || j >= p.shots.length) return p; const shots = [...p.shots]; [shots[i], shots[j]] = [shots[j], shots[i]]; return { ...p, shots, updatedAt: new Date().toISOString() }; });
@@ -241,8 +246,9 @@ export function StoryboardWorkspace({ mode, t, toolId }: { mode: Mode; t: UiStri
 
   return (
     <div data-capability={toolId} data-operation={toolId} data-state={state} data-tool-id={toolId}>
-    <ToolFrame id="workspace" state={state} className="sb-tool" error={error || undefined}
-      input={<div className="sb-inputs">
+    <ToolFrame id="storyboard-editor" state={state} className="sb-tool" error={error || undefined}
+      input={<div className="sb-inputs" onInputCapture={takeControl} onChangeCapture={takeControl}
+        onDropCapture={takeControl} onClickCapture={takeControl}>
         {mode === "maker" ? (
           <Field label={t.actionLabel}>
             <input data-tool-input="action" value={action} onChange={e => setAction(e.target.value)} placeholder={t.actionPlaceholder} aria-label={t.actionLabel} />
