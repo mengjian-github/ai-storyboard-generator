@@ -1,6 +1,6 @@
 import { Cards } from "@/components/Layout";
 import { parseScript } from "@/lib/storyboard";
-import { sourceLabel } from "@/components/ScriptBreakdownExample";
+import { sourceLabel, excerptLine } from "@/components/ScriptBreakdownExample";
 import { UNHEADED_SAMPLE } from "@/lib/shot-list-samples";
 
 // The unheaded sample this page describes: the paste first, and under it the
@@ -18,8 +18,8 @@ export function UnheadedBreakdownExample() {
             {scriptLines.map((line, index) => {
               const number = index + 1;
               return (
-                <li id={`unheaded-line-${number}`} data-script-line={number} key={number}>
-                  <code>{line || "\u00a0"}</code>
+                <li id={`unheaded-line-${number}`} data-script-line={number} key={number} title={line || undefined}>
+                  <code>{line ? excerptLine(line) : "\u00a0"}</code>
                 </li>
               );
             })}

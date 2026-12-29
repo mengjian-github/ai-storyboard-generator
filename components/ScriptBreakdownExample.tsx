@@ -18,6 +18,16 @@ export function sourceLabel(start: number, end: number) {
   return start === end ? `Source line ${start}` : `Source lines ${start}–${end}`;
 }
 
+// Scene headings stay verbatim; longer action and dialogue lines are shown as
+// excerpts so the paste column does not repeat the sentences the shot cards
+// already carry (the cards show the parser's full text).
+const EXCERPT_LIMIT = 18;
+export function excerptLine(line: string) {
+  if (/^(?:INT\.|EXT\.|EST\.|I\/E\.)/.test(line) || line.length <= EXCERPT_LIMIT) return line;
+  const cut = line.slice(0, EXCERPT_LIMIT).replace(/\s+\S*$/, "");
+  return `${cut}…`;
+}
+
 export function ScriptBreakdownExample() {
   const shots = parseScript(KEY_HANDOFF_SCRIPT);
   const scriptLines = KEY_HANDOFF_SCRIPT.split("\n");
@@ -27,8 +37,8 @@ export function ScriptBreakdownExample() {
       {scriptLines.map((line, index) => {
         const number = index + 1;
         return (
-          <li id={`script-line-${number}`} data-script-line={number} key={number}>
-            <code>{line || "\u00a0"}</code>
+          <li id={`script-line-${number}`} data-script-line={number} key={number} title={line || undefined}>
+            <code>{line ? excerptLine(line) : "\u00a0"}</code>
           </li>
         );
       })}
