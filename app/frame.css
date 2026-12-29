@@ -354,6 +354,9 @@
   .ss-hero > .ss-tool-examples { grid-column: feature; order: 2; min-inline-size: 0; }
   .ss-hero > .ss-hero-intro { grid-column: content; order: 3; display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-hero-intro > * { margin-block: 0; max-inline-size: var(--ss-measure); }
+  /* Centre the group against the tool when a site sets justify-self: center.
+     Keep the original reading width and start edge for ordinary copy. */
+  .ss-hero > .ss-hero-intro:where(:has(> :nth-child(2))) { grid-column: feature; max-inline-size: var(--ss-measure); }
   /* A centred caption should follow the tool's centre, not the middle of
      the left prose track. Ordinary start-aligned copy keeps the same edge. */
   .ss-hero > .ss-hero-intro:has(> p:only-child) { grid-column: feature; display: block; }

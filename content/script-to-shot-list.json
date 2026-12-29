@@ -144,7 +144,7 @@
     },
     {
       "question": "What is in the CSV file?",
-      "answer": "One line per shot row, with the columns shot, title, scene, action, speaker, dialogue, camera, movement, duration_s and source. It is a plain CSV that opens in any ordinary spreadsheet software, and it carries no watermark."
+      "answer": "It is a plain, comma-separated CSV with a header row on the first line, saved as UTF-8, so it opens in any ordinary spreadsheet software and carries no watermark."
     },
     {
       "question": "When should I use storyboard panels instead of the list?",

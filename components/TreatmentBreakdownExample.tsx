@@ -1,6 +1,6 @@
 import { Cards } from "@/components/Layout";
 import { parseScript } from "@/lib/storyboard";
-import { sourceLabel } from "@/components/ScriptBreakdownExample";
+import { sourceLabel, excerptLine } from "@/components/ScriptBreakdownExample";
 
 // A treatment with no scene headings, no all-caps character cues and no
 // quotation marks. The cards below are rendered from the same local parser
@@ -25,7 +25,7 @@ export function TreatmentBreakdownExample() {
         const number = index + 1;
         return (
           <li id={`treatment-line-${number}`} data-script-line={number} key={number}>
-            <code>{line || "\u00a0"}</code>
+            <code>{line ? excerptLine(line) : "\u00a0"}</code>
           </li>
         );
       })}
