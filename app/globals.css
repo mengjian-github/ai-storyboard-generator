@@ -107,6 +107,11 @@ main .ss-plans{grid-template-columns:minmax(0,1fr)}
  }
 }
 
+/* The frame drops a section's top padding after a sibling section (frame.css:
+   `.ss-section:not(.ss-band) + .ss-section:not(.ss-band)`), which left the
+   "Related page" heading flush with the section boundary. */
+main .ss-section.ss-lines.ss-related-pages:not(.ss-band){padding-block-start:var(--ss-section)}
+
 /* Leave the drawer breakpoint to the frame. Only the wordmark yields space. */
 .ss-header-row > a.brand:first-child,
 .ss-header-row > a.brand:first-child > span.brand-name {
