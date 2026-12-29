@@ -2,7 +2,7 @@
   "title": "Storyboard Maker | AI Storyboard Generator",
   "description": "Use a free storyboard maker to block scenes from blank cards, sketches, and local images. Review the sequence before handing it off for production.",
   "h1": "Storyboard Maker",
-  "heroText": "Use this storyboard maker to build a sequence from blank cards or a saved project JSON file. Free use runs on your own device, with no sign-in and no daily count; your images and free result are never uploaded.",
+  "heroText": "Use the storyboard maker to sketch a sequence one card at a time. Enter an action, pick a camera angle and play the frames together. Bring back a saved project if you already have a board.",
   "reveal": {
     "title": "Plan a three-shot reveal",
     "intro": "Who’s the delivery for? In the storyboard maker, use Add a shot three times. Select each blank card, set Camera and use Draw to sketch the counter and paper bag over the scene.",
@@ -41,7 +41,7 @@
     {
       "id": "blank-cards",
       "title": "Three steps from blank cards to a first cut",
-      "body": "A storyboard is a [sequence of frames planned before the shoot](https://en.wikipedia.org/wiki/Storyboard). Here you start from empty cards and build one shot at a time, so the board grows with the idea.",
+      "body": "A storyboard is a [sequence of frames planned before the shoot](https://en.wikipedia.org/wiki/Storyboard). Start the storyboard maker with the first thing the audience sees. Give it a verb and an object. “A door opens” gives you a frame you can draw. “Something feels wrong” tells you about the mood but leaves the picture undecided. For an empty start, type your first action as soon as the field is ready on a fresh visit. If examples have already appeared, decide which ones to keep. Adding a shot appends it to the board already on screen. Save any earlier work before starting over. A new card may carry a numbered placeholder until you supply its own title.",
       "steps": [
         {
           "title": "Type the action, add the card",
@@ -117,9 +117,24 @@
       }
     },
     {
+      "id": "empty-pot",
+      "title": "Try a three-card scene with one prop",
+      "body": "In the storyboard maker, add “Mara lifts an empty pot.” Make the second action “She tips it toward the window.” Finish with “A bright leaf unfolds.” On a fresh board with the three sample shots still present, these become cards four through six. You can keep the sample as an entrance to the room, or remove those cards and work with just the three you added. Look at the sequence before choosing a style for the drawings. If the pot looks full in the first frame, the ending has already been given away."
+    },
+    {
+      "id": "light-direction",
+      "title": "Will the audience notice the change?",
+      "body": "Leave the window on the same side of the pot in the first two panels. The light now gives the actor a reason to tilt the pot that way. In the third frame, draw the leaf emerging into that same patch of light. Run the storyboard maker preview at the size you expect a collaborator to use. If the leaf disappears on a phone, move closer for that last panel. Enlarging a tiny background detail in a final frame can make a reveal work without adding any new dialogue."
+    },
+    {
+      "id": "rehearsal-seconds",
+      "title": "Fit an action into nine seconds",
+      "body": "With the initial three-second length on each new shot, the pot example lasts nine seconds by itself. Try two seconds for the lift, three for the turn and four for the leaf. The running time stays the same. The emphasis moves to the reveal. Save a copy in the storyboard maker, then test a second cut with four seconds on the empty pot and two on the leaf. Show the versions to someone who hasn't seen either. Ask when they first expected the plant to grow."
+    },
+    {
       "id": "script-breakdown-difference",
       "title": "How this differs from script breakdown",
-      "body": "This page starts from blank cards and pictures. [Script to Storyboard](/script-to-storyboard/) starts from a written scene and keeps each source line on its card, so use that page when the script already exists and the breakdown has to stay tied to it.",
+      "body": "Use the storyboard maker when the picture comes first. You can plan a cooking demonstration, a silent comedy or a camera rehearsal from a handful of notes. [Script to Storyboard](/script-to-storyboard/) is a better starting point when you need to check each beat against lines in a script. Both routes give you a project you can reopen. If a writer sends a new draft halfway through a shoot, keep the original board and compare only the changed actions before replacing any of your sketches.",
       "steps": [
         {
           "title": "Start here when there is no script yet",
@@ -176,7 +191,7 @@
     {
       "id": "local-reference-images",
       "title": "Import local reference images and mark what they leave out",
-      "body": "A photo taken from roughly the camera position answers one question, such as whether the counter hides the actor's hands. The file is read in your browser and never uploaded.",
+      "body": "Take a photo from a likely camera position. Load it into the storyboard maker and check whether the action remains visible at the size of a card. A customer handing a ticket across a high counter might disappear below its edge. Take another photo from a step to the side and put it on the next card. Which one shows the handoff clearly? A location scout can answer that question with two quick photographs before you spend time drawing a detailed set.",
       "steps": [
         {
           "title": "Import a local image",
@@ -193,9 +208,19 @@
       ]
     },
     {
+      "id": "counter-shot",
+      "title": "Draw only the part that might go wrong",
+      "body": "During the ticket handoff, the actor's sleeve may cover a printed number that the next shot depends on. Mark the hand path with a single arrow in the storyboard maker. End the arrow short of the number. If you have to bend the wrist unnaturally to make that drawing work, try passing the ticket from the other edge. Keep a second panel showing where the recipient's fingers land. These two drawings give the actors a concrete move to try at the counter."
+    },
+    {
+      "id": "match-cut",
+      "title": "Test a match cut with two everyday objects",
+      "body": "Start with a round kitchen timer in the center of one card. End on a bicycle wheel in the same part of the next. Sketch a small mark at the top of each circle so you can compare its direction of travel. Put the frames side by side in the storyboard maker and check the size of each circle against the frame edge. If the wheel appears too low, move the camera or change the drawing. A close visual match makes it easier to understand why the cut belongs there."
+    },
+    {
       "id": "preview-and-duration",
       "title": "Preview the order and adjust each shot's duration",
-      "body": "The animatic plays your cards in order at their own lengths, so a cut that reads too fast shows up before anyone shoots. Pick Wide, Medium or Close-up per card: a [close-up](https://en.wikipedia.org/wiki/Close-up) frames a face or a hand, a wide shot the whole space.",
+      "body": "Use the storyboard maker to catch timing problems while edits are cheap. Try a wide frame for the room, a medium shot as the actor turns and a [close-up](https://en.wikipedia.org/wiki/Close-up) when a small movement matters. Play the board without reading the action text aloud. If you understand the movement but miss the object that motivated it, add time where the object first appears. Repeating the explanatory shot later can make the sequence feel slower without making that first moment any clearer.",
       "steps": [
         {
           "title": "Move shots up and down",
@@ -212,9 +237,24 @@
       ]
     },
     {
+      "id": "recording-notes",
+      "title": "What should a camera operator get from the board?",
+      "body": "Give each movement a starting point and a destination. “Pan from the stack of tickets to the empty booth” is more useful on set than “pan slowly.” Put what the operator should see at the end in the action note. On the next card, show what interrupts the empty frame. Use the storyboard maker to test the order. Try the move in the real space before setting a final duration. A still drawing cannot tell you whether the tripod fits beside the door."
+    },
+    {
+      "id": "cooking-lesson",
+      "title": "Plan a close view for a cooking lesson",
+      "body": "Put a bowl of batter on the first card. In the next picture show the whisk just above it, with a ribbon of batter falling back. Let the last card show how long the ribbon keeps its shape. Run those frames in the storyboard maker. If you can see the motion but cannot judge the texture, add a closer view of the ribbon on the surface. Keep the rim of the bowl in shot to give the audience a sense of scale. An overhead photograph can establish the kitchen, while a lower view may show the drop much better."
+    },
+    {
+      "id": "feedback-loop",
+      "title": "Check a vertical crop before the shoot",
+      "body": "A wide frame can make two actors and a doorway easy to read together. A phone crop may leave only one actor. Sketch the intended narrow frame over a copy of the reference picture in the storyboard maker. Play it next to the wide card and identify what disappears first. If it is the direction of a glance, consider a separate shot of the person being watched. If it is only empty wall, a small adjustment to the actors' positions may be enough. Check the actual crop on the recording device before committing to the setup."
+    },
+    {
       "id": "export-files",
       "title": "Export PDF, PNG and the shot list",
-      "body": "Open Export under the cards and pick the file that fits the next step. Each one is made in your browser.",
+      "body": "Open Export under the cards in the storyboard maker and pick the file that answers the next question. For an art review, a wide board image makes it easy to see whether the same color is pulling focus in every frame. For a camera rehearsal, a list of movements and lengths may be enough. Before sending anything, compare the final card with the end of the downloaded file. A file saved before the last edit can look convincing on the first page.",
       "steps": [
         {
           "title": "PDF for the table read",
@@ -229,6 +269,16 @@
           "body": "Export CSV gives one row per shot: title, scene, action, speaker, dialogue, camera, movement and seconds. Export project keeps an editable file that Import project JSON reopens."
         }
       ]
+    },
+    {
+      "id": "file-recovery",
+      "title": "Can someone else continue editing the sequence?",
+      "body": "Download project JSON from the storyboard maker and keep the source images in a folder beside it. Open the saved file in a fresh session, then check the number of cards, the drawing on the last edited frame and the total time. If an import fails, check that you selected the original project file rather than a CSV with a changed extension. Keep your current board open while you find the correct file. Return the revised project under a different name so both cuts remain available for comparison."
+    },
+    {
+      "id": "note-review",
+      "title": "Collect notes that survive a reorder",
+      "body": "Give reviewers a frame they can identify even after its number changes. “Keep the pot tilted until the first leaf straightens” tells an editor what the action needs to accomplish. “Make shot six longer” is harder to interpret when a new entrance appears. After a review, move just one card in the storyboard maker and play the two surrounding cuts. A reaction can look like a prediction when it moves ahead of its cause. Confirm that both transitions still tell the story you intended."
     }
   ],
   "faq": [

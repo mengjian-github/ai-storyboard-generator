@@ -2,7 +2,7 @@
   "title": "AI Storyboard Generator — Free Script to Storyboard",
   "description": "Use AI Storyboard Generator to plan your shoot: turn a script into editable panels, preview their timing, and download a storyboard and shot list free.",
   "h1": "AI Storyboard Generator",
-  "heroText": "AI Storyboard Generator turns your script into numbered, editable shot cards so you can work out what to film before you get to set.",
+  "heroText": "Use the AI storyboard generator to turn a short script into editable shot cards. Check the framing, play a timed preview and download the shot list. The first pass runs in your browser.",
   "ctas": [
     {
       "label": "Create shot cards",
@@ -19,7 +19,7 @@
     {
       "id": "from-script",
       "title": "Read the first pass",
-      "body": "Start with a draft you can check against the script. The heading and dialogue examples below use [Fountain screenplay conventions](https://fountain.io/syntax/).",
+      "body": "Give the AI storyboard generator one scene you can read in a minute. A heading sets the location, a line of action gives the camera something to see, and a speaker name on its own line helps separate speech from action. These examples follow [Fountain screenplay conventions](https://fountain.io/syntax/). You can also paste ordinary paragraphs. Replace any example text with your scene and choose Create shot cards. You can start typing as soon as the field is ready. Keep the script beside the board for a first read.",
       "steps": [
         {
           "title": "Mark the location change",
@@ -74,9 +74,24 @@
       }
     },
     {
+      "id": "greenhouse-test",
+      "title": "What comes out of a two-location script?",
+      "body": "Try this scene in the AI storyboard generator. Write INT. GREENHOUSE - DAY on its own line. Leave a blank line, write “Mara lifts an empty pot.” and leave another blank line. Type MARA, press Return once and write “It needs sunlight.” After another blank line, add EXT. GARDEN - DAY. Leave one more blank line and finish with “A bright leaf unfolds.” Leave the quotation marks out of the script. The pauses between these groups matter because they give the local reader distinct pieces of action to work with."
+    },
+    {
+      "id": "greenhouse-read",
+      "title": "Read the three cards against the script",
+      "body": "In this example the AI storyboard generator creates three shots. The first carries the greenhouse heading and the action of lifting the pot. The second pairs MARA with “It needs sunlight.” The third gives the leaf its own action in the garden. A blank line after the garden heading still leaves the leaf on that same shot. If the transition needs a separate picture, try adding a new action paragraph such as “Mara pushes the greenhouse door open.” A shot of a door gives the audience a way to follow her outside."
+    },
+    {
+      "id": "greenhouse-clock",
+      "title": "Compare two timings for the leaf",
+      "body": "Try the original three shots with the starting settings. The AI storyboard generator suggested three seconds for the pot, two for the line of dialogue and two and a half for the leaf. Together they play for seven and a half seconds. Change only the last duration to four seconds for a nine second version. Read the words aloud and watch the leaf unfold in your imagination as the frame holds. If the pause weakens the connection between the line and its answer, return to the shorter timing. You can make this decision with a simple sketch."
+    },
+    {
       "id": "choose-coverage",
       "title": "Decide what to film",
-      "body": "A change of paragraph isn't necessarily a cut. Read each card as a proposal for what the camera needs to show, then decide how much of the scene belongs in that view.",
+      "body": "Picture a locksmith entering a workshop at night. Light spills under a locked door. She slips a key from a drawer but hesitates when she hears a whistle. The AI storyboard generator can separate the actions. You decide when the audience sees the key and whether the whistle comes before they see her face. Try two versions on paper. In the first, we notice her hand reaching for the drawer. In the second, we discover the key only when it rattles against the lock. The same scene now asks two different questions.",
       "items": [
         {
           "title": "Give the scene a geography",
@@ -102,9 +117,14 @@
       }
     },
     {
+      "id": "lock-coverage",
+      "title": "What can you film from one position?",
+      "body": "In the locksmith scene, put the camera beside the workbench. Can the audience see both the lit doorway and the drawer in a single frame? If so, keep the entrance and the reach together. Add a closer view only for the detail that changes the story, such as the wrong key on the ring. The AI storyboard generator might suggest a framing change after each beat. Treat it as an invitation to look at coverage. A continuous shot can carry several beats without moving the camera."
+    },
+    {
       "id": "generator-or-maker",
       "title": "Choose a storyboard generator or a blank storyboard maker",
-      "body": "A storyboard generator builds a first shot sequence from script text, while a manual storyboard maker starts from panels you arrange yourself. Pick based on whether your scene is already written or still being blocked visually.",
+      "body": "If you have a scene on the page, the AI storyboard generator saves you the first round of typing action and dialogue into cards. If you have a sequence of sketches, start with a blank board and import the pictures in viewing order. Either way, pick a single moment to test before filling out a whole episode. A difficult transition teaches you more about the board you need than a dozen easy establishing shots.",
       "items": [
         {
           "title": "Start from written pages",
@@ -123,7 +143,7 @@
     {
       "id": "compose-frames",
       "title": "Block the frame",
-      "body": "A rough panel is useful when it settles a specific question about staging. Choose the simplest mark that makes that decision clear to the person who will film it.",
+      "body": "Decide where the viewer should look as each shot begins. In the workshop, the first point of interest might be a stripe of light on the floor. For the second shot, place the locksmith's shoes where the stripe ended. The eye has a short distance to travel. A rough drawing that gets those positions right can settle the cut before anyone worries about the color of her coat. Leave room for the hand that enters from the edge of the next panel.",
       "items": [
         {
           "title": "Place the actors",
@@ -144,19 +164,57 @@
       ],
       "table": {
         "caption": "The staging questions a rough panel can settle",
-        "columns": ["Panel mark", "Question it settles", "Good enough when"],
+        "columns": [
+          "Panel mark",
+          "Question it settles",
+          "Good enough when"
+        ],
         "rows": [
-          { "cells": ["Posed characters", "Who is in the frame and who turns away", "A step between the two people stays visible"] },
-          { "cells": ["Composition preset + arrow", "Where the eye travels inside the frame", "The arrow stays clear of faces and props the crew must recognize"] },
-          { "cells": ["Location photo", "Whether the real bench blocks the exit view", "The photo answers the blocking question on its own"] },
-          { "cells": ["Side-by-side panels", "Whether the conversation reads across the cut", "Both speakers no longer look the same way"] }
+          {
+            "cells": [
+              "Posed characters",
+              "Who is in the frame and who turns away",
+              "A step between the two people stays visible"
+            ]
+          },
+          {
+            "cells": [
+              "Composition preset + arrow",
+              "Where the eye travels inside the frame",
+              "The arrow stays clear of faces and props the crew must recognize"
+            ]
+          },
+          {
+            "cells": [
+              "Location photo",
+              "Whether the real bench blocks the exit view",
+              "The photo answers the blocking question on its own"
+            ]
+          },
+          {
+            "cells": [
+              "Side-by-side panels",
+              "Whether the conversation reads across the cut",
+              "Both speakers no longer look the same way"
+            ]
+          }
         ]
       }
     },
     {
+      "id": "line-of-sight",
+      "title": "Trace one eyeline across the cut",
+      "body": "Draw the locksmith on the left, looking right toward the sound. On the following panel, put the doorway where she looked. Show the pair to someone who hasn't read the script and ask what made her turn. If they point to the window, the framing has made a different promise. Move the door, change her gaze or insert a wider view that reveals both openings. The best fix depends on what you want the audience to suspect before the door opens."
+    },
+    {
+      "id": "movement-test",
+      "title": "Give a moving shot two landmarks",
+      "body": "A movement label describes the direction of a shot. Add its first and last visible details to Action so another person can stage it. For a pan, start with the drawer and end where the strip of light disappears. For a push toward the lock, decide when the key teeth should fill the frame. If the move crosses a doorway or another actor, make a second sketch showing that halfway point. A still-frame preview can help you budget time, but rehearse the move in the space to see if the camera fits."
+    },
+    {
       "id": "edit-preview-export",
       "title": "Check the cut",
-      "body": "The board and timing preview follow the same shot order. Use an animatic, a timed playback of your still frames, to see where a cut lands before filming anything.",
+      "body": "Play the sequence once without explaining it to anyone. Stop at the first place you lose track of the key. Did the last frame show it in her right hand and the next put it in her left? Did the change of angle hide the drawer? Adjust those panels first. Then listen to someone read the line aloud while you run the animatic. The AI storyboard generator supplies starting lengths, and your read tells you how long to hold each frame.",
       "steps": [
         {
           "title": "Test an earlier reveal",
@@ -173,9 +231,19 @@
       ]
     },
     {
+      "id": "pitch-run",
+      "title": "How would a product demonstration change the board?",
+      "body": "Paste three short actions into the AI storyboard generator. A rider lifts a folded bicycle from a train. She opens the hinge. The front wheel locks into place. On the first card, show the size of the folded frame relative to her arm. On the second, keep her fingers clear of the catch. On the third, hold long enough for a viewer to see the lock engage. Ask a new viewer to explain the mechanism from the pictures alone before you record narration. A missed step is usually easiest to repair here."
+    },
+    {
+      "id": "speaker-check",
+      "title": "Can the audience follow a conversation with one face on screen?",
+      "body": "Read both sides of a phone call with the camera staying on the listener. The AI storyboard generator may give each line its own card. Keep the speaker attached to the correct words and describe the listener's action separately. A hand closing over the key can be more revealing than a cut to the person talking. Add a pause after the question if you want the audience to see the lie taking shape. Time that pause with the actor before you make it part of the shooting plan."
+    },
+    {
       "id": "handoff",
       "title": "Send the right file",
-      "body": "Decide whether the recipient needs to read the sequence, discuss its pictures or work with its rows. The exports are free and carry no watermark.",
+      "body": "A director reviewing a cut needs to see adjacent pictures. A camera assistant needs to sort setups by location and movement. Someone taking over the edit needs the original cards. Choose the export to fit the job. For a quick check, open the first and last entries in your downloaded file and compare them with the board. A one-shot revision near the beginning can change every number that follows. Put the date and a scene name in the filename before sharing.",
       "items": [
         {
           "title": "PDF for the read-through",
@@ -196,9 +264,14 @@
       ]
     },
     {
+      "id": "revision-check",
+      "title": "Hand over a sequence that can survive a revision",
+      "body": "Export a project from the AI storyboard generator before making the producer's changes. Keep one untouched copy. On the working board, shorten the entrance and add a reaction after the whistle. Export the revision under a second name. In your handoff note, identify the affected cards by action as well as number. “Hold on the key after the whistle” still makes sense when an earlier panel moves. Open the revised project once, check the new timing and confirm that the final action is present before passing it on."
+    },
+    {
       "id": "limits",
       "title": "Keep an editable copy",
-      "body": "Local autosave keeps work in your browser, not in an online account. Save a project JSON before clearing site data, changing devices or handing the edit to someone else.",
+      "body": "The free AI storyboard generator uses local rules for the first breakdown. It can mistake a word in capitals for a character name or separate two lines that belong to the same performance. Check the scene, action, speaker and dialogue fields yourself. Browser storage is convenient for a return visit on this device. Download project JSON before opening another draft, clearing the browser or moving to a different computer. Keep source photographs and script files with that copy.",
       "items": [
         {
           "title": "Return to the same draft",
@@ -221,7 +294,7 @@
     {
       "id": "plans",
       "title": "Plans for illustrated frames",
-      "body": "A stronger cloud model makes illustrated frames on paid plans only. There are no free cloud AI shot images, trials or credits. [Compare plans](/pricing/).",
+      "body": "Choose the paid image option only if you need an illustration for a specific frame and the service is available to you. The local AI storyboard generator lets you plan the sequence, revise the cards and export a board without a cloud image. Cloud illustrations require a separate prompt and consent. There are no free cloud AI shot images, trials or credits. [Compare plans](/pricing/) for the stated allowances before sharing any material.",
       "items": [
         {
           "title": "Creator",
@@ -244,7 +317,7 @@
     {
       "id": "return-to-workspace",
       "title": "Plan your first scene",
-      "body": "[Create shot cards now](#workspace)."
+      "body": "Try the shortest scene with a real decision in it. Give the character an object, a reason to conceal it and a moment when someone else almost sees it. [Create shot cards now](#workspace), then cut one panel. Can you still tell who knows what?"
     }
   ],
   "schema": {

@@ -2,7 +2,7 @@
   "title": "Script to Storyboard | AI Storyboard Generator",
   "description": "Go from script to storyboard with numbered shots and source lines. Check speaker attribution, revise the board, and prepare a shot list for your crew.",
   "h1": "Script to Storyboard",
-  "heroText": "Go from script to storyboard by pasting a scene or trying the sample. Free use runs on your own device, with no sign-in and no daily count; your script and free result are never uploaded.",
+  "heroText": "Go from script to storyboard with one short scene. Paste the text, create shot cards and check each card against the original lines before you choose a camera angle.",
   "ctas": [
     {
       "label": "Create shot cards",
@@ -19,23 +19,23 @@
     {
       "id": "script-example",
       "title": "Two scenes, from script to shot cards",
-      "body": "Use the AI storyboard generator from script above with this same excerpt, or compare it here first. The page’s local rules recognise [Fountain-style scene headings and character cues](https://fountain.io/syntax/) and turn each meaningful beat into a numbered shot card.",
+      "body": "A useful script to storyboard test fits on a few lines. Try the station scene below before pasting a full draft. The local reader recognizes [Fountain-style scene headings and character cues](https://fountain.io/syntax/). The spacing matters. Keep a heading directly above its action, and put a blank line between two actions when you want separate pictures. Paste plain text without the quotation marks used here to show the words. You can replace any example text as soon as you are ready to type.",
       "steps": [
         {
-          "title": "Open at the window",
-          "body": "Start with `INT. STATION CAFE - DAWN` on its own line. Write the key-placement beat below it. That first beat can show both objects in context before the key becomes important."
+          "title": "Start inside the cafe",
+          "body": "Put “INT. STATION CAFE - DAWN” on the first line and “Mara places a key by the sugar bowl.” immediately under it. The first card now gives the key a visible starting position in the cafe."
         },
         {
-          "title": "Give the reply room",
-          "body": "On separate lines, put `MARA` above her reply. Keep the blank line before the next action paragraph so you can review the line and the key transfer as separate beats."
+          "title": "Keep the line with its speaker",
+          "body": "Leave one blank line, type MARA on a line of its own and put “Use the red door.” on the next line. Leave one more blank line, then write “Ivo pockets the key.” Mara gives the instruction. Ivo makes the next move."
         },
         {
-          "title": "Move across the street",
-          "body": "After a blank line, add `EXT. STATION - DAWN`, then describe the red-door action. The exterior heading starts a new scene even though the same prop carries the action across the cut."
+          "title": "Step outside",
+          "body": "Directly under Ivo's action type “EXT. STATION - DAWN”. On the next line write “Ivo opens the red door.” Keep those lines together for this first test. Create shot cards and compare the result with the four rows below."
         },
         {
-          "title": "Decide where to cut",
-          "body": "Read the numbered shot cards as an assembly draft. If Mara's line plays better over Ivo taking the key, keep both beats in your plan but decide which image the audience should see while she speaks."
+          "title": "Test a space and an action separately",
+          "body": "Save the first board and insert a blank line just before the exterior heading. Run the script to storyboard conversion again. You should still have four cards, with the red door outside on the last one. The location changes when the exterior heading arrives. To give the interior one more picture, put “A bell swings above him.” in a paragraph of its own between the pocket action and the exterior heading, with a blank line on either side. Now the bell gets a fifth beat into the sequence. Find it on the fourth card and check that the door has moved to the fifth."
         }
       ],
       "table": {
@@ -80,15 +80,15 @@
     {
       "id": "check-attribution",
       "title": "Who speaks, and who takes the key?",
-      "body": "Check the source lines to confirm that MARA speaks the request and Ivo acts on it. Here, all-caps names become speakers, dialogue stays separate from action, and each card points back to the lines that created it. For the wider craft of planning frames, StudioBinder's [step-by-step storyboard guide](https://www.studiobinder.com/blog/how-to-make-storyboard/) walks the same checks at scene level.",
+      "body": "The first script to storyboard review is about who does what. In the cafe draft, the second card should carry MARA as the speaker and “Use the red door.” as dialogue. The third should have Ivo's movement in Action. Read the following table as a set of editorial decisions to make after conversion. For example, KEY on a line by itself can be mistaken for a character cue. StudioBinder's [step-by-step storyboard guide](https://www.studiobinder.com/blog/how-to-make-storyboard/) offers more background on planning the frames once you have the words in the right places.",
       "steps": [
         {
-          "title": "Read past the capital letters",
-          "body": "If `KEY` appears alone in a draft but introduces a prop detail rather than speech, keep the detail with the action. Check what follows the uppercase line before assigning the words to a character."
+          "title": "Catch an object listed as a character",
+          "body": "On a separate test board, enter KEY on the first line and “Silver and worn.” on the next. The reader can assign KEY the speaker role. Write “A silver key lies by the cup.” as an ordinary action sentence and try again. The speaker field should now be empty. Check headings copied from a document that used capital letters for every prop."
         },
         {
-          "title": "Keep descriptions out of speech",
-          "body": "A phrase such as `without turning` can be a note about how Mara delivers the line. If pasted formatting blurs the distinction, leave the spoken words in dialogue and put the visible behavior with the action."
+          "title": "Split the performance note from the spoken line",
+          "body": "If Mara gives the instruction without turning around, record her position in the action. Read only the dialogue field aloud. If you find yourself saying “without turning,” move those words out of the spoken line and check that her instruction is intact."
         },
         {
           "title": "Separate intention from evidence",
@@ -128,13 +128,18 @@
       }
     },
     {
+      "id": "dialogue-revision",
+      "title": "Which card should show the reaction?",
+      "body": "Imagine that Mara adds “And leave it unlocked.” after the first instruction. In a script to storyboard review, keep the two lines attached to the correct speaker even if the picture changes halfway through. Put the camera on Ivo during the second line and show him pausing with the key halfway into his pocket. Try the sequence once with the pause and once without it. If the pause makes him look suspicious when you intend him to look distracted, give him a visible reason to hesitate, such as a train passing outside the window."
+    },
+    {
       "id": "revision-and-handoff",
       "title": "Where does the exterior scene begin?",
-      "body": "A new EXT. heading starts the exterior scene, so the following action becomes a new shot rather than part of the key handoff. Check that the boundary and its source reference are correct before revising camera, duration or wording.",
+      "body": "Look at both sides of the exterior cut when you go from script to storyboard. The last thing we see inside is Ivo pocketing the key. Outside he already has it in his hand. Does the missing action matter? A close view of metal entering the lock could be enough to bridge the gap. If the key changes hands outside, add a panel to show the exchange. Check the scene field as well as the frame. A location inherited from the previous paragraph can put an exterior shot on the wrong day of a production schedule.",
       "steps": [
         {
-          "title": "Restore the scene boundary",
-          "body": "A draft that says only `Outside, a red door` may read as another action paragraph. Give the exterior its own scene heading in the input, or correct the scene label on the affected card in the draft board."
+          "title": "Make the change of location explicit",
+          "body": "A draft that says only “Outside, a red door” can read as another action in the cafe. Start the exterior with a scene heading and put the first outdoor action on the line underneath. Check that the red door now belongs to the exterior scene."
         },
         {
           "title": "Reconcile the changed beat",
@@ -186,14 +191,19 @@
       }
     },
     {
+      "id": "reference-copy",
+      "title": "How do you keep two drafts comparable?",
+      "body": "Export the first script to storyboard pass as project JSON and keep the corresponding text file beside it. On a copy of the script, change only the exterior action to “Ivo tries the handle. It opens.” Build the second board and check the two final actions side by side. The shot numbers may be identical, but the key now serves a different purpose. Name each revision after the decision it tests. A reviewer choosing between “door locked” and “door already open” can give you a useful answer without searching for a version number."
+    },
+    {
       "id": "treatment-example",
       "title": "A treatment with no scene headings",
-      "body": "This script to storyboard AI also takes plain prose: with no scene headings to find, its local rules read each paragraph as one beat, so a storyboard from a treatment comes out as numbered shot cards with their source lines."
+      "body": "You can also go from script to storyboard with a treatment. For a two-card test, begin with “Mara crosses the platform.” Leave a blank line and write “A clock strikes six. Her bag slides off the seat.” Keep those two sentences in one paragraph. The local breakdown puts the platform action on one card and keeps the clock and bag together on the second. Look at the scene field on both cards. It starts empty because neither paragraph supplies a scene heading. Add the platform name before you sort the shots by location."
     },
     {
       "id": "treatment-merged",
       "title": "Which paragraphs merge and which split",
-      "body": "The cards above show exactly how the paragraphs of that treatment were grouped.",
+      "body": "Requesting a script to storyboard breakdown from plain text gives you a quick way to test the order of events. In this example, inserting an ordinary line break between the clock and the bag still leaves one paragraph. A blank line gives the bag its own shot. If you need the clock visible in the same frame as the falling bag, keep both events together and describe the clock in the background. The choice changes what you ask the camera operator to capture.",
       "steps": [
         {
           "title": "Sentences in one paragraph stay together",
@@ -212,7 +222,7 @@
     {
       "id": "treatment-rewrite",
       "title": "How to rewrite paragraphs for a cleaner breakdown",
-      "body": "When a card is too busy, it is usually quicker to turn a script into a storyboard by reshaping the paragraphs than to repair each card afterwards.",
+      "body": "Suppose the treatment continues with “Mara realizes the train has gone.” A script to storyboard pass can keep the exact words and still leave the artist wondering what to draw. Replace the sentence in a working copy with a visible action. Mara runs to the yellow line and stops. Tail lights disappear past the signal. A timetable folds in her hand. Decide which image shows the discovery and which shows her reaction. Save the prose draft separately if the wording still needs approval.",
       "steps": [
         {
           "title": "One visible action per paragraph",
@@ -223,15 +233,15 @@
           "body": "Put a blank line wherever you want a new shot; two actions that need different frames belong in two paragraphs."
         },
         {
-          "title": "Add a heading when the location really changes",
-          "body": "If the scene moves from the platform into the carriage and that change matters, add an `INT.` or `EXT.` heading on its own line so the card gets a scene label."
+          "title": "Mark the trip into the carriage",
+          "body": "Place INT. TRAIN CARRIAGE - DAY on a line above the first action inside the train. Check that the last platform action still refers to the platform. Give any later return outside a heading of its own."
         }
       ]
     },
     {
       "id": "treatment-check",
       "title": "Three things to check before exporting the shot list",
-      "body": "Run these three checks on the cards before you send the shot list to anyone.",
+      "body": "Give someone else the script to storyboard draft without telling them why Mara was late. Ask where she started, what drew her attention and when she noticed the missing bag. If the answer requires a detail that appears only in the notes, give that detail a visible place on the board. Try the questions again with the notes covered. This is especially useful for a sequence that will play silently.",
       "steps": [
         {
           "title": "The source line range on each card",
@@ -248,9 +258,19 @@
       ]
     },
     {
+      "id": "matching-rows",
+      "title": "Check the shot list after a script change",
+      "body": "Open a CSV export from your script to storyboard session in a spreadsheet. Find the row for the spoken instruction by its dialogue. The speaker should be Mara and the scene should still be the cafe. Locate the outside action by searching for the red door and check that its scene has changed to the station exterior. Sort a copy by camera setup if that helps the crew, but retain the shot column so you can put the rows back in story order. Save the project separately so you can still edit the frames."
+    },
+    {
+      "id": "repeated-lines",
+      "title": "How do you find the right take of a repeated line?",
+      "body": "A detective asking “Which door?” for the second time may sound impatient where the first reading was curious. In a script to storyboard review, locate each line using the action immediately before it. The first follows the arrival of the key. The second comes after a guard enters the cafe. Keep the same words in Dialogue and show the distinction in the frame. A glance at the guard gives the second question a reason to exist. Revisit both places if the guard disappears in a later rewrite."
+    },
+    {
       "id": "plans",
       "title": "Cloud shot images",
-      "body": "Cloud AI shot images are paid only, with no free trial or credits. Each sends your input to the site's server with your consent; if this month's allowance is used, continue with the free workspace or [compare paid plans](/pricing/).",
+      "body": "The local script to storyboard workflow gives you an editable board and exports without a cloud illustration. If you need a paid shot image, check availability before planning a review around it. The separate cloud option asks for consent to send a prompt to the server. There are no free cloud trials or credits. Keep working with local frames when your allowance runs out, or [compare paid plans](/pricing/) if a new allowance would help.",
       "items": [
         {
           "title": "Creator",
@@ -273,7 +293,7 @@
     {
       "id": "return-to-workspace",
       "title": "Create your shot cards",
-      "body": "AI Storyboard Generator is an independent site run by its owner."
+      "body": "For your first script to storyboard session, choose a scene with one entrance, one spoken line and one change of location. Make a first pass, check the source of the most important beat and export an editable copy before moving on."
     }
   ],
   "faq": [
