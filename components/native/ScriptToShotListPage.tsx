@@ -32,7 +32,7 @@ export default function ScriptToShotListPage({ content, config }: PageProps) {
         />
         <Section className="ss-related-pages" title="Related page">
           <p>
-            Want drawn panels rather than the written list? <Link href="/script-to-storyboard/">Turn the same script into a storyboard</Link>, or <Link href="/storyboard-maker/">start a blank board in the storyboard maker</Link>.
+            Want drawn panels rather than the written list? <Link href="/script-to-storyboard/">Turn the same script into a storyboard</Link>, or <Link href="/storyboard-maker/">start a blank board in the storyboard maker</Link>. If you need drawn panels from the same text, try <Link href="/script-to-storyboard/">script to storyboard ai</Link>.
           </p>
         </Section>
         <Closing id="back" title={BACK_TITLE} line={inline(content.heroText)} action={<a className="ss-primary ss-closing-link" href="#workspace">{primary?.label ?? "Create the shot list"}</a>} />

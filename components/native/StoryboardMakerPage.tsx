@@ -53,7 +53,7 @@ export default function StoryboardMakerPage({ route, content, config }: PageProp
         <Closing id="return-to-workspace" title={t.backToTool} line={inline(content.heroText)} action={<a className="ss-primary ss-closing-link" href="#workspace">{t.addShot}</a>} />
         <Section className="ss-related-pages" title="Related page">
           <p>
-            Need a written list for the crew instead of drawn panels? <Link href="/script-to-shot-list/">Turn a pasted script into a numbered shot list</Link> and export the rows as CSV.
+            Need a written list for the crew instead of drawn panels? <Link href="/script-to-shot-list/">Turn a pasted script into a numbered shot list</Link> and export the rows as CSV. To turn a pasted script straight into panels, use <Link href="/script-to-storyboard/">script to storyboard ai</Link>.
           </p>
         </Section>
       </main>
