@@ -116,11 +116,19 @@ function latestCheckedAt(content: PageContent): string | null {
 // Copy edits update content.faq independently of the originally authored
 // schema. Keep its FAQ entities current, including @graph/array forms, and
 // retain their IDs so other graph nodes keep resolving to the same entity.
+// The visible FAQ renders markdown links and emphasis as markup; FAQPage text is
+// plain text, so the schema carries what the visitor reads, never the markdown.
+function faqPlainText(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1")
+    .replace(/(?<![\w*~\\])(\*\*|~~)([^\s*~\n](?:[^*~\n]{0,238}[^\s*~\n])?)\1(?![\w*~])/g, "$2");
+}
+
 function synchronizeFaqJsonLd(schema: unknown, entries: PageContent["faq"]) {
   let hasFaq = false;
   const mainEntity = (entries ?? []).map((entry) => ({
     "@type": "Question", name: entry.question,
-    acceptedAnswer: { "@type": "Answer", text: entry.answer },
+    acceptedAnswer: { "@type": "Answer", text: faqPlainText(entry.answer) },
   }));
   const visit = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(visit);
