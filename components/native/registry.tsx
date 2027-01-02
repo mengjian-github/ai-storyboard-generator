@@ -13,6 +13,7 @@ import { RefundPage } from "./RefundPage";
 import ScriptToStoryboardPage from "./ScriptToStoryboardPage";
 import ScriptToShotListPage from "./ScriptToShotListPage";
 import StoryboardMakerPage from "./StoryboardMakerPage";
+import TextToStoryboardPage from "./TextToStoryboardPage";
 import { TermsPage } from "./TermsPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
@@ -36,5 +37,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/script-to-shot-list/": ScriptToShotListPage,
   "/storyboard-maker/": StoryboardMakerPage,
   "/terms/": TermsPage,
+  "/text-to-storyboard/": TextToStoryboardPage,
 };
 
