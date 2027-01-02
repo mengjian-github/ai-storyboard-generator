@@ -24,7 +24,7 @@ const CAMERAS = ["wide", "medium", "close"] as const;
 function PlainTextExample() {
   const [source, setSource] = useState(PLAIN_TEXT_SAMPLE);
   const [shots, setShots] = useState<Shot[]>([]);
-  const generate = () => setShots(parseScript(source, "board"));
+  const generate = () => setShots(parseScript(source));
   const update = (i: number, patch: Partial<Shot>) =>
     setShots((prev) => prev.map((s, k) => (k === i ? { ...s, ...patch } : s)));
   return (
