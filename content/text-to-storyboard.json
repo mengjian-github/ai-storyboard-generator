@@ -1,0 +1,306 @@
+{
+  "title": "Text to Storyboard AI | AI Storyboard Generator",
+  "description": "Paste plain text into the text to storyboard AI workspace and get numbered, editable shot cards in your browser. Check a real worked example, the limits, and the fixes.",
+  "canonical": "/text-to-storyboard/",
+  "h1": "Text to Storyboard AI",
+  "heroText": "Turn plain text into a storyboard. Paste ordinary paragraphs — narration, product copy, an ad script — and the text to storyboard AI workspace breaks them into numbered shot cards you can edit, play and export. Everything runs in your browser; your text never leaves your device.",
+  "ctas": [
+    {
+      "label": "Paste your text",
+      "href": "/text-to-storyboard/#workspace",
+      "primary": true
+    },
+    {
+      "label": "Try the sample text",
+      "href": "/text-to-storyboard/#workspace",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "From plain text to shot cards in one paste",
+      "body": "The text to storyboard AI workflow on this page starts from unformatted text. You do not need scene headings, character cues or any special markup. Paste a paragraph of narration, a product description or a short advertising script into the workspace, choose Create shot cards, and each paragraph becomes an editable action card in reading order. Blank lines are the cuts: two paragraphs separated by a blank line become two separate shots, while sentences inside one paragraph stay together on a single card. After the first pass, open any card to edit its action, camera, duration, speaker or dialogue. The parser runs locally in your browser, so nothing is uploaded and there is no sign-in and no daily limit for the breakdown itself.",
+      "steps": [
+        {
+          "title": "Paste a short paragraph",
+          "body": "Start with three or four sentences about one event. A rider lifts a folded bicycle from a train. She opens the hinge. The front wheel locks into place. Three sentences, one paragraph, is enough to test the text to storyboard AI pass end to end."
+        },
+        {
+          "title": "Create and read the cards",
+          "body": "Choose Create shot cards. Each paragraph lands on a numbered card with a suggested camera value and duration. The source of each card links back to the exact paragraph it came from, so you can verify the breakdown against your own words instead of trusting a black box."
+        },
+        {
+          "title": "Edit what the rules guessed",
+          "body": "Every camera, movement and duration on the card is an editable proposal, not a decision. Change Close-up to Wide, lengthen the shot that must be read aloud, and split a paragraph in your text when one card is carrying two different pictures."
+        },
+        {
+          "title": "Play the cut and export it",
+          "body": "Press Play to watch the cards run in order at their own lengths. When the sequence reads the way you meant it, export a multi-page PDF for a read-through, a PNG of the board for a review, or a CSV shot list for the crew. All three exports run on this device."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "A real worked example: plain text in, numbered shot cards out",
+      "body": "This text to storyboard AI example uses nothing but ordinary paragraphs — the kind of copy you might find in a voice-over draft or a product page. Here is the exact text pasted into the workspace. Type it without the quotation marks, and keep one blank line between the paragraphs:",
+      "items": [
+        {
+          "title": "The exact input text",
+          "body": "Paragraph 1: “A courier parks her scooter outside a bakery before it opens.” Paragraph 2: “She lifts a paper bag from the delivery box. The bag is still warm.” Paragraph 3: “Inside, the baker wipes the counter and looks up.” Paragraph 4: “The courier sets the bag down and waits for a signature.” Four paragraphs, four blank lines between them, no headings and no character names anywhere."
+        },
+        {
+          "title": "What the tool returned",
+          "body": "Create shot cards produced exactly four numbered cards, one per paragraph, in reading order. No card was merged with its neighbor and no card was invented. Because none of the paragraphs is a scene heading or a character cue, every card carries the paragraph as editable action text and the speaker and dialogue fields stay empty — which is the correct reading for narration."
+        },
+        {
+          "title": "The suggested defaults you can check",
+          "body": "Each card started from the default duration and a suggested camera value. Card 1, the arrival, suggested Wide. Card 2, the warm bag, suggested Close-up because the detail is small enough to fill a frame. Card 3, the baker looking up, suggested Medium. Card 4, the handoff, suggested Medium. These are proposals to react to, and the table below traces each one back to its line."
+        },
+        {
+          "title": "Splitting a paragraph on purpose",
+          "body": "Paragraph 2 holds two visible beats: lifting the bag, and noticing it is warm. To give the warmth its own frame, split the paragraph into two paragraphs with a blank line between the sentences, then create shot cards again. The board now has five cards and the warm bag gets a Close-up of its own. Save any edits you already made first, or export a copy of the board before rebuilding."
+        }
+      ],
+      "table": {
+        "caption": "The plain-text example as shot cards",
+        "columns": [
+          "Pasted paragraph",
+          "Card",
+          "What the card keeps"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "A courier parks her scooter outside a bakery before it opens.",
+              "Shot 1",
+              "Editable action text; suggested camera Wide; scene field empty"
+            ]
+          },
+          {
+            "cells": [
+              "She lifts a paper bag from the delivery box. The bag is still warm.",
+              "Shot 2",
+              "One card for both sentences; suggested Close-up on the detail"
+            ]
+          },
+          {
+            "cells": [
+              "Inside, the baker wipes the counter and looks up.",
+              "Shot 3",
+              "Editable action text; suggested camera Medium"
+            ]
+          },
+          {
+            "cells": [
+              "The courier sets the bag down and waits for a signature.",
+              "Shot 4",
+              "Editable action text; speaker and dialogue stay empty"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "how-plain-text-is-read",
+      "title": "How the text to storyboard AI pass reads ordinary paragraphs",
+      "body": "The same local engine that powers the [script to storyboard](/script-to-storyboard/) workflow reads your text with a small set of layout rules. Plain text gets the simplest reading: each paragraph separated by a blank line becomes one shot, in the order you wrote it. Three patterns can change that reading, and all three are already conventions your text may contain by accident or on purpose.",
+      "steps": [
+        {
+          "title": "A line in scene-heading shape opens a scene",
+          "body": "A line such as EXT. BAKERY - MORNING standing alone is read as a scene boundary, and every card after it inherits that scene name until the next heading. If your plain text happens to contain a line in that shape, check the scene field on the following cards. If it happens not to, the scene field stays empty — exactly what the worked example shows."
+        },
+        {
+          "title": "A capitalized name above a line of speech is a cue",
+          "body": "If you type RITA on its own line and put “Morning.” on the next line, the engine reads Rita as the speaker and Morning. as her dialogue, kept apart from action. In pure narration none of this appears, and the cards keep everything as action instead."
+        },
+        {
+          "title": "Blank lines are the cuts",
+          "body": "The gap between two paragraphs is what makes two cards. Delete a blank line and the two paragraphs merge into one longer shot; add one and a paragraph splits. A single line break inside a paragraph is not a cut — sentences that share a paragraph share a card."
+        }
+      ],
+      "table": {
+        "caption": "What each kind of line becomes",
+        "columns": [
+          "You paste",
+          "The engine reads",
+          "The card shows"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "An ordinary paragraph",
+              "One visible beat",
+              "Editable action text and a source link"
+            ]
+          },
+          {
+            "cells": [
+              "EXT. BAKERY - MORNING",
+              "A scene boundary",
+              "Later cards carry the scene name"
+            ]
+          },
+          {
+            "cells": [
+              "RITA above a line of speech",
+              "A speaker cue",
+              "Dialogue field filled, speaker named"
+            ]
+          },
+          {
+            "cells": [
+              "Two sentences, one paragraph",
+              "One beat, not two",
+              "Both sentences on a single card"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "plain-text-vs-script",
+      "title": "When plain text is enough, and when a formatted script helps",
+      "body": "Plain text is the fastest way into a board when your source is narration, marketing copy, a product demonstration or a rough treatment. The text to storyboard AI pass gives you an ordered, editable breakdown in seconds, and because the source link on each card points at your paragraph, verification is a click. A formatted script with headings and cues earns its keep when the text has dialogue you must attribute correctly, or when several locations alternate and the crew needs the scene column filled automatically. Both inputs reach the same workspace, and you can mix them: start from plain paragraphs and add a heading wherever a location changes.",
+      "items": [
+        {
+          "title": "Start from plain text when narration leads",
+          "body": "A voice-over draft, an explainer script or a silent sequence reads cleanly as paragraphs. Nothing in your text needs marking up before the first pass."
+        },
+        {
+          "title": "Add headings when locations alternate",
+          "body": "For the bakery example, adding EXT. BAKERY - MORNING above paragraph 1 and INT. BAKERY - MORNING above paragraph 3 fills the scene column and makes a location-grouped shooting pass possible later in the CSV."
+        },
+        {
+          "title": "Move a finished board to the neighboring tools",
+          "body": "If you want drawn frames beside the rows, the [storyboard maker](/storyboard-maker/) reopens the same project JSON with sketching and poseable characters. If the crew needs the written list only, the [script to shot list](/script-to-shot-list/) workflow explains the CSV columns in depth. The [homepage workspace](/) runs the same breakdown with a bundled sample if you want to compare."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this text to storyboard AI pass cannot decide for you",
+      "body": "Treat the first pass as a reading of the page, not a reading of your mind. The engine follows layout rules; it has no model of what your story means. These are the decisions that stay yours, and the fields where you make them.",
+      "items": [
+        {
+          "title": "It proposes framing, it does not choose it",
+          "body": "Every camera and movement value is a default to react to. A Close-up on the warm bag is right only because you decided the warmth matters. Where a detail is incidental, widen the shot."
+        },
+        {
+          "title": "It cannot see inside a paragraph",
+          "body": "Two sentences in one paragraph stay on one card, and the tool cannot know which of the two actions the single frame must show. Split the paragraph when the frame needs to pick one."
+        },
+        {
+          "text": "",
+          "title": "It draws nothing on this page",
+          "body": "The breakdown is text cards, sketches and exports. No image model is involved in the local pass, and no artwork appears on the cards until you sketch or upload a picture yourself."
+        },
+        {
+          "title": "Feelings and intentions are not shots",
+          "body": "“She is impatient” gives the camera nothing. Replace it, in a working copy, with the visible beat that shows impatience: a foot tapping, a wrist turned to read the time. The source paragraph stays available on the card for reference."
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Fix a breakdown that does not match your text",
+      "body": "Most surprises have a one-line cause in the layout of the pasted text. Compare the unexpected card with its source link before rewriting anything.",
+      "items": [
+        {
+          "title": "Two beats merged into one long card",
+          "body": "The blank line between the paragraphs was lost — common when copying from a document or a chat window. Re-add the blank line in the workspace and create shot cards again. Export the earlier board first if you already edited cards."
+        },
+        {
+          "title": "A card carries a scene name you never wrote",
+          "body": "A line in your text looks like a scene heading, for example a line in capitals with a dash and a time of day. Either reword the line so it no longer stands in heading shape, or keep it and check that the scene name on the following cards is the one the crew should read."
+        },
+        {
+          "title": "A word in capitals became a speaker",
+          "body": "A name or label on its own line directly above a paragraph is read as a character cue. If the label is a prop or a place, put it inside the action sentence instead, or add a blank line so the paragraph no longer follows the label directly."
+        },
+        {
+          "title": "The count of cards is one off from the count of paragraphs",
+          "body": "Count blank lines, not paragraphs. Two paragraphs joined by a single line break are one beat to the engine. Trailing spaces after a blank line can also close a gap; delete them and rebuild."
+        },
+        {
+          "title": "Edits disappeared after rebuilding",
+          "body": "Creating shot cards again rebuilds the board from the text. Export a project JSON copy, or export the CSV, before regenerating from a revised text, and re-apply only the notes that still apply to the new source."
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "Illustrated frames",
+      "body": "The local text to storyboard AI breakdown, the playback and every export on this page are free and need no account. If you need a paid cloud illustration for a specific frame, check availability before planning a review around it. The cloud option asks for consent to send a separately written prompt to the server; your pasted text and project files are not attached. There are no free cloud trials or credits: Creator plans include 150 cloud AI shot images a month and Studio plans 500, or you can [compare paid plans](/pricing/) before sharing any material.",
+      "items": [
+        {
+          "title": "What stays on this device",
+          "body": "The paragraphs you paste, the cards you edit and the exports you download are produced locally. See the privacy policy for the distinction between device and cloud work."
+        }
+      ]
+    },
+    {
+      "id": "return-to-workspace",
+      "title": "Turn your text into shot cards",
+      "body": "Pick the shortest passage you are actually going to film — four paragraphs is plenty. [Paste it into the workspace](#workspace), create shot cards, and check every card against its source paragraph before changing a single framing value. Then export an editable copy so the first pass survives the second."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need to format my text before pasting it?",
+      "answer": "No. Ordinary paragraphs are enough: each paragraph separated by a blank line becomes one numbered shot card. Scene headings and capitalized speaker cues are optional conventions the engine also recognizes if your text happens to contain them."
+    },
+    {
+      "question": "Does my text leave my device?",
+      "answer": "Not for the breakdown. Parsing, playback, editing and the PDF, PNG and CSV exports all run in your browser. A paid cloud illustration would send only a prompt you write separately, with your consent, and never your pasted text."
+    },
+    {
+      "question": "How is this different from the script to storyboard page?",
+      "answer": "This page starts from unformatted plain text such as narration or ad copy, where paragraphs are the structure. The script to storyboard workflow focuses on formatted scripts with scene headings and speaker cues, where checking attribution line by line is the main job. Both use the same local engine and produce the same editable board."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Text to Storyboard AI",
+        "url": "https://aistoryboardgenerator.net/text-to-storyboard/",
+        "publisher": {
+          "@type": "Organization",
+          "name": "AI Storyboard Generator",
+          "url": "https://aistoryboardgenerator.net/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need to format my text before pasting it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Ordinary paragraphs are enough: each paragraph separated by a blank line becomes one numbered shot card. Scene headings and capitalized speaker cues are optional conventions the engine also recognizes if your text happens to contain them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my text leave my device?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not for the breakdown. Parsing, playback, editing and the PDF, PNG and CSV exports all run in your browser. A paid cloud illustration would send only a prompt you write separately, with your consent, and never your pasted text."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is this different from the script to storyboard page?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This page starts from unformatted plain text such as narration or ad copy, where paragraphs are the structure. The script to storyboard workflow focuses on formatted scripts with scene headings and speaker cues, where checking attribution line by line is the main job. Both use the same local engine and produce the same editable board."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

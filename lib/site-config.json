@@ -275,6 +275,17 @@
       "navLabel": "Script to shot list",
       "lastModified": "2026-12-29",
       "canonical": "/script-to-shot-list/"
+    },
+    {
+      "path": "/text-to-storyboard/",
+      "contentKey": "text-to-storyboard",
+      "role": "tool_adjacent",
+      "title": "Text to Storyboard | AI Storyboard Generator",
+      "description": "Paste plain text — narration, product copy or an ad script — and get numbered, editable shot cards. The local parser runs in your browser with a worked example you can check.",
+      "index": true,
+      "navLabel": "Text to storyboard",
+      "lastModified": "2027-01-02",
+      "canonical": "/text-to-storyboard/"
     }
   ],
   "nav": [
