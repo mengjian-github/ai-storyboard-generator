@@ -72,7 +72,7 @@ export default function TextToStoryboardPage({ route, content, config }: PagePro
       <SiteHeader config={config} />
       <main id="main">
         <HeroTool id="workspace" title={<span className="text-display">{content.h1}</span>}>
-          <StoryboardWorkspace mode="board" t={t} toolId="text" />
+          <StoryboardWorkspace mode="script" t={t} toolId="text" />
         </HeroTool>
         <PageSections
           content={content}
