@@ -198,7 +198,7 @@
     {
       "id": "treatment-example",
       "title": "A treatment with no scene headings",
-      "body": "You can also go from script to storyboard with a treatment. For a two-card test, begin with “Mara crosses the platform.” Leave a blank line and write “A clock strikes six. Her bag slides off the seat.” Keep those two sentences in one paragraph. The local breakdown puts the platform action on one card and keeps the clock and bag together on the second. Look at the scene field on both cards. It starts empty because neither paragraph supplies a scene heading. Add the platform name before you sort the shots by location."
+      "body": "You can also go from script to storyboard with a treatment. For a two-card test, begin with “Mara crosses the platform.” Leave a blank line and write “A clock strikes six. Her bag slides off the seat.” Keep those two sentences in one paragraph. The local breakdown puts the platform action on one card and keeps the clock and bag together on the second. Look at the scene field on both cards. It starts empty because neither paragraph supplies a scene heading. Add the platform name before you sort the shots by location. For plain-text input like this, the [text to storyboard](/text-to-storyboard/) page works through narration and ad copy with its own numbered example."
     },
     {
       "id": "treatment-merged",

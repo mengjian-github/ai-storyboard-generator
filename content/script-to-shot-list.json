@@ -79,7 +79,7 @@
     {
       "id": "sample-unheaded-script",
       "title": "Worked sample 2: a script with no scene headings",
-      "body": "Moving from script to shot list gets trickier with a treatment or a beat sheet. In the passage below, blank lines carry most of the structure. Check where each row begins and ends before choosing a frame size.",
+      "body": "Moving from script to shot list gets trickier with a treatment or a beat sheet. In the passage below, blank lines carry most of the structure. Check where each row begins and ends before choosing a frame size. For unheaded prose that should become numbered shot cards rather than spreadsheet rows, the [text to storyboard](/text-to-storyboard/) page breaks the same plain paragraphs into cards.",
       "items": [
         {
           "title": "How plain paragraphs became rows",
